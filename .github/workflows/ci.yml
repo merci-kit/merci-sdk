@@ -28,7 +28,6 @@ jobs:
       - run: pnpm run check:examples
       - run: pnpm run check:skill
       - run: pnpm docs:check
-      - run: pnpm test
 
   package:
     name: package

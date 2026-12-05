@@ -137,6 +137,25 @@ const stripPrivateScripts = ({ source = '' } = {}) => {
 };
 
 /**
+ * A workflow step that runs a script the public package.json no longer ships
+ * fails every push with `ERR_PNPM_NO_SCRIPT`. Drop those steps and refuse to
+ * ship a workflow that still names one.
+ * @param {{ source?: string }} [options]
+ * @returns {string}
+ */
+const stripPrivateWorkflowSteps = ({ source = '' } = {}) => {
+    const names = PRIVATE_SCRIPTS.map((name) => escapeRegExp({ text: name })).join('|');
+    const step = new RegExp(`^[ \\t]*- run: (?!\\|).*\\bpnpm (?:run )?(?:${names})\\b.*\\n`, 'gm');
+    const stripped = source.replace(step, '');
+    const leaks = stripped
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => new RegExp(`\\bpnpm (?:run )?(?:${names})\\b`).test(line));
+    if (leaks.length) throw new Error(`public ci.yml still calls a private script: ${leaks.join(' | ')}`);
+    return stripped;
+};
+
+/**
  * @param {{ argv?: string[] }} [options]
  * @returns {void}
  */
@@ -171,6 +190,16 @@ const main = ({ argv = process.argv.slice(2) } = {}) => {
         const transformed = stripPrivateScripts({ source: git({ args: ['show', ':package.json'], index }) });
         const blob = git({ args: ['hash-object', '-w', '--stdin'], input: transformed }).trim();
         git({ args: ['update-index', '--cacheinfo', `100644,${blob},package.json`], index });
+
+        const ciPath = '.github/workflows/ci.yml';
+        const ciSource = gitOrNull({ args: ['show', `:${ciPath}`], index });
+        if (ciSource !== null) {
+            const ci = stripPrivateWorkflowSteps({ source: ciSource });
+            if (ci !== ciSource) {
+                const ciBlob = git({ args: ['hash-object', '-w', '--stdin'], input: ci }).trim();
+                git({ args: ['update-index', '--cacheinfo', `100644,${ciBlob},${ciPath}`], index });
+            }
+        }
 
         const tree = git({ args: ['write-tree'], index }).trim();
         const parent = gitOrNull({ args: ['rev-parse', '--verify', '--quiet', `${REMOTE}/main`] });
