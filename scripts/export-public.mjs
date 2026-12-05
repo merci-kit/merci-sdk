@@ -21,11 +21,15 @@
  * @version 0.23.0
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+/** @type {string | null} */
+let cachedRoot = null;
+/** @returns {string} */
+const getRoot = () => (cachedRoot ??= execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim());
 const BRANCH = 'public';
 const REMOTE = 'origin';
 const REMOTE_PATTERN = /(^|[/:])merci-kit\/merci-sdk(\.git)?$/;
@@ -39,14 +43,14 @@ const PUBLIC_PATHS = new Set([
 ]);
 
 /** Markdown under `docs/` that is published. A new .md stays local until it is listed. */
-const PUBLIC_DOCS = new Set([
+export const PUBLIC_DOCS = new Set([
     'AGENT_FILES.md', 'CONTRIBUTING.md', 'LIMITS.md', 'MIGRATION.md', 'OPERATOR_API.md',
     'ORCHESTRATION.md', 'PROVIDERS.md', 'README.md', 'SCHEDULER.md', 'SPAWNING.md',
     'WORKFLOW_POLICY.md', 'WORKSPACES.md',
 ]);
 
 /** Internal paths inside a published entry. */
-const EXCLUDED_PATHS = ['.github/workflows/release.yml', 'docs/back'];
+export const EXCLUDED_PATHS = ['.github/workflows/release.yml', 'docs/back'];
 
 /**
  * Scripts that need a private directory or the local test suite, so the public
@@ -69,7 +73,7 @@ const escapeRegExp = ({ text = '' } = {}) => text.replace(/[.*+?^${}()|[\]\\]/g,
  */
 const git = ({ args = [], index, input } = {}) =>
     execFileSync('git', args, {
-        cwd: ROOT,
+        cwd: getRoot(),
         encoding: 'utf8',
         env: { ...process.env, ...(index ? { GIT_INDEX_FILE: index } : {}) },
         input,
@@ -189,15 +193,24 @@ const main = ({ argv = process.argv.slice(2) } = {}) => {
         git({ args: ['update-ref', `refs/heads/${BRANCH}`, commit] });
         console.log(`${BRANCH} = ${commit.slice(0, 8)}: ${unchanged ? 'already in sync' : 'content changed'}, ${tracked.length - withheld.length} files exported, ${withheld.length} internal paths withheld`);
 
-        if (push) execFileSync('git', ['push', REMOTE, `${BRANCH}:main`], { cwd: ROOT, stdio: 'inherit' });
+        if (push) execFileSync('git', ['push', REMOTE, `${BRANCH}:main`], { cwd: getRoot(), stdio: 'inherit' });
     } finally {
         rmSync(tempDir, { recursive: true, force: true });
     }
 };
 
-try {
-    main();
-} catch (error) {
-    console.error(`export-public: ${error instanceof Error ? error.message : String(error)}`);
-    process.exitCode = 1;
+/**
+ * `argv[1]` may be a symlinked or vanished path; compare real paths without throwing.
+ * @type {(p: string) => string}
+ */
+const canonical = (p) => { try { return realpathSync(resolve(p)); } catch { return resolve(p); } };
+
+const isCli = Boolean(process.argv[1]) && canonical(process.argv[1]) === canonical(fileURLToPath(import.meta.url));
+if (isCli) {
+    try {
+        main();
+    } catch (error) {
+        console.error(`export-public: ${error instanceof Error ? error.message : String(error)}`);
+        process.exitCode = 1;
+    }
 }

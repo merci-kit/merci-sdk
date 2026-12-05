@@ -23,7 +23,7 @@ const OUT_FILE = join(ROOT, 'STRUCTURE.md');
 const AREA_INFO = [
     ['core', 'Foundation: constant tables, typed errors, events, prompt text, loadable component base'],
     ['messaging', 'Unified message model, factories and per-backend history normalizers'],
-    ['backends', 'Provider clients (JAI, OAI, GAI, AAI) and their protocol adapters'],
+    ['backends', 'Provider clients (OAI, GAI, AAI) and their protocol adapters'],
     ['support', 'Cross-cutting utilities: retry, timeouts, JSON, logger, limits'],
     ['tools', 'Tool system: execution, MCP client/server, A2A, shell, skills, context tools'],
     ['agentic', 'Orchestration: sessions, loops, planning, memory, state machine, web components'],
@@ -38,7 +38,6 @@ const DIR_NOTES = {
     'lib/messaging': 'Unified message model and normalizers',
     'lib/backends': 'Provider clients and public backend entrypoints',
     'lib/backends/adapters': 'Per-provider wire adapters shared by the backend clients',
-    'lib/backends/jai-vendor': 'Vendored JAI task/HTTP transport (vendor boundary)',
     'lib/support': 'Cross-cutting utilities (retry, timeouts, JSON, logger, limits)',
     'lib/tools': 'Tool system: execution, MCP client/server, A2A, shell, skills, context tools',
     'lib/agentic': 'Agentic orchestration layer',
@@ -54,6 +53,55 @@ const DIR_NOTES = {
     'lib/agentic/browser': 'Browser component and engines',
 };
 
+const HIDDEN_PUBLIC_EXPORTS = new Set(['./jai']);
+const HIDDEN_PUBLIC_PATH_RE = /(?:^|\/)lib\/backends\/(?:adapters\/)?jai(?:[-.]|\/|$)/i;
+const HIDDEN_PUBLIC_NAME_RE = /jai/i;
+
+/** Public-doc summary rewrites for symbols whose source JSDoc mentions omitted backends. */
+const PUBLIC_SUMMARY_OVERRIDES = {
+    TRANSPORT_PROTOCOLS: 'Protocols that are transport surfaces rather than chat-session protocols.',
+    isEmptyAssistantTurn: 'True when a message is an assistant/model turn carrying no payload — such rows must never reach the wire (a trailing one is a 400 on Gemini); tool-call rows, multimodal content arrays and GAI functionCall parts are never empty turns.',
+    PDF_MEDIA_PROVIDERS: 'Backends whose wire can carry an `application/pdf` document as one inline media message: Gemini/Vertex (`inlineData`), Anthropic (`document` block), OpenAI (`file` part).',
+    normalizeHistory: "Normalizes a mixed-shape history to the backend's wire format.",
+    getToolCallName: 'Reads the tool name from a tool call in any shape (OAI/AAI/GAI).',
+    getToolCallArguments: 'Reads the tool arguments from a tool call in any shape (OAI/AAI/GAI).',
+    normalizeToAAI: 'Centralized normalization of unified/OAI/GAI-style messages to Anthropic format.',
+    normalizeToOAI: 'Centralized normalization of unified messages to OpenAI shape.',
+    normalizeToGAI: 'Centralized normalization of unified/OAI messages to Google GenAI Content format.',
+    createUnifiedMediaMessages: 'Creates a user turn carrying an image or PDF plus a prompt, per-backend shaped (GAI/AAI/OAI embed base64 data — a PDF becomes an Anthropic `document` block / an OpenAI `file` part).',
+    HEADER_TIMEOUT_CODE: 'Machine-readable code carried by header-timeout abort errors (upstream accepted the connection but sent no response headers in time).',
+    getEmbeddingDimensions: 'Resolves the configured embedding output dimensionality for providers that require one, defaulting to 1024.',
+    isContentFilterReason: 'True for a `PrematureEnd` reason that means moderation (`content_filter` / `ContentFilter`); every other reason, notably `Unknown`, is an unclassified early stop, not a moderation block.',
+    mapToolsToConfig: 'Maps tool definitions onto a wire config shape: keeps only the wire fields (name/description/parameters) and wraps each schema under `parameters.schema`.',
+};
+
+const isHiddenPath = (abs) => HIDDEN_PUBLIC_PATH_RE.test(relFromRoot(abs));
+
+const sanitizePublicRole = (role) => role
+    .replace(/\s*\/\s*JAI\b/gi, '')
+    .replace(/,\s*Google,\s*and\s+JAI\b/gi, ', and Google');
+
+function sanitizePublicSymbol(s) {
+    if (Object.hasOwn(PUBLIC_SUMMARY_OVERRIDES, s.name)) {
+        s.summary = PUBLIC_SUMMARY_OVERRIDES[s.name];
+    }
+    if (!s.source && HIDDEN_PUBLIC_NAME_RE.test(s.signature)) {
+        s.signature = s.signature.includes('Object.freeze(')
+            ? `const ${s.name} = Object.freeze({ … })`
+            : `const ${s.name} = { … }`;
+    }
+    return s;
+}
+
+function sanitizePublicTypedef(t) {
+    return {
+        name: t.name,
+        type: t.type
+            .replace(/\s*\|\s*import\(['"][^'"]*jai[^'"]*['"]\)\.[^|}\s]+/gi, '')
+            .replace(/import\(['"][^'"]*jai[^'"]*['"]\)\.[^|}\s]+\s*\|\s*/gi, ''),
+    };
+}
+
 const toPosix = (p) => p.split(sep).join('/');
 const relFromRoot = (abs) => toPosix(relative(ROOT, abs));
 const collapse = (s) => String(s).replace(/\s+/g, ' ').trim();
@@ -62,6 +110,7 @@ function walk(dir) {
     const out = [];
     for (const name of readdirSync(dir)) {
         const abs = join(dir, name);
+        if (isHiddenPath(abs)) continue;
         if (statSync(abs).isDirectory()) out.push(...walk(abs));
         else if (name.endsWith('.mjs')) out.push(abs);
     }
@@ -291,9 +340,11 @@ function collectFile(abs) {
         abs,
         rel: relFromRoot(abs),
         area: areaOf(abs),
-        role: extractRole(src),
+        role: sanitizePublicRole(extractRole(src)),
         symbols: [],
-        typedefs: extractTypedefs({ src }),
+        typedefs: extractTypedefs({ src })
+            .filter((t) => !HIDDEN_PUBLIC_NAME_RE.test(t.name))
+            .map(sanitizePublicTypedef),
     };
     const importMap = new Map();
     for (const node of ast.body) {
@@ -303,6 +354,9 @@ function collectFile(abs) {
     }
     const declMap = collectDeclarations({ ast, src });
     for (const node of ast.body) handleExport({ node, src, abs, file, importMap, declMap });
+    file.symbols = file.symbols
+        .filter((s) => !HIDDEN_PUBLIC_NAME_RE.test(s.name) && !(s.source && isHiddenPath(s.source)))
+        .map(sanitizePublicSymbol);
     return { file, ast };
 }
 
@@ -311,7 +365,7 @@ function collectEdges(parsed) {
     for (const { file, ast } of parsed) {
         for (const node of ast.body) {
             const target = node.source ? resolveImport({ fromAbs: file.abs, spec: node.source.value }) : null;
-            if (!target) continue;
+            if (!target || isHiddenPath(target)) continue;
             const to = areaOf(target);
             if (to === file.area) continue;
             const key = `${file.area} → ${to}`;
@@ -367,6 +421,7 @@ function annotateReExports(parsed) {
                 s.signature = target.signature;
                 s.summary = target.summary;
             }
+            sanitizePublicSymbol(s);
         }
     }
 }
@@ -437,6 +492,7 @@ function render() {
     md += '## 1. Entry points\n\n';
     md += head(['Import', 'Module']) + '\n';
     for (const [key, target] of Object.entries(pkg.exports || {})) {
+        if (HIDDEN_PUBLIC_EXPORTS.has(key)) continue;
         const spec = key === '.' ? pkg.name : `${pkg.name}/${key.replace(/^\.\//, '')}`;
         // An export may be a bare path or a conditions object; the table
         // shows the module the consumer's resolver will load, not the object.

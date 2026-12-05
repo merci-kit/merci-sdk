@@ -7,6 +7,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-05
+
+### Added
+
+- **Knowledge vNext.** New `knowledge/lint`, `knowledge/okf`, and
+  `knowledge/port` modules for graph linting, ownership/evolution metadata, and
+  corpus porting with hardening.
+- **More root re-exports.** Spawn-registry helpers (`getSpawnRegistry`,
+  `listSpawns`, `getSpawn`, `stopSpawn`, `sumSpawnUsage`, `spawnThreadId`) and
+  the websearch/webscrape engine resolvers now load from `merci-sdk` as well as
+  their focused subpaths.
+- **193 new regression tests**, including durability, abort, stream-hardening,
+  scheduler-policy, inbox, outcomes, web-batch-parity, and SSE-parity suites,
+  all backed by RED → GREEN runs and 32 killed scratch mutations.
+
+### Fixed
+
+- **Session durability blockers (S0).** Concurrent `run()`/`drainInbox()` is
+  refused before any mutation; the inbox store lease is acquired per run with
+  `CONCURRENT_RUN` on contention; checkpoints merge atomically with
+  `CHECKPOINT_CONCURRENT_WRITE` instead of last-write-wins; an uncommitted
+  Turn-2 abort no longer clobbers the Turn-1 checkpoint; background results
+  flush durably before task completion; the journal persists a monotonic fold
+  offset so post-compaction replays cannot resurrect stale tools.
+- **Silent-failure remediation (S1).** Inbox FIFO order and `maxInboxTurns`
+  hold across `run()` and streamed runs; `finishReason` survives aborts,
+  budgets, and guardrail errors; checkpoint/inbox save/load failures surface
+  as `checkpointError` plus a client warning instead of vanishing; compaction
+  budgets are enforced after every step; `BudgetPool` detaches on settle/evict;
+  spawn handles stop symmetrically with durable parent notices; memory
+  distillation can no longer delete another session's facts.
+- **S2/S3 hardening.** Nineteen S2 and six S3 findings remediated with
+  regression coverage, including spawn-stream teardown, abort settling, and
+  telemetry redaction paths.
+- **Scrubbed payloads stay parseable.** A quoted credential pair now scrubs to
+  `"key":"[REDACTED]"` instead of a bare `[REDACTED]`, so JSON checkpoints and
+  request bodies survive redaction.
+
+### Changed
+
+- **God-files decomposed.** Runtime, budget, compaction, step, discussion, and
+  scheduler-attempt/settle/tick logic now lives in focused modules; every
+  previous import path keeps working through re-exports.
+- **Stricter internal typing.** The internal `any` ceiling ratchets down
+  further with zero `any` in declarations; mega-files stay under 1,200 lines.
+
+### Compatibility
+
+- Backward-compatible defaults throughout: no public export removed, no new
+  required option, no event or limit constant added.
+- Two fail-closed behaviors to know about: concurrent checkpoint writes now
+  report `CHECKPOINT_CONCURRENT_WRITE` instead of silently winning, and memory
+  distillation refuses cross-session fact deletes.
+
 ## [0.26.0] - 2026-11-27
 
 ### Changed
@@ -22,7 +76,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   outcome policy now live in focused modules with differential parity coverage.
 - **Shared web read batch.** Browser and web-scrape now use one cap, domain-policy,
   event, and result-mapping pipeline; interactive browser actions remain separate.
-- **Shared JAI task SSE setup.** `stream()` and `executeJson()` now use one private
+- **Shared task SSE setup.** `stream()` and `executeJson()` now use one private
   transport generator while keeping their version, aggregation, quota, and error
   policies separate.
 
@@ -60,9 +114,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `truncatedBy`, `contentFiltered`, and `fallbackKind` beside the text, rows,
   usage, citations, and sources. `run()` keeps its string return.
 - **`createToolCallMessages({ provider, calls })`.** One model turn's tool calls
-  in every wire shape: one assistant row for OAI/AAI, one model turn for
-  GAI/Vertex, and one row per call for JAI. Returns an array, so a caller
-  spreads it without branching on the provider.
+  in every wire shape: one assistant row for OAI/AAI and one model turn for
+  GAI/Vertex. Returns an array, so a caller spreads it without branching on the
+  provider.
 
 ### Fixed
 
@@ -80,8 +134,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`createToolCallMessage({ calls })` is provider-neutral.** A parallel tool
   round on the OAI/Anthropic row shapes now keeps every call's id, name, and
   arguments instead of producing one anonymous `arguments: "{}"` call.
-- **The JAI vendor session accepts the `withParameters` function form**, so
-  every concrete session offers one parameter contract.
+- **All concrete vendor sessions accept the `withParameters` function form**, so
+  every session offers one parameter contract.
 
 ### Changed
 
@@ -196,14 +250,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **A JAI `PrematureEnd` is no longer reported as content moderation.** The V9
-  gateway sends `PrematureEnd` with a reason: only `content_filter` is
-  moderation, while `Unknown` is any other early stop (the shipped JetBrains
-  client models exactly those two reasons). The step now carries
-  `truncatedBy: 'premature_end'` for a premature end and `'length'` for a real
-  token-limit cut, so an unclassified early stop gets the provider-truncation
-  note instead of the moderation notice or the token-limit note.
-- **A JAI premature end no longer burns two retries on a result that cannot
+- **A `PrematureEnd` is no longer reported as content moderation.** Only
+  `content_filter` is moderation, while `Unknown` is any other early stop. The
+  step now carries `truncatedBy: 'premature_end'` for a premature end and
+  `'length'` for a real token-limit cut, so an unclassified early stop gets the
+  provider-truncation note instead of the moderation notice or the token-limit
+  note.
+- **A premature end no longer burns two retries on a result that cannot
   change.** A `content_filter` stop is not retried, and a second attempt cut at
   exactly the same offset as the first is treated as deterministic and not
   retried a third time (`STREAM_PREMATURE_NO_RETRY`). Empty cuts still use the
@@ -212,26 +265,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deliverable.** When the provider says `content_filter`, every assistant-text
   row the step appended is stripped from the transcript (so the next turn and
   any checkpoint never re-send it), and the run returns the prior good answer
-  or the moderation fallback (JetBrains AI Platform doc 031). Text deltas
-  already streamed to `onEvent` cannot be un-sent; the `content_filtered` event
-  marks them for a live consumer.
+  or the moderation fallback. Text deltas already streamed to `onEvent` cannot
+  be un-sent; the `content_filtered` event marks them for a live consumer.
 - **`run:end` reports `finishReason: 'premature_end'`** for a provider-closed
   stream instead of folding it into `'length'`.
-- **JAI request headers now match the shipped gateway contract.** Debug info is
-  requested with `Grazie-Provide-Debug-Info` (was `X-Provide-Debug-Info`), and
-  impersonation uses `Grazie-Original-User-JWT`, `Grazie-Original-Service-JWT`,
-  `Grazie-Original-Application-JWT` and `Grazie-Application-User-ID` (were the
-  `-Token`/`-User` spellings). Both old and new names stay redacted in
-  telemetry.
-- **A JAI stream that ends without `FinishMetadata` is a truncation.** The
-  vendor stream synthesizes `PrematureEnd(reason: missing_finish)` when content
+- **A stream that ends without `FinishMetadata` is a truncation.** The
+  stream parser synthesizes `PrematureEnd(reason: missing_finish)` when content
   arrived and the terminal event never did, instead of reporting a partial
   answer as complete.
 - **Premature-end diagnostics survive.** The parser now carries the gateway's
-  `message` and `event_type`, and the retry warning and final event carry
-  `Grazie-Trace-Id`, so an incident can be handed to JetBrains support with the
-  id that matches its logs.
-- **`getProfiles()` publishes the profile's limits.** The JAI roster now returns
+  `message` and `event_type`, and the retry warning and final event carry the
+  upstream trace id when present.
+- **`getProfiles()` publishes the profile's limits.** The roster now returns
   `contextLimit` and `maxOutputTokens` alongside `id`/`name` (both `null` when
   the gateway omits them).
 
@@ -379,7 +424,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   error, not a silent restart; a crashed attempt consumes one retry; scheduler
   claims are heartbeated and recovered; a reload heals only when the content
   matches.
-- **Transport and streaming.** Model, token and JAI calls no longer follow
+- **Transport and streaming.** Model, token and transport calls no longer follow
   redirects; the Vertex token exchange is bounded and abortable; caller options
   reach the client constructors; all three adapters share one stream-completion
   contract, including error frames and a non-stream 2xx that is not an event
@@ -831,11 +876,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Breaking
 
-- `BackendType` is removed. `ProviderType` names the eight providers
-  (`jetbrains`, `openrouter`, `openai`, `local`, `google_genai`, `vertex`,
-  `anthropic`, `opencode`) and `StandardType` names the four wire standards
-  (`oai`, `aai`, `gai`, `jai`); the `PROVIDERS` and `STANDARDS` registries hold
-  one descriptor per entry.
+- `BackendType` is removed. `ProviderType` names the supported providers
+  (`openrouter`, `openai`, `local`, `google_genai`, `vertex`, `anthropic`,
+  `opencode`) and `StandardType` names the wire standards (`oai`, `aai`,
+  `gai`); the `PROVIDERS` and `STANDARDS` registries hold one descriptor per
+  entry.
 - `resolveBackend({ backend })` is removed. `resolveProvider()` reads `PROVIDER`
   from `secret.env` and has no `DEFAULT` sentinel.
 - The `BACKEND=` env key is renamed `PROVIDER=`. The provider id strings are
@@ -1425,7 +1470,7 @@ fail-closed: an absent or unparseable `Host` is refused. See MIGRATION §13.
   delegations to the same agent no longer replay each other.
 - **A retry policy's `nonRetryable` is honored** by `runWithRetry`, so an open
   breaker or a cassette miss is tried once.
-- **The JAI reasoning effort is restored** after a synthesis retry instead of
+- **Reasoning effort is restored** after a synthesis retry instead of
   staying lowered for the next run.
 - **`withSystemMessage({content})` is unwrapped** into the string or block form
   instead of storing `[object Object]`; any other shape is a
@@ -1887,7 +1932,7 @@ reproduced, each fix pinned by a test that fails without it):
   now type-checks and a typo is an error instead of a silent `any`.
 - **The fluent builder keeps its type.** 30 `with*`/`approve*` methods returned
   `ChatSessionBuilder`, which erased the concrete session type at the first
-  chained call (and hid `step()`); they return `this` now. The JAI and
+  chained call (and hid `step()`); they return `this` now. The concrete
   `BaseChatSession` overrides follow.
 - **`step()`'s event and final-state shapes are named** (`StepEvent`,
   `StepFinalState`) instead of `Object`; `runUsage`-style loose access still works,
@@ -2102,7 +2147,7 @@ reproduced, each fix pinned by a test that fails without it):
 **Messages — a replay cannot reach a wire, whatever the call order (wave 11 / F7)**
 
 - **Normalizing is replay-safe on its own.** Every normalizer (`normalizeToOAI`,
-  `normalizeToAAI`, `normalizeToGAI`, `normalizeHistory`, `formatJaiMessages`) now
+  `normalizeToAAI`, `normalizeToGAI`, `normalizeHistory`) now
   dedupes by row identity *before* it strips `merciId`, which is the boundary where
   that identity leaves. A caller that normalized first and deduped afterwards used to
   find no ids left to compare and silently lost the replay protection. The wire stays
@@ -2548,7 +2593,8 @@ therefore starts here.
 - The tool output cap bounds a result of any shape, so a runaway tool cannot
   push an unbounded payload into the model's context.
 
-[Unreleased]: https://github.com/merci-kit/merci-sdk/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/merci-kit/merci-sdk/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.27.0
 [0.26.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.26.0
 [0.25.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.25.0
 [0.24.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.24.0

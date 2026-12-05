@@ -1,7 +1,7 @@
-# Merci SDK v0.26.0
+# Merci SDK v0.27.0
 
 [![View on GitHub](https://img.shields.io/badge/View%20on-GitHub-blue?logo=github)](https://github.com/merci-kit/merci-sdk/)
-[![Version](https://img.shields.io/badge/version-0.26.0-blue)](package.json)
+[![Version](https://img.shields.io/badge/version-0.27.0-blue)](package.json)
 
 **Unified, fluent, multi-provider and multi-standard agentic SDK for Node.js. Minimal dependencies. Streaming, function calling, persistent memory, DAG workflows, and multi-agent swarms.**
 
@@ -20,7 +20,7 @@ Merci SDK covers three API standards (`oai`, `aai`, `gai`) over seven providers:
 - **Agent Client Protocol (ACP)**: `createAcpAgent` from `merci-sdk/acp` exposes a session as an ACP v1 agent — the full session lifecycle (`initialize`, `session/new|load|list|delete|fork|prompt|cancel`) with message, thought, tool-call and plan session updates.
 - **3-Layer Shell Security Gate**: Strict isolation into Safe, Blocked, and Human-in-the-Loop (HITL) gated commands with secret redaction.
 - **Persistent Episodic Memory**: Composite & local file memory providers with non-blocking background distillation and untrusted-fact escaping.
-- **Knowledge Graph (ASG) + Wiki**: `withKnowledge()` attaches one typed graph — 25 core relations plus a namespaced `x-<label>` escape that must carry a note — with a validator, bounded traversal, a budgeted prompt block, and a generated wiki. Navigation is derived from structural edges: one-dimensional data stays flat, while nested corpora or explicit level descriptions produce arbitrary-depth breadcrumbs, parent/child links, hierarchy indexes and Mermaid maps. The wiki remains a projection, never a second store. `syncCorpus()` persists a source manifest, reuses unchanged builds, and re-anchors agent nodes by content key after edits. Precision retrieval supports folded n-grams, BM25 or custom scorers, edge filters, direction and hub-damping controls; curated corpora can use `access: 'read-only'` with `persist: false`.
+- **Knowledge Graph (ASG) + Wiki**: `withKnowledge()` attaches one typed graph — 25 core relations plus a namespaced `x-<label>` escape that must carry a note — with a validator, bounded traversal, a budgeted prompt block, and a generated wiki. Navigation is derived from structural edges: one-dimensional data stays flat, while nested corpora or explicit level descriptions produce arbitrary-depth breadcrumbs, parent/child links, hierarchy indexes and Mermaid maps. The wiki remains a projection, never a second store. `syncCorpus()` persists a source manifest, reuses unchanged builds, and re-anchors agent nodes by content key after edits. `renderOkfBundle()`/`readOkfBundle()` exchange the same graph as an Open Knowledge Format v0.3 bundle; internal `validFrom`/`validTo` windows travel as `x-merci-valid-*` extension keys. Precision retrieval supports folded n-grams, BM25 or custom scorers, edge filters, direction and hub-damping controls; curated corpora can use `access: 'read-only'` with `persist: false`.
 - **Orchestration Suites**: DAG workflows with evaluator-driven replan, hierarchical sub-DAGs, StateMachines, and Multi-Agent Discussion swarms.
 - **Context Management**: Global objective threading, deterministic `foldContext`, and one opt-in `transfer` policy (text or real rows, windowed, compacted) shared by all four orchestration engines.
 - **Enterprise Resilience**: RetryPolicy with abort-aware jittered backoff, sliding-window stream timeouts, and credential scrubbing.
@@ -53,14 +53,11 @@ OPENAI_API_KEY=sk-...
 # Optional other providers:
 GEMINI_API_KEY=AIzaSy...
 ANTHROPIC_API_KEY=sk-ant-...
-JAI_TOKEN=your-jwt-token
 ```
 
 The file is resolved once per process: `MERCI_ENV_FILE` when set, otherwise
 `secret.env` in the directory you start the process from, otherwise the one
 next to the package's own checkout (the repo's dev run). Keep it out of git.
-A refreshed `JAI_TOKEN` is written back only to `MERCI_ENV_FILE` or the
-package's own file — never to a project `secret.env` the SDK merely found.
 
 ### 3. Stream a Completion
 

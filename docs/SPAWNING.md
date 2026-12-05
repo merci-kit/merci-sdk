@@ -334,7 +334,7 @@ await session.drainInbox();     // the idle handler: run the queue, or null when
   promises it. Inside a drain the loop answers exactly one turn per iteration,
   so each queued message comes back with its own answer; a message that lands
   mid-drain is picked up by the next iteration. It refuses to start while a run
-  is in flight (`MERCI-ERR-CONCURRENT_RUN`).
+  is in flight (`MERCI-CONCURRENT-RUN-ERR`).
 - **`isRunning()`** is the run flag `run()` already enforces, so a host can
   branch without provoking the error.
 - **`withInboxStore({ store, threadId })`** makes `enqueueInput` durable. The

@@ -384,12 +384,16 @@ export function wireWorkflowEvents({ executor, axis = null, hitl = null, onItera
     ex.on('workflow:step_stream_end', () => { if (streamOpen) { process.stdout.write('\n'); streamOpen = false; } });
     ex.on('workflow:step_thought', /** @type {(...args: any[]) => any} */ (({ stepId, content }) => log.thinking({ t: `  [${tag}${stepId}] ${content}` })));
     ex.on('workflow:step_iteration', /** @type {(...args: any[]) => any} */ (({ stepId, iteration, label: itLabel }) => log.event({ type: `workflow:step_iteration${axis ? ` (${axis})` : ''}`, payload: { stepId, iteration }, detail: itLabel })));
-    ex.on('workflow:step_verify_start', /** @type {(...args: any[]) => any} */ (({ stepId }) => log.phase({ t: `verify [${stepId}]${axis ? ` (${axis})` : ''}`, sub: '' })));
+    const onVerifyStart = /** @type {(...args: any[]) => any} */ (({ stepId }) => log.phase({ t: `verify [${stepId}]${axis ? ` (${axis})` : ''}`, sub: '' }));
+    const onVerifyRetry = /** @type {(...args: any[]) => any} */ (({ stepId, attempt, retries, evidence, classification }) =>
+        log.warn({ m: `↻ ${tag}Step ${label(stepId)} verify retry ${attempt}/${retries ?? '?'}${classification ? ` — ${classification}` : ''}: ${evidence || 'no evidence'}` }));
+    ex.on('state_machine:verify_start', onVerifyStart);
+    ex.on('discussion:verify_start', onVerifyStart);
     ex.on('workflow:step_verify_pass', /** @type {(...args: any[]) => any} */ (({ stepId, evidence }) => log.check({ name: `verify [${stepId}]${axis ? ` (${axis})` : ''}`, passed: true, detail: evidence || 'no evidence' })));
     ex.on('workflow:step_verify_fail', /** @type {(...args: any[]) => any} */ (({ stepId, attempt, evidence, classification, retries }) =>
         log.warn({ m: `↻ ${tag}Step ${label(stepId)} verification failed${classification ? ` — ${classification}` : ''} (attempt ${attempt + 1}${retries != null ? `/${retries}` : ''}) — retrying: ${evidence || 'no evidence'}` })));
-    ex.on('workflow:step_verify_retry', /** @type {(...args: any[]) => any} */ (({ stepId, attempt, retries, evidence, classification }) =>
-        log.warn({ m: `↻ ${tag}Step ${label(stepId)} verify retry ${attempt}/${retries ?? '?'}${classification ? ` — ${classification}` : ''}: ${evidence || 'no evidence'}` })));
+    ex.on('state_machine:verify_retry', onVerifyRetry);
+    ex.on('discussion:verify_retry', onVerifyRetry);
     ex.on('workflow:step_complete', /** @type {(...args: any[]) => any} */ (({ stepId }) => {
         log.success({ m: `✓ ${tag}Step ${label(stepId)}` });
         if (onStepComplete) onStepComplete(stepId);

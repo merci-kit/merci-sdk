@@ -16,23 +16,27 @@ const BACKENDS_BY_CAPABILITY = {
 };
 
 
+const HIDDEN_PUBLIC_PROVIDERS = new Set(['jai']);
+
 /**
  * Builds the capability matrix rows from the live code sets.
+ * @param {{ publicOnly?: boolean }} [arg0]
  * @returns {Array<{id: string, loadTool: string, saveTool: string, nativeProviders: string, modes: string}>}
  */
-export function buildMatrix() {
+export function buildMatrix({ publicOnly = false } = {}) {
     return Object.values(CAPABILITY).map((id) => {
         const registry = CAPABILITY_REGISTRY[id] ?? {};
         const backends = BACKENDS_BY_CAPABILITY[id];
+        const providers = backends?.native
+            ? [...backends.native].filter((p) => !publicOnly || !HIDDEN_PUBLIC_PROVIDERS.has(p)).sort()
+            : [];
         return {
             id,
             loadTool: registry.loadTool ?? '—',
             saveTool: registry.saveTool ?? '—',
             nativeProviders: !backends
                 ? '(backend-agnostic)'
-                : (backends.native && backends.native.size
-                    ? [...backends.native].sort().join(', ')
-                    : '(none)'),
+                : (providers.length ? providers.join(', ') : '(none)'),
             modes: backends ? backends.modes.join(', ') : '—',
         };
     });
@@ -44,7 +48,7 @@ export function buildMatrix() {
  * @returns {string}
  */
 export function renderMatrix() {
-    const rows = buildMatrix()
+    const rows = buildMatrix({ publicOnly: true })
         .map((r) => `      <tr><td>${r.id}</td><td>${r.loadTool}</td><td>${r.saveTool}</td><td>${r.nativeProviders}</td><td>${r.modes}</td></tr>`)
         .join('\n');
     return `<!DOCTYPE html>

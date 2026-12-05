@@ -30,6 +30,35 @@ const END_MARKER = '<!-- api-reference:generated:end -->';
 const MAX_SIGNATURE = 220;
 const MAX_SUMMARY = 240;
 
+/** Subpath exports kept functional at runtime but omitted from generated public docs. */
+const HIDDEN_PUBLIC_SPECS = new Set(['merci-sdk/jai']);
+
+/** Public-doc summary rewrites for symbols whose source JSDoc mentions omitted backends. */
+/** @type {Record<string, string>} */
+const PUBLIC_SUMMARY_OVERRIDES = {
+    createUnifiedMediaMessages: 'Creates a user turn carrying an image or PDF plus a prompt, per-backend shaped (GAI/AAI/OAI embed base64 data — a PDF becomes an Anthropic `document` block / an OpenAI `file` part).',
+    getEmbeddingDimensions: 'Resolves the configured embedding output dimensionality for providers that require one, defaulting to 1024.',
+    getToolCallArguments: 'Reads the tool arguments from a tool call in any shape (OAI/AAI/GAI).',
+    getToolCallName: 'Reads the tool name from a tool call in any shape (OAI/AAI/GAI).',
+    HEADER_TIMEOUT_CODE: 'Machine-readable code carried by header-timeout abort errors (upstream accepted the connection but sent no response headers in time).',
+    mapToolsToConfig: 'Maps tool definitions onto a wire config shape: keeps only the wire fields (name/description/parameters) and wraps each schema under `parameters.schema`.',
+    normalizeHistory: 'Normalizes a mixed-shape history to the backend\'s wire format.',
+    normalizeToAAI: 'Centralized normalization of unified/OAI/GAI-style messages to Anthropic format.',
+    normalizeToGAI: 'Centralized normalization of unified/OAI messages to Google GenAI Content format.',
+    normalizeToOAI: 'Centralized normalization of unified messages to OpenAI shape.',
+    PDF_MEDIA_PROVIDERS: 'Backends whose wire can carry an `application/pdf` document as one inline media message: Gemini/Vertex (`inlineData`), Anthropic (`document` block), OpenAI (`file` part).',
+};
+
+/**
+ * Keeps generated public summaries free of omitted-backend references without editing `lib/**`.
+ * @param {{ name: string, summary: string }} arg0
+ * @returns {string}
+ */
+function sanitizePublicSummary({ name, summary }) {
+    if (Object.hasOwn(PUBLIC_SUMMARY_OVERRIDES, name)) return PUBLIC_SUMMARY_OVERRIDES[name];
+    return summary;
+}
+
 /**
  * @typedef {Object} Decl
  * @property {string} signature - The declared signature, whitespace-collapsed.
@@ -492,8 +521,10 @@ function readEntryPoints(root) {
         if (!value || typeof value !== 'object') continue;
         const types = value.types;
         if (typeof types !== 'string') continue;
+        const spec = key === '.' ? pkg.name : `${pkg.name}/${key.replace(/^\.\//, '')}`;
+        if (HIDDEN_PUBLIC_SPECS.has(spec)) continue;
         out.push({
-            spec: key === '.' ? pkg.name : `${pkg.name}/${key.replace(/^\.\//, '')}`,
+            spec,
             abs: resolve(root, types),
             main: key === '.',
         });
@@ -542,7 +573,7 @@ function buildApiModel({ root = ROOT } = {}) {
                 name,
                 module: found ? found.module : moduleLabel(rel),
                 signature: found ? found.decl.signature : '',
-                summary: found ? found.decl.summary : '',
+                summary: sanitizePublicSummary({ name, summary: found ? found.decl.summary : '' }),
             });
         }
         groups.push({ spec: entry.spec, main: entry.main, entries });

@@ -1,6 +1,6 @@
 {
   "name": "merci-sdk",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "Merci SDK - Agentic SDK for OpenAI, Gemini and Anthropic compatible endpoints",
   "type": "module",
   "main": "lib/index.mjs",
@@ -8,91 +8,113 @@
   "exports": {
     ".": {
       "types": "./dist/types/lib/index.d.mts",
-      "import": "./lib/index.mjs"
+      "import": "./lib/index.mjs",
+      "default": "./lib/index.mjs"
     },
     "./oai": {
       "types": "./dist/types/lib/backends/oai.d.mts",
-      "import": "./lib/backends/oai.mjs"
+      "import": "./lib/backends/oai.mjs",
+      "default": "./lib/backends/oai.mjs"
     },
     "./jai": {
       "types": "./dist/types/lib/backends/jai.d.mts",
-      "import": "./lib/backends/jai.mjs"
+      "import": "./lib/backends/jai.mjs",
+      "default": "./lib/backends/jai.mjs"
     },
     "./gai": {
       "types": "./dist/types/lib/backends/gai.d.mts",
-      "import": "./lib/backends/gai.mjs"
+      "import": "./lib/backends/gai.mjs",
+      "default": "./lib/backends/gai.mjs"
     },
     "./aai": {
       "types": "./dist/types/lib/backends/aai.d.mts",
-      "import": "./lib/backends/aai.mjs"
+      "import": "./lib/backends/aai.mjs",
+      "default": "./lib/backends/aai.mjs"
     },
     "./json": {
       "types": "./dist/types/lib/support/json.d.mts",
-      "import": "./lib/support/json.mjs"
+      "import": "./lib/support/json.mjs",
+      "default": "./lib/support/json.mjs"
     },
     "./tools": {
       "types": "./dist/types/lib/tools/index.d.mts",
-      "import": "./lib/tools/index.mjs"
+      "import": "./lib/tools/index.mjs",
+      "default": "./lib/tools/index.mjs"
     },
     "./acp": {
       "types": "./dist/types/lib/agentic/acp-agent.d.mts",
-      "import": "./lib/agentic/acp-agent.mjs"
+      "import": "./lib/agentic/acp-agent.mjs",
+      "default": "./lib/agentic/acp-agent.mjs"
     },
     "./planning": {
       "types": "./dist/types/lib/agentic/planning/index.d.mts",
-      "import": "./lib/agentic/planning/index.mjs"
+      "import": "./lib/agentic/planning/index.mjs",
+      "default": "./lib/agentic/planning/index.mjs"
     },
     "./messaging": {
       "types": "./dist/types/lib/messaging/unified-message.d.mts",
-      "import": "./lib/messaging/unified-message.mjs"
+      "import": "./lib/messaging/unified-message.mjs",
+      "default": "./lib/messaging/unified-message.mjs"
     },
     "./evals": {
       "types": "./dist/types/lib/agentic/evals.d.mts",
-      "import": "./lib/agentic/evals.mjs"
+      "import": "./lib/agentic/evals.mjs",
+      "default": "./lib/agentic/evals.mjs"
     },
     "./cassette": {
       "types": "./dist/types/lib/support/cassette.d.mts",
-      "import": "./lib/support/cassette.mjs"
+      "import": "./lib/support/cassette.mjs",
+      "default": "./lib/support/cassette.mjs"
     },
     "./sessions": {
       "types": "./dist/types/lib/agentic/sessions.d.mts",
-      "import": "./lib/agentic/sessions.mjs"
+      "import": "./lib/agentic/sessions.mjs",
+      "default": "./lib/agentic/sessions.mjs"
     },
     "./inbox": {
       "types": "./dist/types/lib/agentic/inbox-store.d.mts",
-      "import": "./lib/agentic/inbox-store.mjs"
+      "import": "./lib/agentic/inbox-store.mjs",
+      "default": "./lib/agentic/inbox-store.mjs"
     },
     "./otel": {
       "types": "./dist/types/lib/support/otel-exporter.d.mts",
-      "import": "./lib/support/otel-exporter.mjs"
+      "import": "./lib/support/otel-exporter.mjs",
+      "default": "./lib/support/otel-exporter.mjs"
     },
     "./workspace": {
       "types": "./dist/types/lib/agentic/workspace/index.d.mts",
-      "import": "./lib/agentic/workspace/index.mjs"
+      "import": "./lib/agentic/workspace/index.mjs",
+      "default": "./lib/agentic/workspace/index.mjs"
     },
     "./scheduler": {
       "types": "./dist/types/lib/agentic/scheduler/index.d.mts",
-      "import": "./lib/agentic/scheduler/index.mjs"
+      "import": "./lib/agentic/scheduler/index.mjs",
+      "default": "./lib/agentic/scheduler/index.mjs"
     },
     "./operator": {
       "types": "./dist/types/lib/agentic/operator/index.d.mts",
-      "import": "./lib/agentic/operator/index.mjs"
+      "import": "./lib/agentic/operator/index.mjs",
+      "default": "./lib/agentic/operator/index.mjs"
     },
     "./workflow-policy": {
       "types": "./dist/types/lib/agentic/workflow-policy/index.d.mts",
-      "import": "./lib/agentic/workflow-policy/index.mjs"
+      "import": "./lib/agentic/workflow-policy/index.mjs",
+      "default": "./lib/agentic/workflow-policy/index.mjs"
     },
     "./orchestration": {
       "types": "./dist/types/lib/agentic/orchestration/index.d.mts",
-      "import": "./lib/agentic/orchestration/index.mjs"
+      "import": "./lib/agentic/orchestration/index.mjs",
+      "default": "./lib/agentic/orchestration/index.mjs"
     },
     "./knowledge": {
       "types": "./dist/types/lib/agentic/knowledge/index.d.mts",
-      "import": "./lib/agentic/knowledge/index.mjs"
+      "import": "./lib/agentic/knowledge/index.mjs",
+      "default": "./lib/agentic/knowledge/index.mjs"
     },
     "./agents": {
       "types": "./dist/types/lib/agentic/agents/index.d.mts",
-      "import": "./lib/agentic/agents/index.mjs"
+      "import": "./lib/agentic/agents/index.mjs",
+      "default": "./lib/agentic/agents/index.mjs"
     },
     "./package.json": "./package.json"
   },
@@ -111,6 +133,7 @@
     "build:structure": "node scripts/build-structure.mjs",
     "build:example-map": "node scripts/build-example-map.mjs",
     "build:types": "tsc -p tsconfig.build.json",
+    "prepare": "node scripts/build-types-if-available.mjs",
     "typecheck": "pnpm run build:types && tsc --noEmit",
     "check:guidelines": "node scripts/check-guidelines.mjs --all",
     "check:type-surface": "node scripts/check-type-surface.mjs",

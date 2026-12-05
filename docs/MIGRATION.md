@@ -903,6 +903,15 @@ Two behaviour notes for anyone who wired the primitives by hand:
 **No existing call is removed or changed in meaning.** A consumer that does not
 use the coordination layer has nothing to edit.
 
+## 0.27.0 — Durability and silent-failure remediation
+
+No action needed. `0.27.0` keeps every public export, option, event, and limit
+constant; the work is internal hardening (session durability, inbox accounting,
+compaction budgets, memory isolation, redaction) plus additive root
+re-exports. Two fail-closed behaviors to know about: concurrent checkpoint
+writes now report `CHECKPOINT_CONCURRENT_WRITE` instead of silently winning,
+and memory distillation refuses cross-session fact deletes.
+
 ## 0.26.0 — Root slimming continues: families move to subpaths
 
 Knowledge, workspace, scheduler, workflow-policy, operator, orchestration,
@@ -1020,7 +1029,7 @@ that block. Nothing to edit.
 
 ## 0.23.1 — Packaging, docs and licensing
 
-No API change. `0.23.1` ships the JAI premature-end behaviour fixes listed in
+No API change. `0.23.1` ships the premature-end behaviour fixes listed in
 `CHANGELOG.md` together with the public package layout, regenerated docs and
 the licensing note: the TypeScript/JavaScript SDK is Apache-2.0, a Rust
 implementation is licensed separately, and support, development and
@@ -1432,7 +1441,7 @@ data, not a branch.
 
 | Before (0.12.0 and earlier) | After (0.20.0) |
 | --- | --- |
-| `BackendType` | `ProviderType` (the eight providers) plus `StandardType` (`oai`, `aai`, `gai`, `jai`) |
+| `BackendType` | `ProviderType` plus `StandardType` (`oai`, `aai`, `gai`) |
 | `resolveBackend({ backend })` | `resolveProvider()` — no `DEFAULT` sentinel; reads `PROVIDER` |
 | `initializeClient({ backend })` | `initializeClient({ provider })` |
 | `loadCredentials`, `getDefaultModel`, `getToolModel`, `getAvailableModels`, `protocolsFor`, `resolveProtocol`, `getEmbeddingModel` with `{ backend }` | the same calls with `{ provider }` |
@@ -1481,7 +1490,7 @@ items are dropped rather than replayed into an OpenRouter session.
   `anthropic`, `google_genai`, `vertex`) and protocol strings
   (`completions`, `responses`, `messages`, `generateContent`, `chat`, `task`).
 - Env key names other than `BACKEND`: `OPENAI_API_KEY`, `GEMINI_API_KEY`,
-  `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `OPENCODE_API_KEY`, `JAI_TOKEN`,
+  `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `OPENCODE_API_KEY`,
   `VERTEX_CREDENTIALS`, the `LM_STUDIO_URL` / `OPENROUTER_URL` / `OPENCODE_URL`
   overrides and the `DEFAULT_*_MODEL` tiers.
 - Event names, including `task:fork_degraded`.

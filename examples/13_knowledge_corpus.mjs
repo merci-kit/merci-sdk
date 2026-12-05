@@ -26,26 +26,29 @@
  *       re-anchored by content key.
  *   G — ORPHAN   : remove the paragraph a node was derived from and the node is
  *       dropped — provenance that no longer resolves is not kept.
+ *   H — OKF      : the same graph is exported as an Open Knowledge Format v0.3
+ *       bundle and read back — concepts, bundle metadata and links.
  *
  * What this shows:
  *   - one store, two projections: the wiki is a view, not a second database;
  *   - read-only surfaces: memory and todos are indexed without being written;
  *   - an ontology with evidence, adopted as a versioned, swappable act;
- *   - a delta rebuild that treats the agent's work as data.
+ *   - a delta rebuild that treats the agent's work as data;
+ *   - an exchange format that does not fork the store.
  *
  * Run: `node examples/13_knowledge_corpus.mjs`
  * Needs: `PROVIDER` plus its credentials in `secret.env`.
  *
- * @version 0.26.0
+ * @version 0.27.0
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { defaultDisplay, initializeClient, loadCredentials, log } from 'merci-sdk';
 import {
     adoptOntology, adoptedProfile, applyPatch, buildGraph, corpusKey, fingerprintSources, graphSha,
-    loadCorpus, memorySurface, mergeFragment, ontologySha, profileSources, proposeOntology, readSources,
-    readWikiSha, renderKnowledgeBlock, renderWiki, saveGraph, sourceDelta, surfaceFragment, syncCorpus,
-    todosSurface, validateGraph, wikiSurface,
+    loadCorpus, memorySurface, mergeFragment, ontologySha, parseFrontmatter, profileSources, proposeOntology,
+    readOkfBundle, readSources, readWikiSha, renderKnowledgeBlock, renderOkfBundle, renderWiki, saveGraph,
+    sourceDelta, surfaceFragment, syncCorpus, todosSurface, trustTier, validateGraph, wikiSurface,
 } from 'merci-sdk/knowledge';
 import { extractAndParseJson } from 'merci-sdk/json';
 import { reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
@@ -277,9 +280,11 @@ async function main() {
     const first = await syncCorpus({ dir: CACHE_DIR, paths, profile: vocabulary, build: buildCorpus, buildVersion: CORPUS_BUILD_VERSION });
     const stored = await loadCorpus({ dir: CACHE_DIR });
     if (!stored.manifest) throw new Error('syncCorpus wrote no manifest');
-    check({ name: 'F: manifest.json fingerprints every source', ok: stored.manifest.sources.length === paths.length && stored.manifest.sources.every((source) => source.sha256.length === 64), detail: `${stored.manifest.sources.length} source(s)` });
-    check({ name: 'F: the manifest key is the content key', ok: stored.manifest.key === key && first.key === key && first.reused === false && first.written === true, detail: `nodes=${first.graph.nodes.length}` });
-    check({ name: 'F: the manifest records the custom builder version', ok: stored.manifest.buildVersion === CORPUS_BUILD_VERSION, detail: `buildVersion=${stored.manifest.buildVersion}` });
+    // B7: the manifest is a per-scope registry; this example syncs one scope.
+    const record = /** @type {any} */ (stored.manifest.scopes).default;
+    check({ name: 'F: manifest.json fingerprints every source', ok: record.sources.length === paths.length && record.sources.every((/** @type {any} */ source) => source.sha256.length === 64), detail: `${record.sources.length} source(s)` });
+    check({ name: 'F: the manifest key is the content key', ok: record.key === key && first.key === key && first.reused === false && first.written === true, detail: `nodes=${first.graph.nodes.length}` });
+    check({ name: 'F: the manifest records the custom builder version', ok: record.buildVersion === CORPUS_BUILD_VERSION, detail: `buildVersion=${record.buildVersion}` });
 
     // The map is rendered into the system prompt here instead of being preloaded
     // by `withKnowledge`: a preloaded graph also registers its tools, and a model
@@ -338,7 +343,7 @@ async function main() {
     const names = Object.keys(PAGES);
     const editedName = names.find((name, index) => `S${index + 1}` !== anchorSourceId) ?? names[0] ?? 'getting_started.md';
     await writeFile(join(CORPUS_DIR, editedName), `${PAGES[editedName]}\n## Retention\n\nDelivery records must be kept for six years.\n`, 'utf8');
-    const delta = sourceDelta({ stored: stored.manifest.sources, current: fingerprintSources({ sources: readSources({ paths }) }) });
+    const delta = sourceDelta({ stored: record.sources, current: fingerprintSources({ sources: readSources({ paths }) }) });
     log.event({ type: 'delta', payload: { edited: editedName, changed: delta.changed.length, unchanged: delta.unchanged.length } });
     check({ name: 'F: the delta names exactly the edited file', ok: delta.changed.length === 1 && delta.unchanged.length === paths.length - 1 && delta.added.length === 0 });
     const third = await syncCorpus({ dir: CACHE_DIR, paths, profile: vocabulary, build: buildCorpus, buildVersion: CORPUS_BUILD_VERSION });
@@ -358,6 +363,22 @@ async function main() {
     log.event({ type: 'orphan check', payload: { file: anchorName, kept: fourth.derived.kept, dropped: fourth.derived.dropped } });
     check({ name: 'G: the node whose evidence is gone is dropped', ok: fourth.derived.dropped >= 1 && !fourth.graph.nodes.some((node) => node.derived && node.label === derivedLabel), detail: `dropped=${fourth.derived.dropped}` });
     check({ name: 'G: the rebuilt corpus still validates', ok: validateGraph({ graph: fourth.graph, profile: vocabulary }).status !== 'fail' && fourth.graph.nodes.length > 0, detail: `${fourth.graph.nodes.length} node(s)` });
+
+    // ── H: the same graph as an OKF v0.3 bundle ─────────────────────────────
+    log.section({ t: 'H — OKF: export the graph as a v0.3 bundle and read it back' });
+    const okfDir = join(STATE_DIR, 'okf');
+    const okf = renderOkfBundle({
+        graph: fourth.graph,
+        dir: okfDir,
+        metadata: { title: 'Relay operations handbook', description: 'Relay guidance as an exchange bundle.', license: 'CC-BY-4.0' }
+    });
+    const okfIndex = parseFrontmatter({ text: await readFile(join(okfDir, 'index.md'), 'utf8') });
+    const okfBack = readOkfBundle({ dir: okfDir });
+    const sample = fourth.graph.nodes.find((node) => /^[A-Za-z0-9_-]+$/.test(node.id));
+    check({ name: 'H: the bundle declares OKF 0.3 and its licence', ok: okfIndex.data?.okf_version === '0.3' && okfIndex.data?.license === 'CC-BY-4.0', detail: `${okfIndex.data?.okf_version ?? 'missing'} / ${okfIndex.data?.license ?? 'missing'}` });
+    check({ name: 'H: a concept survives the round-trip', ok: Boolean(sample) && okfBack.graph.nodes.some((node) => node.id === sample?.id), detail: `${okf.concepts} concept(s), back=${okfBack.concepts}` });
+    check({ name: 'H: a rendered link comes back as an edge', ok: fourth.graph.edges.length > 0 && okfBack.graph.edges.some((edge) => fourth.graph.edges.some((source) => source.from === edge.from && source.to === edge.to)), detail: `${okfBack.graph.edges.length} edge(s)` });
+    check({ name: 'H: an unverified concept is still consumable', ok: trustTier({}) === 'unverified' });
 
     reportUsage({ provider, usage });
     log.totals({ entries: { checks, failed: failures } });

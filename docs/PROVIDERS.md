@@ -82,7 +82,7 @@ const { client } = await initializeClient({ provider, options: loadCredentials({
 Start from the shipped template — copy `secret.env.example` to `secret.env` and
 fill in one provider. `secret.env` is resolved once per process: `MERCI_ENV_FILE`
 if set, otherwise `./secret.env` in the process's working directory, otherwise
-the package's own checkout. A refreshed `JAI_TOKEN` is written back only to
+the package's own checkout. Refreshed credentials are written back only to
 `MERCI_ENV_FILE` or the package's own file — never to a project `secret.env` the
 SDK merely found, so a committed template or shared checkout cannot receive a
 live token.

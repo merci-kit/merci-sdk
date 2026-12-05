@@ -2,7 +2,7 @@
 
 # Merci SDK — Example → SDK symbol map
 
-> 34 demo modules (numbered examples + server children), 357 public symbols. Generated from the current `examples/*.mjs` by `scripts/build-example-map.mjs`.
+> 34 demo modules (numbered examples + server children), 361 public symbols. Generated from the current `examples/*.mjs` by `scripts/build-example-map.mjs`.
 > Every example here is **live** (it needs a backend); deterministic, backend-free proofs are tests under `test/examples/`. Every example imports only public entry points.
 > The map sees the **demonstrated** surface, not only the imports: the imported symbols plus the builder methods, the session methods, the parameter-builder methods and the methods of the SDK objects the example constructs.
 
@@ -22,7 +22,7 @@
 | 10 | `10_multimodal.mjs` | Multimodal intake: vision, document ingestion, structured output. | live | `ConfigurationError`, `PDF_MEDIA_PROVIDERS`, `ProviderType`, `asJsonSchema`, `createUnifiedMediaMessages`, `extractAndParseJson`, `ingestDocument`, `initializeClient`, `loadCredentials`, `log`, `next`, `run`, `step`, `withParameters`, `withSystemMessage` |
 | 11 | `11_web_tools.mjs` | Web tools: search, scrape, and the headless browser. | live | `EVENTS`, `defaultDisplay`, `initializeClient`, `loadCredentials`, `log`, `resolveBrowserMode`, `resolveScrapeMode`, `resolveSearchMode`, `run`, `withBrowser`, `withSystemMessage`, `withWebScrape`, `withWebSearch` |
 | 12 | `12_knowledge_graph.mjs` | The knowledge graph: a contract that can say no. | live | `KnowledgeComponent`, `applyPatch`, `bm25Scores`, `buildGraph`, `createDecisionGate`, `defaultDisplay`, `edgeText`, `getDecisionModel`, `graph`, `graphSha`, `initializeClient`, `loadCredentials`, `loadGraph`, `log`, `providerDescriptorFor`, `queryGraph`, `rankNodes`, `renderKnowledgeBlock`, `retrieveSubgraph`, `run`, `save`, `saveGraph`, `toSaveTool`, `tokensOf`, `validateGraph`, `withDecisionGate`, `withExecute`, `withKnowledge`, `withSystemMessage` |
-| 13 | `13_knowledge_corpus.mjs` | A corpus that becomes a wiki, and survives an edit. | live | `adoptOntology`, `adoptedProfile`, `applyPatch`, `buildGraph`, `corpusKey`, `defaultDisplay`, `extractAndParseJson`, `fingerprintSources`, `graphSha`, `initializeClient`, `loadCorpus`, `loadCredentials`, `log`, `memorySurface`, `mergeFragment`, `ontologySha`, `profileSources`, `proposeOntology`, `readSources`, `readWikiSha`, `renderKnowledgeBlock`, `renderWiki`, `run`, `saveGraph`, `sourceDelta`, `surfaceFragment`, `syncCorpus`, `todosSurface`, `validateGraph`, `wikiSurface`, `withExecute`, `withKnowledge`, `withSystemMessage` |
+| 13 | `13_knowledge_corpus.mjs` | A corpus that becomes a wiki, and survives an edit. | live | `adoptOntology`, `adoptedProfile`, `applyPatch`, `buildGraph`, `corpusKey`, `defaultDisplay`, `extractAndParseJson`, `fingerprintSources`, `graphSha`, `initializeClient`, `loadCorpus`, `loadCredentials`, `log`, `memorySurface`, `mergeFragment`, `ontologySha`, `parseFrontmatter`, `profileSources`, `proposeOntology`, `readOkfBundle`, `readSources`, `readWikiSha`, `renderKnowledgeBlock`, `renderOkfBundle`, `renderWiki`, `run`, `saveGraph`, `sourceDelta`, `surfaceFragment`, `syncCorpus`, `todosSurface`, `trustTier`, `validateGraph`, `wikiSurface`, `withExecute`, `withKnowledge`, `withSystemMessage` |
 | 14 | `14_coding_agent.mjs` | A workspace-scoped coding agent (REPL). | live | `EVENTS`, `createContextTools`, `createShellTool`, `defaultDisplay`, `initializeClient`, `loadCredentials`, `loadSkillsFromDirectory`, `log`, `run`, `withApproval`, `withAutoContext`, `withSkills`, `withSystemMessage`, `withTools` |
 | 15 | `15_delegation.mjs` | Delegation: a lead agent, two specialists, one contract. | live | `AgentContext`, `ConfigurationError`, `EVENTS`, `HANDOFF_CONTEXT_MODES`, `HANDOFF_GOAL_MODES`, `InMemorySessionStore`, `TASK_TOOL_NAME`, `compactHistory`, `contextFromMerciEnvelope`, `continueSpawn`, `createTaskTool`, `foldContext`, `forkSpawn`, `getBudgetPool`, `getSpawn`, `goalBlockForHandoff`, `initializeClient`, `listSpawns`, `loadCredentials`, `log`, `merciEnvelope`, `normalizeDelegationEnvelope`, `normalizeHandoff`, `resolveAgentClient`, `run`, `sendToSpawn`, `spawnThreadId`, `sumSpawnUsage`, `withAgentDelegation`, `withBudget`, `withObjective`, `withSessionStore`, `withSystemMessage`, `withTaskAgents` |
 | 16 | `16_plan_and_execute.mjs` | Plan → approve → execute with a durable handoff. | live | `AGENT_EXECUTE`, `AGENT_PLAN`, `EVENTS`, `LocalFileSessionStore`, `approvePlanExit`, `createContextTools`, `createPlanStageFollowUp`, `createUserMessage`, `defaultDisplay`, `initializeClient`, `loadCheckpoint`, `loadCredentials`, `log`, `run`, `saveCheckpoint`, `withAutoContext`, `withExecute`, `withObjective`, `withPlan`, `withPlanTools`, `withSessionStore`, `withTodos`, `withTools` |
@@ -62,7 +62,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `09_memory_and_todos.mjs` | `merci-sdk/json → guardedParse` |
 | `10_multimodal.mjs` | `merci-sdk/json → extractAndParseJson` |
 | `12_knowledge_graph.mjs` | `merci-sdk/knowledge → applyPatch, bm25Scores, buildGraph, edgeText, graphSha, KnowledgeComponent, loadGraph, queryGraph, rankNodes, renderKnowledgeBlock, retrieveSubgraph, saveGraph, tokensOf, validateGraph` |
-| `13_knowledge_corpus.mjs` | `merci-sdk/knowledge → adoptOntology, adoptedProfile, applyPatch, buildGraph, corpusKey, fingerprintSources, graphSha, loadCorpus, memorySurface, mergeFragment, ontologySha, profileSources, proposeOntology, readSources, readWikiSha, renderKnowledgeBlock, renderWiki, saveGraph, sourceDelta, surfaceFragment, syncCorpus, todosSurface, validateGraph, wikiSurface` |
+| `13_knowledge_corpus.mjs` | `merci-sdk/knowledge → adoptOntology, adoptedProfile, applyPatch, buildGraph, corpusKey, fingerprintSources, graphSha, loadCorpus, memorySurface, mergeFragment, ontologySha, parseFrontmatter, profileSources, proposeOntology, readOkfBundle, readSources, readWikiSha, renderKnowledgeBlock, renderOkfBundle, renderWiki, saveGraph, sourceDelta, surfaceFragment, syncCorpus, todosSurface, trustTier, validateGraph, wikiSurface` |
 | `13_knowledge_corpus.mjs` | `merci-sdk/json → extractAndParseJson` |
 | `14_coding_agent.mjs` | `merci-sdk/tools → createContextTools, createShellTool, loadSkillsFromDirectory` |
 | `15_delegation.mjs` | `merci-sdk/sessions → InMemorySessionStore` |
@@ -306,6 +306,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `OrchestrationExhaustedError` | `03_structured_output.mjs` |
 | `otelAttribute` | `22_telemetry.mjs` |
 | `parallelToolCalls` | `05_tool_calling.mjs` |
+| `parseFrontmatter` | `13_knowledge_corpus.mjs` |
 | `parseWorkflowMarkdown` | `29_workflow_contract.mjs` |
 | `PDF_MEDIA_PROVIDERS` | `10_multimodal.mjs` |
 | `PERMISSION_MODES` | `06_approvals_and_safety.mjs` |
@@ -325,6 +326,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `queryGraph` | `12_knowledge_graph.mjs` |
 | `rankNodes` | `12_knowledge_graph.mjs` |
 | `readDecisionAnswer` | `04_judgment.mjs` |
+| `readOkfBundle` | `13_knowledge_corpus.mjs` |
 | `readResource` | `24_mcp_client.mjs` |
 | `readSources` | `13_knowledge_corpus.mjs` |
 | `readWikiSha` | `13_knowledge_corpus.mjs` |
@@ -333,6 +335,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `reload` | `29_workflow_contract.mjs` |
 | `remove` | `28_workspace_isolation.mjs` |
 | `renderKnowledgeBlock` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs` |
+| `renderOkfBundle` | `13_knowledge_corpus.mjs` |
 | `renderPrompt` | `29_workflow_contract.mjs` |
 | `renderPromptTemplate` | `29_workflow_contract.mjs` |
 | `renderWiki` | `13_knowledge_corpus.mjs` |
@@ -400,6 +403,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `topP` | `02_conversation.mjs` |
 | `toSaveTool` | `12_knowledge_graph.mjs` |
 | `toTaskAgent` | `32_agent_files.mjs` |
+| `trustTier` | `13_knowledge_corpus.mjs` |
 | `validateGraph` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs` |
 | `validateTemplateRefs` | `17_dag_workflow.mjs` |
 | `values` | `17_dag_workflow.mjs` |

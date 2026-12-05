@@ -77,11 +77,12 @@ function importsOf({ ast }) {
     return out;
 }
 
+const HIDDEN_PUBLIC_EXPORTS = new Set(['./jai']);
 const PACKAGE = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const PUBLIC_SOURCES = new Set([
     'merci-sdk',
     ...Object.keys(PACKAGE.exports)
-        .filter((/** @type {string} */ path) => path.startsWith('.'))
+        .filter((/** @type {string} */ path) => path.startsWith('.') && !HIDDEN_PUBLIC_EXPORTS.has(path))
         .map((/** @type {string} */ path) => path === '.' ? 'merci-sdk' : `merci-sdk/${path.slice(2)}`)
 ]);
 

@@ -27,9 +27,8 @@ const system = await createOrchestration({
     model: 'gpt-4o',                     // always the host's choice, never the file's
     workSource: createJsonFileWorkSource({ dir: './board' }),
     workflowFile: './WORKFLOW.md',
-    // One gate for both layers. The session gate calls (toolName, argsObject);
-    // the workspace shell gate calls (commandString, argvArray).
-    approval: (target, args) => askTheHuman({ target, args }),
+    // One gate for the session, workspace shell, and WORKFLOW.md lifecycle hooks.
+    approval: (target, args, meta) => askTheHuman({ target, args, meta }),
     operator: true,
     scheduler: { concurrency: { global: 2 } }
 });
@@ -53,16 +52,23 @@ Run the live walkthrough: `node examples/31_orchestration.mjs` (the deterministi
 | policy → workspace | `policyToWorkspaceOptions({ policy })` at construction | the workspace layer is construction-bound: a reload exposes new root/strategy/hooks but a running manager keeps its own |
 | scheduler → workspace | the real `WorkspaceManager` is passed as-is | it already satisfies the scheduler's duck-typed `ensure`/`beforeRun`/`afterRun`/`remove`/`handleFor` contract |
 | scheduler → operator | `snapshot()`/`refresh()` feed the handler; `policy.snapshot()` feeds its health projection | one read model, no copied fixture |
-| approval → both | one function becomes the session gate **and** the workspace shell gate (every accepted shape — `{ callback, timeoutMs }`, `{ fn, options }` — is normalized to that function) | two callbacks meant one could be strict and one permissive with nothing noticing |
+| approval → gates | one function becomes the session gate, the workspace shell gate, **and** the `WORKFLOW.md` lifecycle-hook gate (every accepted shape — `{ callback, timeoutMs }`, `{ fn, options }` — is normalized to that function) | separate callbacks meant one path could stay permissive or run repo hooks ungated without notice |
 
 One `MerciEventEmitter` is shared by the policy, the workspace manager, the
 scheduler and the operator ring, so `recentEvents` and every other consumer see
 the same records.
 
-**Without an approval callback the shell tool is not bound.** The context and
-artifact tools still are, so no implicit ungated shell exists. Bypass does not
-bind one here either: `permissionMode: 'bypassPermissions'` only removes the
-prompt when a callback is supplied, and the facade's default include still
+**Without an approval callback the shell tool is not bound and `WORKFLOW.md`
+lifecycle hooks fail closed.** The context and artifact tools remain bound, and
+any non-null `afterCreate`, `beforeRun`, `afterRun`, or `beforeRemove` hook from
+`WORKFLOW.md` is denied (`WorkspaceError` with `reason: 'hook_denied'`) before
+any shell script runs — so omitting `approval` leaves no implicit ungated shell
+or repo-hook execution. A host that explicitly trusts `WORKFLOW.md` hooks while
+running without an `approval` callback must pass `allowPolicyHooks: true` (when
+`approval` is supplied, every hook always runs through `approval` and
+`allowPolicyHooks` does not bypass it). Bypass does not bind a shell or bypass
+hooks either: `permissionMode: 'bypassPermissions'` only removes the workspace
+shell prompt when a callback is supplied, and the facade's default include still
 omits the shell without one. The shell-target announcement is per constructed
 shell tool, not per orchestration — `createShellTool` emits
 `permissions:bypass` once when it is built (one per attempt under the facade),
@@ -73,7 +79,8 @@ tools with
 through `withWorkspace()`.
 
 `permissionMode` governs the **workspace shell gate only**; session tools
-follow the session's own `withPermissions` rules. Its vocabulary matches that
+follow the session's own `withPermissions` rules, and `WORKFLOW.md` lifecycle
+hooks always follow `approval` (or fail closed unless `allowPolicyHooks: true`). Its vocabulary matches that
 method: the default asks every gated shell command, `acceptEdits` still asks
 (the shell runs code, not an edit), and `bypassPermissions` runs it without
 calling the callback — an explicit, dangerous opt-in, announced through
@@ -82,16 +89,17 @@ only a tool branded `editsFiles: true` — the SDK's `save_artifact`, or a host
 tool that sets the flag on its own definition — and never one that also
 declares `runsCode`; a tool loaded from an MCP server never carries the brand.
 
-The one callback is called with two shapes, because the two gates ask different
+The one callback is called with three shapes, because the gates ask different
 questions:
 
 | Gate | Call | First argument | Second argument |
 |---|---|---|---|
 | session tool gate | `approval(toolName, argsObject, { tool, id })` | the tool name (`read`, `execute_shell_command`, …) | the tool's argument object |
 | workspace shell gate | `approval(commandString, argvArray)` | the command | its argv |
+| workspace hook gate | `approval('workspace_hook:<hook>', { hook, script, workspace }, { kind: 'workspace_hook', hook, workspace })` | `'workspace_hook:afterCreate'` / `beforeRun` / `afterRun` / `beforeRemove` | `{ hook, script, workspace }` |
 
-A callback that must tell them apart branches on the third argument or on the
-shape of the second. Both paths fail closed: a throw or a `false` denies.
+A callback that must tell them apart branches on the third argument (`meta?.kind === 'workspace_hook'`, `{ tool, id }`, or absent) or on the
+shape of the second. All paths fail closed: a throw, `false`, or `{ approved: false }` denies.
 
 ---
 

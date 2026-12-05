@@ -43,7 +43,7 @@ derived from it.
 credentials: `OPENAI_API_KEY` (+ optional `OPENAI_BASE_URL`),
 `ANTHROPIC_API_KEY` (+ optional `ANTHROPIC_BASE_URL`), `GEMINI_API_KEY`,
 `OPENROUTER_API_KEY` (+ optional `OPENROUTER_URL`), `OPENCODE_API_KEY` (+
-optional `OPENCODE_URL`, `OPENCODE_TIER=zen`), `JAI_TOKEN`,
+optional `OPENCODE_URL`, `OPENCODE_TIER=zen`),
 `VERTEX_CREDENTIALS` (service-account JSON path) + `VERTEX_LOCATION`, and
 `LM_STUDIO_URL` for local (no API key). `loadCredentials({ provider })` reads
 exactly what `initializeClient` expects — pass its result through, do not

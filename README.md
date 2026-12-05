@@ -12,7 +12,7 @@ Merci is a TypeScript/JavaScript SDK for building agents on OpenAI, Gemini, Anth
 and any OpenAI-compatible endpoint (OpenRouter, OpenCode, local servers). It ships the
 agent runtime: MCP / A2A / ACP, durable human-in-the-loop gates, an
 execution journal, DAG planning, state machines, multi-agent discussion, memory, and a
-302-event observability spine — with zero runtime orchestration dependencies.
+285-event observability spine — with zero runtime orchestration dependencies.
 
 Three API standards (`oai`, `aai`, `gai`) cover seven providers:
 `openai`, `openrouter`, `opencode`, `local`, `anthropic`, `google_genai`,
@@ -25,6 +25,12 @@ pnpm add merci-sdk
 ```
 
 ESM only: `import` works on Node 22.13+, `require()` needs Node 22.13+.
+
+A published tarball ships the generated declarations in `dist/types`. An npm git
+dependency builds them with the `prepare` script during install; pnpm links
+`file:` dependencies without running their scripts, so run
+`pnpm run build:types` once in that checkout. A production-only install without
+the TypeScript dev dependency skips the build instead of failing.
 
 ---
 
@@ -80,8 +86,8 @@ under `test/examples/`.
 | **Orchestration** | DAG planner + executor + evaluator (with replan), `StateMachine`, multi-agent `DiscussionSession`, plan/execute stages, subagent delegation |
 | **Control** | Durable HITL approval gates (persisted in the checkpoint), tool allow/deny tiers, execution journal with at-most-once side effects, shell sandboxing by default |
 | **Protocols** | MCP client **and** server, A2A client, and skills from `merci-sdk/tools`; ACP agent from `merci-sdk/acp` — optional protocol stacks stay out of the root import |
-| **Knowledge** | One typed graph (`merci.knowledge/v1`) with an open relation set, a validator, budgeted subgraph retrieval, and a generated wiki view. Wiki navigation is derived from `contains`/`part_of` edges at read time: flat data stays flat, while nested corpora and optional level descriptions produce breadcrumbs, child/parent links, hierarchy indexes, and arbitrary-depth maps. Attach with `withKnowledge()`, seed from document, wiki-corpus, memory, todo and plan surfaces, and cache per corpus with `syncCorpus()`. Opt-in folded n-grams/BM25 or a custom scorer, edge filters, direction, hub damping, and read-only validation protect retrieval precision |
-| **Observability** | 302 typed events, hierarchical run context, hooks, lifecycle phases, event logger, pluggable API observer |
+| **Knowledge** | One typed graph (`merci.knowledge/v1`) with an open relation set, a validator, budgeted subgraph retrieval, and a generated wiki view. Wiki navigation is derived from `contains`/`part_of` edges at read time: flat data stays flat, while nested corpora and optional level descriptions produce breadcrumbs, child/parent links, hierarchy indexes, and arbitrary-depth maps. Attach with `withKnowledge()`, seed from document, wiki-corpus, memory, todo and plan surfaces, and cache per corpus with `syncCorpus()`. OKF v0.3 interop is built in: `renderOkfBundle()` writes and `readOkfBundle()` reads a bundle with `type`/`sources`/`generated`/`verified`/`status`/`stale_after` frontmatter, an `index.md`/`log.md`, trust tiers from current verifications, and bundle-absolute or relative links. Opt-in folded n-grams/BM25 or a custom scorer, edge filters, direction, hub damping, and read-only validation protect retrieval precision |
+| **Observability** | 285 typed events, hierarchical run context, hooks, lifecycle phases, event logger, pluggable API observer |
 | **Coordination** | A repo-owned `WORKFLOW.md` contract, per-item directory/worktree isolation, a work-item scheduler with claims, retries, parking and budgets, and a read-only operator API — bound by `createOrchestration`, or used as four separate subpaths |
 | **Focused entries** | Optional capabilities load from `merci-sdk/knowledge`, `workspace`, `scheduler`, `workflow-policy`, `operator`, `orchestration`, `sessions`, `inbox`, and `planning`; the root keeps shared clients, messages, errors, and core runtime APIs |
 | **Agent files** | `*.agent.yaml` definitions loaded by `merci-sdk/agents`: one frozen spec, catalog groups and `native:`/`host:`/`skill:`/`script:`/`mcp:`/`acp:`/`a2a:` selectors, contained script tools, and one resolved toolset for both a runnable session and a subagent profile |

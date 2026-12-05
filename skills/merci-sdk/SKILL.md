@@ -1,7 +1,7 @@
 ---
 name: merci-sdk
 description: Build AI agents with the Merci SDK npm package — multi-provider chat sessions (OpenAI, Anthropic, Google, OpenRouter, OpenCode, local), streaming tool loop, DAG workflows, state machines, subagent delegation, MCP/A2A/ACP protocols, memory, and policy guardrails. Use when the user asks to use, integrate, install, or write code with merci-sdk.
-version: 0.26.0
+version: 0.27.0
 ---
 
 # Merci SDK
@@ -36,8 +36,8 @@ for await (const event of stream) {
 ```
 
 Credentials live in `secret.env` (`PROVIDER=openai` plus the provider key,
-e.g. `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`,
-`JAI_TOKEN`). Never hardcode keys. Details: `references/providers.md`.
+e.g. `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`).
+Never hardcode keys. Details: `references/providers.md`.
 
 The four `oai` providers (`openai`, `openrouter`, `opencode`, `local`) run on
 the SDK's built-in `fetch` connector — no vendor SDK is required.
@@ -49,8 +49,8 @@ the SDK's built-in `fetch` connector — no vendor SDK is required.
 1. **Messages are provider-keyed.** Factories take `{ provider, ... }`
    (`createUserMessage`, `createSystemMessage`, ...). History is normalized
    per wire (`normalizeHistory`); never hand-shape vendor rows. A multi-call
-   assistant turn is `createToolCallMessages({ provider, calls })`: one row for
-   OAI/AAI/GAI, one row per call for JAI.
+   assistant turn is `createToolCallMessages({ provider, calls })`, returning
+   an array shaped for the active provider.
 2. **History is yours (stateless resend).** The app owns the message array.
    Every `step()` returns immutable rows (`finalState.messages`) — carry them
    into the next turn. No server-side conversation to rely on.

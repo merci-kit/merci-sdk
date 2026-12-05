@@ -1,14 +1,14 @@
 <!-- GENERATED FILE — do not edit by hand. Run `pnpm build:structure` to regenerate. -->
 
-# Merci SDK v0.26.0 — Library Structure & Symbols
+# Merci SDK v0.27.0 — Library Structure & Symbols
 
 > Structural reference: the `lib/` file tree and the symbols each module exports.
 > Generated from the current source by `scripts/build-structure.mjs`.
 
-- **Version:** 0.26.0
-- **Files:** 241 `.mjs`
-- **Exports:** 1067 declared, 477 re-exported
-- **Types:** 566 `@typedef`s
+- **Version:** 0.27.0
+- **Files:** 249 `.mjs`
+- **Exports:** 1278 declared, 514 re-exported
+- **Types:** 705 `@typedef`s
 
 `Kind` is one of `class`, `error class`, `function`, `const`, `default`, `barrel` or a resolved `re-export`. `↩` marks a symbol re-exported from another module.
 
@@ -18,7 +18,6 @@
 | --- | --- |
 | `merci-sdk` | `./lib/index.mjs` |
 | `merci-sdk/oai` | `./lib/backends/oai.mjs` |
-| `merci-sdk/jai` | `./lib/backends/jai.mjs` |
 | `merci-sdk/gai` | `./lib/backends/gai.mjs` |
 | `merci-sdk/aai` | `./lib/backends/aai.mjs` |
 | `merci-sdk/json` | `./lib/support/json.mjs` |
@@ -47,7 +46,10 @@ lib/
 ├── agentic/ — Agentic orchestration layer
 │   ├── acp-agent.mjs — ACP (Agent Client Protocol) adapter — merci as the AGENT side.
 │   ├── agent-context.mjs — Typed context envelope threaded through agentic runs.
+│   ├── agentic-budget.mjs — Usage accounting, token/USD budget enforcement, pool admission control, and blocked-output transcript trimming …
+│   ├── agentic-compaction.mjs — Conversation history compaction, tool-pair cut alignment, and synthetic turn helpers.
 │   ├── agentic-core.mjs — Shared agentic loop for all Merci SDK backends.
+│   ├── agentic-step-utils.mjs — Step utilities, event forwarding, guardrails, deliverable validation, and stream draining for the agentic loop …
 │   ├── agents/
 │   │   ├── apply.mjs — The two agent-definition consumers: a runnable session and a delegated subagent profile.
 │   │   ├── catalog.mjs — The agent-definition tool catalog: one frozen table of the groups a `*.agent.yaml` file may request, the concr …
@@ -62,9 +64,12 @@ lib/
 │   │   └── engines.mjs — Obscura browser engines + mode resolution (read + interactive).
 │   ├── budget-accounting.mjs — The token-budget enforcement kernel — pure functions, no state.
 │   ├── budget-pool.mjs — The shared budget pool (wave 6 / SP4, D12) — one cap for the whole spawn tree.
+│   ├── chat-capabilities.mjs — Chat session capability wiring: workspace, delegation, memory, web, browser, knowledge, todos, skills, state m …
 │   ├── chat-inbox.mjs — Chat session inbox lifecycle: drain, lease, background gate, persistence.
+│   ├── chat-runtime.mjs — Chat session runtime: checkpoint persistence, inbox enqueue/mutation, and run/stream execution.
 │   ├── chat-session-builder.mjs — Fluent ChatSession builder shared by every backend.
 │   ├── chat-session.mjs — Abstract backend ChatSession — the step engine + system-context assembly.
+│   ├── chat-tools-wire.mjs — Chat session builder state initialization, agent/plan/system-message setup, tool wiring, and policy configurat …
 │   ├── cli/ — CLI-facing helpers (launcher, suggestion source)
 │   │   ├── launcher.mjs — CLI command launcher: dispatch + interactive agent loop.
 │   │   └── suggestion-source.mjs — CommandSuggestionSource — UI-agnostic command-completion engine.
@@ -73,7 +78,10 @@ lib/
 │   ├── decision-calibration.mjs — Decision calibration — ECE, Brier, and a threshold sweep.
 │   ├── decision-gate.mjs — The shared decision gate — one System One call, one verdict.
 │   ├── decision-usage.mjs — Decision usage → the session's budget pool.
+│   ├── discussion-ledger.mjs — Discussion ledger, context assembly, pruning, summarization, and verdict parsing helpers.
 │   ├── discussion-session.mjs — Standalone multi-agent discussion session.
+│   ├── discussion-tasks.mjs — Discussion task DAG execution, per-agent planning, and subagent task/step runners.
+│   ├── discussion-turns.mjs — Discussion turn execution, parallel rounds, aggregation, replanning, and conclude pipeline.
 │   ├── evals.mjs — Evals — run a suite of cases against a session and score each run.
 │   ├── guardrails.mjs — Guardrails — the input/output tripwire.
 │   ├── inbox-store.mjs — The inbox store — where a durable queue of submitted messages lives.
@@ -86,7 +94,10 @@ lib/
 │   │   ├── component.mjs — The knowledge capability component: ASG + wiki as one capability.
 │   │   ├── hierarchy.mjs — Read-only hierarchy derivation for knowledge graphs.
 │   │   ├── index.mjs — Public surface of the knowledge capability (ASG + wiki).
+│   │   ├── lint.mjs — Knowledge graph integrity linter — semantic checks beyond schema shape.
 │   │   ├── model.mjs — Knowledge graph model — node kinds, relation vocabulary, validation, patching and identity. Pure: no I/O, no m …
+│   │   ├── okf.mjs — Open Knowledge Format (OKF) v0.3 interop — a bundle in, a bundle out.
+│   │   ├── port.mjs — The read-before-plan port and optional opt-in write-back seam between control-graph runners and the knowledge …
 │   │   ├── profile.mjs — Structure induction — measure the corpus, propose the shape.
 │   │   ├── query.mjs — Knowledge retrieval — seed, expand, rank.
 │   │   ├── render.mjs — Knowledge rendering — the prompt block and the wiki projection.
@@ -122,6 +133,8 @@ lib/
 │   │   ├── checkpoint.mjs — Unified checkpoint envelope.
 │   │   ├── evaluator.mjs — WorkflowEvaluator — per-step output quality audit.
 │   │   ├── executor-helpers.mjs — Pure helpers lifted out of WorkflowExecutor.
+│   │   ├── executor-intake.mjs — Intake, prompt preparation, HITL gate, verification, and replan-claim helpers for WorkflowExecutor.
+│   │   ├── executor-loop.mjs — Execution-loop cluster of WorkflowExecutor.
 │   │   ├── executor-plan.mjs — Plan-lifecycle cluster of WorkflowExecutor.
 │   │   ├── executor-session.mjs — Session-group cluster of WorkflowExecutor.
 │   │   ├── executor-strategies.mjs — Step-strategy cluster of WorkflowExecutor.
@@ -143,6 +156,9 @@ lib/
 │   │   ├── reconcile.mjs — The refresh classification shared by the scheduler's refresh paths.
 │   │   ├── retry.mjs — Retry delay, run-result normalization, and failure evidence.
 │   │   ├── runner.mjs — `createEngineRunner`: adapts one scheduler attempt to an engine.
+│   │   ├── scheduler-attempts.mjs — Attempt persistence, claim release, workspace cleanup, and startup hydration for `WorkScheduler`.
+│   │   ├── scheduler-settle.mjs — Dispatch claim/run and attempt settle transitions for `WorkScheduler`.
+│   │   ├── scheduler-tick.mjs — Tick pipeline, reconciliation, parked checks, and retry processing for `WorkScheduler`.
 │   │   ├── scheduler.mjs — `WorkScheduler`: single-flight tick, dispatch, caps, settle, snapshot.
 │   │   ├── state.mjs — Scheduler state shapes, defaults, usage accumulation, and the snapshot.
 │   │   ├── validate.mjs — Pure configuration validation for `WorkScheduler`.
@@ -162,7 +178,7 @@ lib/
 │   │   ├── condition-worker.mjs — Child-process evaluator for planner-authored string conditions.
 │   │   ├── context.mjs — StateContext — the StateMachine's shared key/value context.
 │   │   ├── index.mjs — StateMachine public exports.
-│   │   └── machine.mjs — StateMachine — verified node graph execution.
+│   │   └── machine.mjs — `save()`'s payload tag; an absent tag is legacy v1 and still loads.
 │   ├── step.mjs — step — the atomic, engine-agnostic agentic step primitive.
 │   ├── task.mjs — Subagent delegation (task tool).
 │   ├── thread-ids.mjs — The one thread-id rule shared by the scheduler, the workspace, the engine runner, and spawns.
@@ -197,9 +213,8 @@ lib/
 │   ├── aai.mjs — Merci SDK 0.7.2 AAI (Anthropic AI)
 │   ├── adapters/ — Per-provider wire adapters shared by the backend clients
 │   │   ├── aai-adapter.mjs — AAI (Anthropic) backend adapter.
-│   │   ├── adapter-common.mjs — Shared helpers for the backend adapters (OAI / GAI / AAI / JAI).
+│   │   ├── adapter-common.mjs — Shared helpers for the backend adapters (OAI / GAI / AAI).
 │   │   ├── gai-adapter.mjs — GAI (Google GenAI) backend adapter.
-│   │   ├── jai-adapter.mjs — JAI backend adapter.
 │   │   └── oai-adapter.mjs — OAI (OpenAI-compatible) backend adapter.
 │   ├── decisions/
 │   │   ├── adapters/
@@ -210,16 +225,6 @@ lib/
 │   │   ├── client.mjs — createDecisionsClient — the stateless judgment surface.
 │   │   └── index.mjs — Public surface of the decision (System One) client.
 │   ├── gai.mjs — Merci SDK 0.7.2 GAI (Google GenAI)
-│   ├── jai-vendor/ — Vendored JAI task/HTTP transport (vendor boundary)
-│   │   ├── api.mjs — JAI Task V5 API + quota API clients.
-│   │   ├── chat-session.mjs — JAI vendor chat session (standalone transport).
-│   │   ├── client.mjs — JAI vendor transport client.
-│   │   ├── http-client.mjs — JAI HTTP transport client.
-│   │   ├── messages.mjs — JAI wire message shaping and media message creation.
-│   │   ├── profiles.mjs — JAI model profile registry.
-│   │   ├── sse-parser.mjs — JAI SSE stream parsers.
-│   │   └── types.mjs — JAI wire types: parameter keys, SSE event shapes, and error hierarchy.
-│   ├── jai.mjs — Agentic annex for the JAI transport.
 │   ├── media.mjs — Backend media-message factory — per-backend image/PDF user turns.
 │   ├── oai.mjs — Merci SDK 0.7.2 OAI
 │   └── transport/
@@ -227,12 +232,11 @@ lib/
 │       ├── abort.mjs — Abort classification shared by the native OAI transport.
 │       ├── errors.mjs — Error factories for the shared fetch transport.
 │       ├── gai-client.mjs — Native Gemini/Vertex wire client rebuilt on the shared fetch transport.
-│       ├── gai-constants.mjs — The Gemini tool-config enum the GAI adapter emits.
 │       ├── google-auth.mjs — Native Google credential flow (ADC) for the Gemini/Vertex connector.
 │       ├── http.mjs — Native fetch transport for the shared fetch/SSE layer the OAI, Anthropic and Google connectors use.
 │       ├── oai-client.mjs — OAI wire client rebuilt on the native fetch transport.
 │       ├── options.mjs — The `transportOptions` validator every native connector shares.
-│       ├── sse.mjs — Strict server-sent-event reader for the shared fetch/SSE layer the OAI, Anthropic and Google connectors use.
+│       ├── sse.mjs — Shared server-sent-event line and frame reader for OAI, Anthropic, and Google transports.
 │       └── stream.mjs — Streaming helpers shared by the transport clients.
 ├── core/ — Foundation: constants, errors, events, prompts, loadable base
 │   ├── builtin-brand.mjs — The built-in tool tier is forged-proof against the DATA: SDK tool factories
@@ -278,6 +282,7 @@ lib/
 │   ├── decision.mjs — Canonical decision envelope — the question/answer model every discriminative ("System One") wire projects onto …
 │   ├── messages.mjs — Unified message factories and per-backend history normalizers.
 │   ├── row-shape.mjs — Row-shape predicates shared by the inbox, guardrails and context assembly.
+│   ├── tool-schema.mjs — Shared tool-schema and XML tool-call wire helpers.
 │   ├── unified-message.mjs — Canonical UnifiedMessage typedefs + re-export surface.
 │   └── unified-parameter.mjs — Unified `ParameterBuilder` for the Merci SDK.
 ├── support/ — Cross-cutting utilities (retry, timeouts, JSON, logger, limits)
@@ -287,6 +292,7 @@ lib/
 │   ├── child-env.mjs — The environment a child process may inherit.
 │   ├── data-url.mjs — data-url — the base64 data-URL parse and encode the wire layers share.
 │   ├── event-logger.mjs — Event→logger bridges — turn the SDK's observe surfaces into log lines.
+│   ├── file-lock.mjs — One exclusive lock for a file a writer replaces as a whole.
 │   ├── fs-store.mjs — fs-store — the single durable-JSON file primitive.
 │   ├── json.mjs — A robust utility for handling structured JSON output from LLMs.
 │   ├── limiter.mjs — Concurrency limiter (semaphore) for fan-out calls.
@@ -323,13 +329,13 @@ lib/
 
 | Area | Files | Declared | Re-exported | Types | Responsibility |
 | --- | --- | --- | --- | --- | --- |
-| `core` | 35 | 215 | 4 | 29 | Foundation: constant tables, typed errors, events, prompt text, loadable component base |
-| `messaging` | 5 | 37 | 14 | 27 | Unified message model, factories and per-backend history normalizers |
-| `backends` | 35 | 88 | 2 | 61 | Provider clients (JAI, OAI, GAI, AAI) and their protocol adapters |
-| `support` | 22 | 105 | 1 | 37 | Cross-cutting utilities: retry, timeouts, JSON, logger, limits |
-| `tools` | 13 | 53 | 34 | 41 | Tool system: execution, MCP client/server, A2A, shell, skills, context tools |
-| `agentic` | 130 | 564 | 212 | 368 | Orchestration: sessions, loops, planning, memory, state machine, web components |
-| `root` | 1 | 5 | 210 | 3 | Public barrel that defines the package entry surface (lib/index.mjs) |
+| `core` | 35 | 217 | 4 | 31 | Foundation: constant tables, typed errors, events, prompt text, loadable component base |
+| `messaging` | 6 | 40 | 14 | 26 | Unified message model, factories and per-backend history normalizers |
+| `backends` | 24 | 67 | 1 | 45 | Provider clients (OAI, GAI, AAI) and their protocol adapters |
+| `support` | 23 | 110 | 1 | 37 | Cross-cutting utilities: retry, timeouts, JSON, logger, limits |
+| `tools` | 13 | 52 | 37 | 41 | Tool system: execution, MCP client/server, A2A, shell, skills, context tools |
+| `agentic` | 147 | 787 | 246 | 522 | Orchestration: sessions, loops, planning, memory, state machine, web components |
+| `root` | 1 | 5 | 211 | 3 | Public barrel that defines the package entry surface (lib/index.mjs) |
 
 ## 4. Symbols by area
 
@@ -480,7 +486,7 @@ lib/
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `TRUNCATION_MARKER` | const | `const TRUNCATION_MARKER = '…[truncated]'` | Appended to text the `max_error_message_chars` cap cut, so a cut diagnostic is never mistaken for the vendor's whole words. |
-| `TRANSPORT_LIMITS` | const | `const TRANSPORT_LIMITS = Object.freeze({ jai_header_timeout_ms: defineLimit({ env: 'J …` |  |
+| `TRANSPORT_LIMITS` | const | `const TRANSPORT_LIMITS = Object.freeze({ … })` |  |
 
 #### `lib/core/constants/memory.mjs` — Memory-subsystem constants.
 
@@ -550,8 +556,8 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `ProviderType` | const | `const ProviderType = Object.freeze({ JAI: 'jai', OPENROUTER: 'openrouter', OPENAI …` | Every concrete provider the SDK can target. |
-| `PROVIDERS` | const | `const PROVIDERS = Object.freeze({ [ProviderType.JAI]: { id: ProviderType.JAI, …` | Descriptors keyed by ProviderType value. |
+| `ProviderType` | const | `const ProviderType = Object.freeze({ … })` | Every concrete provider the SDK can target. |
+| `PROVIDERS` | const | `const PROVIDERS = Object.freeze({ … })` | Descriptors keyed by ProviderType value. |
 | `providerDescriptorFor` | function | `function providerDescriptorFor({ provider } = {})` |  |
 | `standardFor` | function | `function standardFor({ provider } = {})` |  |
 | `providersForStandard` | function | `function providersForStandard({ standard } = {})` |  |
@@ -571,7 +577,7 @@ lib/
 | `AuthType` | const | `const AuthType = { USER: 'user', SERVICE: 'service', APPLICATION: 'applicatio …` | Authentication modes used by the config layer. |
 | `ProtocolType` | const | `const ProtocolType = { CHAT: 'chat', RESPONSES: 'responses', TASK: 'task', COMPLE …` | LLM wire protocols — the request/response contract a session speaks. |
 | `SUPPORTED_PROTOCOLS` | const | `const SUPPORTED_PROTOCOLS = Object.freeze(Object.fromEntries( Object.entries(PROVIDERS). …` | Protocols each backend recognizes, in default-preference order. |
-| `TRANSPORT_PROTOCOLS` | const | `const TRANSPORT_PROTOCOLS = new Set( Object.values(STANDARDS).flatMap((standard) => stan …` | Protocols that are transport surfaces, not session protocols: the JAI Task API takes a roster task id + opaque parameters (no history/system/tools), so it cannot back a chat session — use `client.tasks` for those calls. |
+| `TRANSPORT_PROTOCOLS` | const | `const TRANSPORT_PROTOCOLS = new Set( Object.values(STANDARDS).flatMap((standard) => stan …` | Protocols that are transport surfaces rather than chat-session protocols. |
 | `protocolsFor` | function | `function protocolsFor({ provider })` |  |
 | `sessionProtocolsFor` | function | `function sessionProtocolsFor({ provider })` |  |
 | `defaultProtocolFor` | function | `function defaultProtocolFor({ provider })` |  |
@@ -583,7 +589,7 @@ lib/
 | `DEFAULT_ANTHROPIC_URL` | const | `const DEFAULT_ANTHROPIC_URL = 'https://api.anthropic.com'` | Default Anthropic base URL (the Messages API lives at `/v1/messages` under it). |
 | `DEFAULT_OPENCODE_URL` | const | `const DEFAULT_OPENCODE_URL = 'https://opencode.ai/zen/go/v1'` | Default opencode backend base URL. |
 | `ENV_FILE_RELATIVE_PATH` | const | `const ENV_FILE_RELATIVE_PATH = '../../secret.env'` | Path of the secret env file, relative to the config loader. |
-| `EnvKey` | const | `const EnvKey = { JAI_TOKEN: 'JAI_TOKEN', OPENROUTER_API_KEY: 'OPENROUTER_AP …` | Canonical environment-variable names for every backend and its default model and tool-tier model. |
+| `EnvKey` | const | `const EnvKey = { … }` | Canonical environment-variable names for every backend and its default model and tool-tier model. |
 
 #### `lib/core/constants/shell-tool-lists.mjs` — Shell-tool command allow/block lists and truncation suffixes.
 
@@ -600,7 +606,7 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `StandardType` | const | `const StandardType = Object.freeze({ OAI: 'oai', AAI: 'aai', GAI: 'gai', JAI: 'ja …` | Every wire standard the SDK speaks. |
+| `StandardType` | const | `const StandardType = Object.freeze({ … })` | Every wire standard the SDK speaks. |
 | `STANDARDS` | const | `const STANDARDS = Object.freeze({ [StandardType.OAI]: { id: StandardType.OAI, …` | Descriptors keyed by StandardType value. |
 | `standardDescriptorFor` | function | `function standardDescriptorFor({ standard } = {})` |  |
 
@@ -628,6 +634,7 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
+| `registerErrorLimitResolver` | function | `function registerErrorLimitResolver({ resolver })` | Registers the runtime limit resolver used by error helpers. |
 | `MerciError` | error class | `class MerciError extends Error` | Base class for every SDK-thrown error. |
 | `BackendError` | error class | `class BackendError extends MerciError` | A vendor SDK / transport call failed. |
 | `MemoryError` | error class | `class MemoryError extends MerciError` | A memory subsystem operation failed (L1 load/store, L2 distillation, L3 skill). |
@@ -731,6 +738,7 @@ lib/
 | `getDagWorkflowEvalSchema` | function | `function getDagWorkflowEvalSchema()` | Zod schema for per-step verification output (replan decision). |
 | `DAG_WORKFLOW_PLAN_PROMPT` | function | `const DAG_WORKFLOW_PLAN_PROMPT = ({ objective, toolsList }) => => …` | Builds the initial plan-decomposition prompt. |
 | `escapeUntrustedFence` | function | `const escapeUntrustedFence = ({ value }) => => …` | Escapes closing `<untrusted_*>` fence tags inside untrusted prompt interpolations. |
+| `wrapUntrusted` | function | `const wrapUntrusted = ({ tag, content }) => { … }` | Wraps untrusted text inside an `<untrusted_*>` XML fence after escaping any embedded closing fence tags so attacker content cannot break out. |
 | `DAG_WORKFLOW_EVAL_PROMPT` | function | `const DAG_WORKFLOW_EVAL_PROMPT = ({ stepId, output, context, objective = null }) => => …` | Builds the per-step verification prompt. |
 | `DAG_WORKFLOW_REPLAN_PROMPT` | function | `const DAG_WORKFLOW_REPLAN_PROMPT = ({ objective, failedStepId, failureReason, currentOutputs }) => => …` | Builds the self-healing replan prompt for a failed or drifted execution. |
 
@@ -769,7 +777,7 @@ lib/
 | `getNative` | function | `function getNative({ row })` | Reads a row's provider-native replay payload, or null when absent. |
 | `dedupeMessages` | function | `function dedupeMessages({ messages })` | Removes duplicate rows by their stable merciId. |
 | `joinSystemParts` | function | `function joinSystemParts({ acc, part })` | Merges consecutive system parts with the shared separator. |
-| `isEmptyAssistantTurn` | function | `function isEmptyAssistantTurn({ m })` | True when a message is an assistant/model turn carrying no payload — such rows must never reach the wire (a trailing one is a 400 on Gemini/JAI); tool-call rows, multimodal content arrays and GAI functionCall parts are never empty turns. |
+| `isEmptyAssistantTurn` | function | `function isEmptyAssistantTurn({ m })` | True when a message is an assistant/model turn carrying no payload — such rows must never reach the wire (a trailing one is a 400 on Gemini); tool-call rows, multimodal content arrays and GAI functionCall parts are never empty turns. |
 | `createUserMessage` | function | `function createUserMessage({ provider, content })` | Creates a user message in the backend's wire shape. |
 | `createSystemMessage` | function | `function createSystemMessage({ provider, content })` | Creates a system message in the backend's wire shape. |
 | `createAssistantMessage` | function | `function createAssistantMessage({ provider, content, thoughtSignature, reasoningContent, redactedThinking })` | Creates an assistant text message, optionally carrying a thought signature (and DeepSeek-style `reasoning_content` for multi-turn continuity). |
@@ -777,13 +785,13 @@ lib/
 | `createToolCallMessages` | function | `function createToolCallMessages({ provider, calls, thoughtSignature })` | Creates the assistant tool-call row(s) for one model turn. |
 | `IMAGE_TOOL_RESULT_BACKENDS` | const | `const IMAGE_TOOL_RESULT_BACKENDS = new Set([ ProviderType.ANTHROPIC, ProviderType.GOOGLE_GENAI, …` | Backends whose tool-result wire can carry an image block. |
 | `createToolResultMessage` | function | `function createToolResultMessage({ provider, result, thoughtSignature = null, protocol = null })` | Creates a tool result message in the target backend's wire shape. |
-| `PDF_MEDIA_PROVIDERS` | const | `const PDF_MEDIA_PROVIDERS = new Set(Object.values(PROVIDERS).filter((d) => d.capabilitie …` | Backends whose wire can carry an `application/pdf` document as one inline media message: JAI (vendor media part), Gemini/Vertex (`inlineData`), Anthropic (`document` block), OpenAI (`file` part). |
-| `normalizeHistory` | function | `function normalizeHistory({ provider, messages, options = {} })` | Normalizes a mixed-shape history to the backend's wire format: the JAI shape for JAI, otherwise the OAI normalizer. |
-| `getToolCallName` | function | `function getToolCallName({ call })` | Reads the tool name from a tool call in any shape (OAI/JAI/GAI). |
-| `getToolCallArguments` | function | `function getToolCallArguments({ call })` | Reads the tool arguments from a tool call in any shape (OAI/JAI/GAI). |
-| `normalizeToAAI` | function | `function normalizeToAAI({ msgs = [] } = {})` | Centralized normalization of JAI/OAI/GAI-style messages to Anthropic format. |
-| `normalizeToOAI` | function | `function normalizeToOAI({ model, msgs = [], opts = {} })` | Centralized normalization of JAI-style messages to OpenAI shape. |
-| `normalizeToGAI` | function | `function normalizeToGAI({ msgs = [], effectiveThoughtSignature = null } = {})` | Centralized normalization of JAI/OAI messages to Google GenAI Content format. |
+| `PDF_MEDIA_PROVIDERS` | const | `const PDF_MEDIA_PROVIDERS = new Set(Object.values(PROVIDERS).filter((d) => d.capabilitie …` | Backends whose wire can carry an `application/pdf` document as one inline media message: Gemini/Vertex (`inlineData`), Anthropic (`document` block), OpenAI (`file` part). |
+| `normalizeHistory` | function | `function normalizeHistory({ provider, messages, options = {} })` | Normalizes a mixed-shape history to the backend's wire format. |
+| `getToolCallName` | function | `function getToolCallName({ call })` | Reads the tool name from a tool call in any shape (OAI/AAI/GAI). |
+| `getToolCallArguments` | function | `function getToolCallArguments({ call })` | Reads the tool arguments from a tool call in any shape (OAI/AAI/GAI). |
+| `normalizeToAAI` | function | `function normalizeToAAI({ msgs = [] } = {})` | Centralized normalization of unified/OAI/GAI-style messages to Anthropic format. |
+| `normalizeToOAI` | function | `function normalizeToOAI({ model, msgs = [], opts = {} })` | Centralized normalization of unified messages to OpenAI shape. |
+| `normalizeToGAI` | function | `function normalizeToGAI({ msgs = [], effectiveThoughtSignature = null } = {})` | Centralized normalization of unified/OAI messages to Google GenAI Content format. |
 
 #### `lib/messaging/row-shape.mjs` — Row-shape predicates shared by the inbox, guardrails and context assembly.
 
@@ -791,6 +799,15 @@ lib/
 | --- | --- | --- | --- |
 | `isUserRow` | function | `function isUserRow({ m })` | True when `m` is a user turn, whatever wire shape it uses. |
 | `isSystemRow` | function | `function isSystemRow({ m })` | True when `m` is a system/developer row. |
+| `extractRowText` | function | `function extractRowText({ m })` | Extracts readable text from a message row across provider wire shapes (plain string `content`, Gemini `parts`, native `tool_message`/`assistant_message_tool`, and Anthropic/OAI `content` block arrays). |
+
+#### `lib/messaging/tool-schema.mjs` — Shared tool-schema and XML tool-call wire helpers.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `EMPTY_OBJECT_SCHEMA` | const | `const EMPTY_OBJECT_SCHEMA = Object.freeze({ type: 'object', properties: {} })` | Frozen empty JSON schema, used wherever a tool declares no parameters. |
+| `mapToolsToConfig` | function | `function mapToolsToConfig({ tools })` | Maps tool definitions onto a wire config shape: keeps only the wire fields (name/description/parameters) and wraps each schema under `parameters.schema`. |
+| `extractXmlToolCalls` | function | `function extractXmlToolCalls({ text })` | Extracts `<tool_call>` blocks from model text. |
 
 #### `lib/messaging/unified-message.mjs` — Canonical UnifiedMessage typedefs + re-export surface.
 
@@ -802,10 +819,10 @@ lib/
 | `createToolCallMessage` | function | ↩ `lib/messaging/messages.mjs` | Creates an assistant tool-call message in the backend's wire shape. |
 | `createToolCallMessages` | function | ↩ `lib/messaging/messages.mjs` | Creates the assistant tool-call row(s) for one model turn. |
 | `createToolResultMessage` | function | ↩ `lib/messaging/messages.mjs` | Creates a tool result message in the target backend's wire shape. |
-| `normalizeHistory` | function | ↩ `lib/messaging/messages.mjs` | Normalizes a mixed-shape history to the backend's wire format: the JAI shape for JAI, otherwise the OAI normalizer. |
-| `normalizeToOAI` | function | ↩ `lib/messaging/messages.mjs` | Centralized normalization of JAI-style messages to OpenAI shape. |
-| `normalizeToAAI` | function | ↩ `lib/messaging/messages.mjs` | Centralized normalization of JAI/OAI/GAI-style messages to Anthropic format. |
-| `normalizeToGAI` | function | ↩ `lib/messaging/messages.mjs` | Centralized normalization of JAI/OAI messages to Google GenAI Content format. |
+| `normalizeHistory` | function | ↩ `lib/messaging/messages.mjs` | Normalizes a mixed-shape history to the backend's wire format. |
+| `normalizeToOAI` | function | ↩ `lib/messaging/messages.mjs` | Centralized normalization of unified messages to OpenAI shape. |
+| `normalizeToAAI` | function | ↩ `lib/messaging/messages.mjs` | Centralized normalization of unified/OAI/GAI-style messages to Anthropic format. |
+| `normalizeToGAI` | function | ↩ `lib/messaging/messages.mjs` | Centralized normalization of unified/OAI messages to Google GenAI Content format. |
 | `stripInjectionMeta` | function | ↩ `lib/messaging/messages.mjs` | Returns a copy of `messages` with the non-wire keys (INJECTION_META_KEY, MERCI_ID_KEY and — unless `keepNative` — MERCI_NATIVE_KEY) removed from every message. |
 | `attachNative` | function | ↩ `lib/messaging/messages.mjs` | Attaches the provider-native replay payload to a row (non-wire; stripped by every normalizer). |
 | `getNative` | function | ↩ `lib/messaging/messages.mjs` | Reads a row's provider-native replay payload, or null when absent. |
@@ -823,9 +840,8 @@ lib/
 | `buildParameterMapForOai` | function | `function buildParameterMapForOai({ spec })` | Translates a unified spec to the OAI wire format. |
 | `buildParameterMapForAai` | function | `function buildParameterMapForAai({ spec })` | Translates a unified spec to AAI's internal `_parameters` shape. |
 | `buildParameterMapForGai` | function | `function buildParameterMapForGai({ spec })` | Translates a unified spec to GAI's internal `_parameters` shape. |
-| `buildParameterMapForJai` | function | `function buildParameterMapForJai({ spec })` | Translates a unified spec to the JAI V9-keyed spec that `buildParametersV9` consumes. |
 
-### 4.3 `backends` — Provider clients (JAI, OAI, GAI, AAI) and their protocol adapters
+### 4.3 `backends` — Provider clients (OAI, GAI, AAI) and their protocol adapters
 
 #### `lib/backends/aai.mjs` — Merci SDK 0.7.2 AAI (Anthropic AI)
 
@@ -841,7 +857,7 @@ lib/
 | `aaiCitation` | function | `function aaiCitation({ citation })` | Maps an Anthropic citation onto the unified citation shape (`{ uri, title, text }`). |
 | `aaiAdapter` | const | `const aaiAdapter = { vendorName: 'AAI', /** * Builds the Anthropic messages req …` | AAI backend adapter — implements the shared adapter contract for the agentic loop: request building, vendor stream execution, stream consumption, and tool-call extraction / formatting. |
 
-#### `lib/backends/adapters/adapter-common.mjs` — Shared helpers for the backend adapters (OAI / GAI / AAI / JAI).
+#### `lib/backends/adapters/adapter-common.mjs` — Shared helpers for the backend adapters (OAI / GAI / AAI).
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
@@ -856,6 +872,7 @@ lib/
 | `toolCallIdentity` | function | `function toolCallIdentity({ call, result, fallbackId } = {})` | The display row's identity for a tool call: its own id, else the result's, else a caller fallback; the name read in any vendor shape. |
 | `sessionIdOf` | function | `function sessionIdOf({ session } = {})` | The value of the vendor session header: the public session id, else the current run id. |
 | `warnSession` | function | `function warnSession({ session, provider, standard, model, parameter, message })` | Emits a session parameter-warning, defaulting the provider to the adapter's own when the session carries none. |
+| `embedWithLifecycle` | function | `async function embedWithLifecycle({ emitter = null, provider, model, input, signal = null, retryPolicy = null, extraPayload = null, execute, isUnsupported = null, })` | Runs an embedding operation with unified lifecycle telemetry (`EMBED_START` / `EMBED_FINISH` / `EMBED_ERROR`), optional retry policy, all-zero vector warning, and unsupported-status soft-fail (returning `null`). |
 
 #### `lib/backends/adapters/gai-adapter.mjs` — GAI (Google GenAI) backend adapter.
 
@@ -863,12 +880,6 @@ lib/
 | --- | --- | --- | --- |
 | `groundingCitations` | function | `function groundingCitations({ grounding })` | Maps Gemini's `groundingMetadata` onto the unified citation shape (`{ uri, title, text }`). |
 | `gaiAdapter` | const | `const gaiAdapter = { vendorName: 'GAI', /** * Builds the Gemini generateContent …` | GAI backend adapter — implements the shared adapter contract for the agentic loop: request building, vendor stream execution, stream consumption, and tool-call extraction / formatting. |
-
-#### `lib/backends/adapters/jai-adapter.mjs` — JAI backend adapter.
-
-| Symbol | Kind | Signature / Source | Summary |
-| --- | --- | --- | --- |
-| `jaiAdapter` | const | `const jaiAdapter = { vendorName: 'JAI', /** * Builds the vendor stream request …` | JAI backend adapter — implements the shared adapter contract for the agentic loop: request building, vendor stream execution, stream consumption, and tool-call extraction / formatting. |
 
 #### `lib/backends/adapters/oai-adapter.mjs` — OAI (OpenAI-compatible) backend adapter.
 
@@ -925,79 +936,11 @@ lib/
 | `ChatSession` | class | `class ChatSession extends BaseChatSession` | Manages a chat session with an LLM. |
 | `MerciClient` | class | `class MerciClient extends EventEmitter` | Main Merci SDK client for Google GenAI. |
 
-#### `lib/backends/jai-vendor/api.mjs` — JAI Task V5 API + quota API clients.
-
-| Symbol | Kind | Signature / Source | Summary |
-| --- | --- | --- | --- |
-| `TaskAPI` | class | `class TaskAPI` | JAI Task V5 API — task roster and streamed task execution. |
-| `QuotaAPI` | class | `class QuotaAPI` | JAI quota API — the account's credit snapshot (`/quota/get`). |
-
-#### `lib/backends/jai-vendor/chat-session.mjs` — JAI vendor chat session (standalone transport).
-
-| Symbol | Kind | Signature / Source | Summary |
-| --- | --- | --- | --- |
-| `ChatSession` | class | `class ChatSession extends AbstractChatSession` | Wire-level JAI chat session used by the JAI adapter and the agentic client. |
-
-#### `lib/backends/jai-vendor/client.mjs` — JAI vendor transport client.
-
-| Symbol | Kind | Signature / Source | Summary |
-| --- | --- | --- | --- |
-| `MerciClient` | class | `class MerciClient extends EventEmitter` | JAI vendor transport client — assembles the HTTP client, profile manager, task API, and quota API around a single event emitter. |
-
-#### `lib/backends/jai-vendor/http-client.mjs` — JAI HTTP transport client.
-
-| Symbol | Kind | Signature / Source | Summary |
-| --- | --- | --- | --- |
-| `sleepAbortable` | function | ↩ `lib/support/retry-policy.mjs` | when `signal` fires (checked synchronously for pre-aborted signals). |
-| `headerTimeoutMs` | function | `function headerTimeoutMs()` | Resolves the effective header timeout: `JAI_HEADER_TIMEOUT_MS` from secret.env when set to a positive number, otherwise the 600s default. |
-| `connectTimeoutMs` | function | `function connectTimeoutMs()` | Resolves the effective control-plane connect timeout: `JAI_CONNECT_TIMEOUT_MS` from secret.env when set to a positive number, otherwise the 30s default. |
-| `jwtExpiresAt` | function | `function jwtExpiresAt({ token })` | Decodes the `exp` claim (ms epoch) from a JWT. |
-| `retryDelayMs` | function | `function retryDelayMs({ retryAfter, fallbackMs })` | Resolves a Retry-After header (seconds or HTTP-date) into a bounded delay. |
-| `InternalHttpClient` | class | `class InternalHttpClient` | JAI gateway HTTP client — authenticated fetch with proactive/reactive token refresh, retry policies, redacted telemetry, and header/body timeouts. |
-
-#### `lib/backends/jai-vendor/messages.mjs` — JAI wire message shaping and media message creation.
-
-| Symbol | Kind | Signature / Source | Summary |
-| --- | --- | --- | --- |
-| `formatJaiMessages` | function | `function formatJaiMessages({ messages })` | Shapes unified messages onto the JAI wire format. |
-| `createMediaMessage` | function | `async function createMediaMessage({ source, explicitMimeType })` | Builds a base64 media message from a file path or Buffer. |
-
-#### `lib/backends/jai-vendor/profiles.mjs` — JAI model profile registry.
-
-| Symbol | Kind | Signature / Source | Summary |
-| --- | --- | --- | --- |
-| `declaresParam` | function | `function declaresParam({ params, key })` | True when the profile's declared params include `key` (prefix or suffix match on dotted paths). |
-| `ProfileManager` | class | `class ProfileManager` | Cached JAI model profile registry. |
-
-#### `lib/backends/jai-vendor/sse-parser.mjs` — JAI SSE stream parsers.
-
-| Symbol | Kind | Signature / Source | Summary |
-| --- | --- | --- | --- |
-| `readSSELines` | function | `async function* readSSELines({ stream, parser })` | Splits an SSE stream on newlines and yields parsed events. |
-| `SSEParser` | class | `class SSEParser` | Parses chat V9 / responses V9 SSE lines into unified events, assembling parallel tool calls and capturing thought signatures. |
-| `TaskSSEParserV5` | class | `class TaskSSEParserV5` | Parses Task V5 SSE lines into task events, capturing thought signatures. |
-
-#### `lib/backends/jai-vendor/types.mjs` — JAI wire types: parameter keys, SSE event shapes, and error hierarchy.
-
-| Symbol | Kind | Signature / Source | Summary |
-| --- | --- | --- | --- |
-| `LLMParameters` | const | `const LLMParameters = { TEMPERATURE: { key: 'temperature', type: 'number' }, TOP_P …` |  |
-| `APIError` | error class | `class APIError extends BackendError` | Base error for JAI transport failures. |
-| `APIStatusError` | error class | `class APIStatusError extends APIError` | A JAI gateway request failed with a non-2xx status. |
-| `SSEError` | error class | `class SSEError extends APIError` | An SSE stream was malformed or corrupted. |
-
-#### `lib/backends/jai.mjs` — Agentic annex for the JAI transport.
-
-| Symbol | Kind | Signature / Source | Summary |
-| --- | --- | --- | --- |
-| `ChatSession` | class | `class ChatSession extends BaseChatSession` | Agentic chat session with automatic tool execution support. |
-| `MerciClient` | class | `class MerciClient extends BaseMerciClient` | Main Agentic Merci SDK client for JAI transport. |
-
 #### `lib/backends/media.mjs` — Backend media-message factory — per-backend image/PDF user turns.
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `createUnifiedMediaMessages` | function | `async function createUnifiedMediaMessages({ provider, prompt, imagePath })` | Creates a user turn carrying an image or PDF plus a prompt, per-backend shaped (JAI shapes it natively; GAI/AAI/OAI embed base64 data — a PDF becomes an Anthropic `document` block / an OpenAI `file` part). |
+| `createUnifiedMediaMessages` | function | `async function createUnifiedMediaMessages({ provider, prompt, imagePath })` | Creates a user turn carrying an image or PDF plus a prompt, per-backend shaped (GAI/AAI/OAI embed base64 data — a PDF becomes an Anthropic `document` block / an OpenAI `file` part). |
 
 #### `lib/backends/oai.mjs` — Merci SDK 0.7.2 OAI
 
@@ -1036,14 +979,9 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
+| `FunctionCallingConfigMode` | const | `const FunctionCallingConfigMode = Object.freeze({ MODE_UNSPECIFIED: 'MODE_UNSPECIFIED', AUTO: …` | The `toolConfig.functionCallingConfig.mode` values Gemini accepts. |
 | `gaiBaseURL` | function | `function gaiBaseURL({ vertexai = false, location = 'global' } = {})` | The root a call uses when no `baseURL` override was passed: the Gemini Developer API, or the Vertex host the SDK derives from the location. |
 | `createGaiTransport` | function | `function createGaiTransport({ apiKey, auth, vertexai = false, project, location = 'global', apiVersion, baseURL, defaultHeaders, fetch: fetchImpl = globalThis.fetch, timeoutMs, maxRetries = 0, } = {})` | Builds the native Gemini/Vertex connector: URL, headers, body mapping and the SSE decoder for the four model calls the GAI adapter consumes. |
-
-#### `lib/backends/transport/gai-constants.mjs` — The Gemini tool-config enum the GAI adapter emits.
-
-| Symbol | Kind | Signature / Source | Summary |
-| --- | --- | --- | --- |
-| `FunctionCallingConfigMode` | const | `const FunctionCallingConfigMode = Object.freeze({ MODE_UNSPECIFIED: 'MODE_UNSPECIFIED', AUTO: …` | The `toolConfig.functionCallingConfig.mode` values Gemini accepts. |
 
 #### `lib/backends/transport/google-auth.mjs` — Native Google credential flow (ADC) for the Gemini/Vertex connector.
 
@@ -1074,12 +1012,13 @@ lib/
 | --- | --- | --- | --- |
 | `readTransportOptions` | function | `function readTransportOptions({ value } = {})` | Validates `options.transportOptions`. |
 
-#### `lib/backends/transport/sse.mjs` — Strict server-sent-event reader for the shared fetch/SSE layer the OAI, Anthropic and Google connectors use.
+#### `lib/backends/transport/sse.mjs` — Shared server-sent-event line and frame reader for OAI, Anthropic, and Google transports.
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `sseLineTooLong` | function | `function sseLineTooLong({ maxBytes })` | The non-retryable failure for a frame above the `sse_max_line_bytes` cap: the stream is unusable, so a retry would replay the same bytes. |
-| `iterateSseEvents` | function | `async function* iterateSseEvents({ stream, cleanup, trace = null })` | Reads server-sent events from a response body. |
+| `iterateSseLines` | function | `async function* iterateSseLines({ stream, cleanup, trace = null, flushTrailing = true })` | Reads decoded lines from a WHATWG `ReadableStream` or an `AsyncIterable` of bytes/strings. |
+| `iterateSseEvents` | function | `async function* iterateSseEvents({ stream, cleanup, trace = null, flushTrailing = true, joinData = true })` | Reads server-sent events from a response body. |
 | `iterateSseJson` | function | `async function* iterateSseJson({ stream, signal, headers, cleanup, state, doneSentinel = DONE_SENTINEL, isErrorPayload, toError })` | Reads server-sent events and yields their parsed JSON payloads. |
 
 #### `lib/backends/transport/stream.mjs` — Streaming helpers shared by the transport clients.
@@ -1138,15 +1077,23 @@ lib/
 | `attachEventLogger` | function | `function attachEventLogger({ emitter, log = defaultLog, level = 'debug', filter = null } = {})` | Subscribes a catch-all logger to an emitter. |
 | `createStreamLogger` | function | `function createStreamLogger({ log = defaultLog, level = 'debug', ignore = ['text', 'thought'] } = {})` | Returns an `onEvent` handler for the agentic step stream that logs every event except those already rendered (`text`, `thought`). |
 
+#### `lib/support/file-lock.mjs` — One exclusive lock for a file a writer replaces as a whole.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `withFileLock` | function | ``async function withFileLock({ path, fn, timeoutMs = LIMITS.file_lock_timeout_ms, retryMs = LIMITS.file_lock_retry_ms, staleMs = LIMITS.file_lock_stale_ms, label = `'${path}'`, option = 'path' })`` | Runs `fn` while holding `<path>.lock` exclusively. |
+
 #### `lib/support/fs-store.mjs` — fs-store — the single durable-JSON file primitive.
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `writeJsonAtomic` | function | `async function writeJsonAtomic({ filePath, data, encoding = DEFAULT_UTF8_ENCODING })` | Atomically writes `data` as 2-space JSON: a pid/uuid tmp sibling, then a rename. |
+| `writeTextAtomicSync` | function | `function writeTextAtomicSync({ filePath, text, encoding = DEFAULT_UTF8_ENCODING, mode = null })` | Atomically writes `text` synchronously: pid/uuid tmp sibling + fsync + rename, with unlink cleanup on error. |
 | `writeJsonAtomicSync` | function | `function writeJsonAtomicSync({ filePath, data, encoding = DEFAULT_UTF8_ENCODING })` | Synchronous `writeJsonAtomic`, for a caller whose own API is synchronous. |
 | `readStoredJsonSync` | function | `function readStoredJsonSync({ filePath, encoding = DEFAULT_UTF8_ENCODING })` | The synchronous read half of a durable-JSON file: `readFileSync` + `JSON.parse` with the missing file and the parse failure reported as a status instead of a throw. |
 | `quarantineFile` | function | `async function quarantineFile({ filePath, reason, onQuarantine = null })` | Moves a corrupt file aside to a timestamped `.corrupt-` sibling so its bytes are preserved, then reports the outcome. |
 | `readStoredJson` | function | `async function readStoredJson({ filePath, schema = null, version = null, encoding = DEFAULT_UTF8_ENCODING })` | Reads and validates a durable JSON file. |
+| `updateJsonAtomic` | function | `async function updateJsonAtomic({ filePath, updater, lock = true, lockOptions = {}, schema = null, version = null, encoding = DEFAULT_UTF8_ENCODING })` | Atomically reads, transforms, and writes a JSON file. |
 
 #### `lib/support/json.mjs` — A robust utility for handling structured JSON output from LLMs.
 
@@ -1213,12 +1160,13 @@ lib/
 | --- | --- | --- | --- |
 | `redactUrl` | function | `function redactUrl({ url })` | The origin of a URL. |
 | `scrubSecrets` | function | `function scrubSecrets({ text })` | Removes the credential shapes that can hide inside a free-text value. |
+| `scrubSecretsDeep` | function | `function scrubSecretsDeep({ value, includeInstances = false })` | Deeply scrubs secret shapes from every string leaf of a value without mutating the input. |
 
 #### `lib/support/retry-policy.mjs` — Pluggable retry policies for SDK API calls.
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `HEADER_TIMEOUT_CODE` | const | `const HEADER_TIMEOUT_CODE = 'HEADER_TIMEOUT'` | Machine-readable code carried by header-timeout abort errors (JAI gateway accepted the connection but sent no response headers in time). |
+| `HEADER_TIMEOUT_CODE` | const | `const HEADER_TIMEOUT_CODE = 'HEADER_TIMEOUT'` | Machine-readable code carried by header-timeout abort errors (upstream accepted the connection but sent no response headers in time). |
 | `BODY_TIMEOUT_CODE` | const | `const BODY_TIMEOUT_CODE = 'BODY_TIMEOUT'` | Machine-readable code for response-body stalls (headers arrived, body dripped). |
 | `NoRetryPolicy` | class | `class NoRetryPolicy` | A retry policy that never retries. |
 | `retryAfterFromError` | function | `function retryAfterFromError({ error })` | `retry-after-ms` headers (walking the `cause` chain). |
@@ -1271,7 +1219,7 @@ lib/
 | `resolveRole` | function | `function resolveRole({ role })` | Resolves one client role to a provider and model. |
 | `CLIENT_VIEW_BASE` | const | `const CLIENT_VIEW_BASE = Symbol('merci.clientViewBase')` | A derived client view (`Object.create`) names the client whose identity-keyed state — spawn registry, circuit breakers — it shares. |
 | `baseClientOf` | function | `function baseClientOf({ client } = {})` | The client a view chain bottoms out at. |
-| `getEmbeddingDimensions` | function | `function getEmbeddingDimensions({ provider })` | Resolves the JAI embedding output dimensionality from `DEFAULT_JAI_EMBEDDING_DIMENSIONS`, defaulting to 1024. |
+| `getEmbeddingDimensions` | function | `function getEmbeddingDimensions({ provider })` | Resolves the configured embedding output dimensionality for providers that require one, defaulting to 1024. |
 | `configureSdkLog` | function | `function configureSdkLog({ extended = false, quiet = false, level, format, colors } = {})` | Configures the SDK logger. |
 | `sdkLog` | function | `function sdkLog({ prefix, args = [] })` |  |
 | `sdkWarn` | function | `function sdkWarn({ prefix, args = [] })` |  |
@@ -1294,6 +1242,7 @@ lib/
 | `emitParameterWarning` | function | `function emitParameterWarning({ emitter, model = '', parameter, message, provider = '', standard = '' })` | envelope). |
 | `canonicalJson` | function | `function canonicalJson({ value, plainOnly = false, omitKeys = null, strict = false })` | Deterministic JSON with sorted object keys: logically identical values always serialize alike (the journal's idempotency keys, the cassette's request keys). |
 | `requestHostAllowed` | function | `function requestHostAllowed({ req, allowedHosts = ['localhost', '127.0.0.1', '::1'], allowAnyHost = false })` | True when a request's Host header names an allowed host. |
+| `normalizeCitations` | function | `function normalizeCitations({ citations })` | `{ title, url }` source shape, deduped by url (annotation events can repeat). |
 
 #### `lib/support/validation.mjs` — validation — the shape predicates and the named-string assertion.
 
@@ -1340,7 +1289,7 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `loadA2ATool` | function | `async function loadA2ATool({ agentUrl, eventEmitter = null, agentContext = null, headers = null, timeoutMs = LIMITS.a2a_timeout_ms })` | (returns []) when the agent card cannot be loaded or the URL is invalid. |
+| `loadA2ATool` | function | `async function loadA2ATool({ agentUrl, eventEmitter = null, agentContext = null, headers = null, timeoutMs = LIMITS.a2a_timeout_ms, requiresApproval = true })` | (returns []) when the agent card cannot be loaded or the URL is invalid. |
 | `cancelA2ATask` | function | `async function cancelA2ATask({ agentUrl, taskId, headers = {}, timeoutMs = LIMITS.a2a_timeout_ms, dialect = undefined })` | Cancels a remote A2A task. |
 | `getA2ATask` | function | `async function getA2ATask({ agentUrl, taskId, headers = {}, timeoutMs = LIMITS.a2a_timeout_ms })` | Reads a remote A2A task by id. |
 | `A2A_COMPLETED_STATES` | const | `const A2A_COMPLETED_STATES = Object.freeze([...A2A_TERMINAL_STATES])` | The A2A task states that mean the task has ended, whichever dialect spelled it. |
@@ -1357,6 +1306,7 @@ lib/
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `TOOL_OUTPUT_TRUNCATION_SUFFIX` | const | `const TOOL_OUTPUT_TRUNCATION_SUFFIX = '\n...[TRUNCATED TO PREVENT TOKEN OVERFLOW]'` | Suffix marking a capped tool result. |
+| `remoteToolRequiresApproval` | function | `function remoteToolRequiresApproval({ annotations = null, trustReadOnlyHints = false, trustToolApprovals = false, approveDestructive = false, } = {})` | Determines whether a remote tool (MCP / A2A / ACP) requires HITL approval. |
 | `DEFAULT_TOOL_OUTPUT_MAX_LENGTH` | const | `const DEFAULT_TOOL_OUTPUT_MAX_LENGTH = LIMIT_REGISTRY.tool_output_max_chars.default` | Default byte cap on a single remote tool result's text. |
 | `capToolOutput` | function | `function capToolOutput({ text, maxLength = LIMITS.tool_output_max_chars })` | Non-strings pass through untouched. |
 | `capToolOutputValue` | function | `function capToolOutputValue({ value, maxLength = LIMITS.tool_output_max_chars, maxDepth = LIMITS.cap_max_depth })` | Caps a tool result of **any** shape to a character budget, without changing its type. |
@@ -1367,10 +1317,10 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `extractXmlToolCalls` | function | ↩ `lib/tools/tool-execution.mjs` | Malformed blocks are skipped with a warning (the model gets no silent loss). |
+| `extractXmlToolCalls` | function | ↩ `lib/tools/tool-execution.mjs` | Extracts `<tool_call>` blocks from model text. |
 | `executeTools` | function | ↩ `lib/tools/tool-execution.mjs` | `{ id, tool_call_id, name, success, result\|error }` envelope; tool errors are returned (not thrown), while AbortError rethrows as cancellation. |
 | `flattenContent` | function | ↩ `lib/tools/tool-execution.mjs` | string the other tool families produce. |
-| `mapToolsToConfig` | function | ↩ `lib/tools/tool-execution.mjs` | fields (name/description/parameters) and wraps each schema under `parameters.schema`. |
+| `mapToolsToConfig` | function | ↩ `lib/tools/tool-execution.mjs` | Maps tool definitions onto a wire config shape: keeps only the wire fields (name/description/parameters) and wraps each schema under `parameters.schema`. |
 | `markToolErrorRetryable` | function | ↩ `lib/tools/tool-execution.mjs` | Marks a tool error as a **pre-effect** failure: the tool knows its side effect did not start, so a resume may safely run the call again. |
 | `raceWithAbort` | function | ↩ `lib/tools/tool-execution.mjs` | ignores the signal can no longer wedge the whole tool round. |
 | `withToolTimeout` | function | ↩ `lib/tools/tool-execution.mjs` | Caps a tool call that outlives its budget. |
@@ -1408,14 +1358,14 @@ lib/
 | --- | --- | --- | --- |
 | `MCP_MAX_OUTPUT_LENGTH` | const | `const MCP_MAX_OUTPUT_LENGTH = LIMIT_REGISTRY.mcp_output_max_chars.default` | Byte cap on a single MCP tool result's text. |
 | `McpClient` | class | `class McpClient` | Thin lifecycle wrapper around the MCP client. |
-| `loadMcpTools` | function | `async function loadMcpTools({ mcpClient })` | (schema normalization + output capping). |
+| `loadMcpTools` | function | `async function loadMcpTools({ mcpClient, trustReadOnlyHints = mcpClient?.trustReadOnlyHints === true })` | (schema normalization + output capping). |
 | `loadMcpToolsFrom` | function | `async function loadMcpToolsFrom({ command, args = [], options = {} } = {})` | Loads a remote MCP server's tools. |
 
 #### `lib/tools/mcp-server.mjs` — MCP server helper (Model Context Protocol).
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `createMcpServer` | function | `async function createMcpServer({ name = 'merci-sdk', version = SDK_VERSION, tools, root, resources = [], prompts = [], mcpProtocolVersion = 'legacy', legacy = 'serve', taskStore = null } = {})` | Creates an MCP stdio server exposing the given tools, connected to stdin/stdout. |
+| `createMcpServer` | function | `async function createMcpServer({ name = 'merci-sdk', version = SDK_VERSION, tools, root, resources = [], prompts = [], mcpProtocolVersion = 'legacy', legacy = 'serve', taskStore = null, journal = null, approval = null, runContext = null } = {})` | Creates an MCP stdio server exposing the given tools, connected to stdin/stdout. |
 | `createMcpHttpHandler` | function | `async function createMcpHttpHandler(options = {})` | Creates an MCP server over the Streamable HTTP transport and returns a `node:http` request handler that serves it. |
 
 #### `lib/tools/mcp-task-store.mjs` — The task store behind the legacy MCP Tasks interop.
@@ -1441,6 +1391,7 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
+| `resolveRealPath` | function | `function resolveRealPath({ raw, baseDir, pathModule = path, lstat = (p) => lstatSync(p), readlink = (p) => readlinkSync(p, 'utf8'), maxSymlinkHops = 40 })` | Resolves `raw` relative to `baseDir` segment by segment, following both live and dangling symlinks via `readlink` so a broken link pointing outside a root is never mistaken for an in-root path. |
 | `createShellTool` | function | `function createShellTool({ options = {} } = {})` | The shell tool — runs a command in the working directory, behind the approval gate. |
 | `createShellPolicyTool` | function | `function createShellPolicyTool({ options = {} } = {})` | `describe_shell_policy`: the effective tier of one shell-tool instance, so a model reads the host's real allowlists instead of guessing from the defaults. |
 
@@ -1455,13 +1406,13 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `EMPTY_OBJECT_SCHEMA` | const | `const EMPTY_OBJECT_SCHEMA = Object.freeze({ type: 'object', properties: {} })` | Frozen empty JSON schema, used wherever a tool declares no parameters. |
+| `EMPTY_OBJECT_SCHEMA` | const | ↩ `lib/messaging/tool-schema.mjs` | Frozen empty JSON schema, used wherever a tool declares no parameters. |
+| `mapToolsToConfig` | function | ↩ `lib/messaging/tool-schema.mjs` | Maps tool definitions onto a wire config shape: keeps only the wire fields (name/description/parameters) and wraps each schema under `parameters.schema`. |
+| `extractXmlToolCalls` | function | ↩ `lib/messaging/tool-schema.mjs` | Extracts `<tool_call>` blocks from model text. |
 | `markToolErrorRetryable` | function | `function markToolErrorRetryable(error)` | Marks a tool error as a **pre-effect** failure: the tool knows its side effect did not start, so a resume may safely run the call again. |
 | `raceWithAbort` | function | `function raceWithAbort({ promise, signal })` | ignores the signal can no longer wedge the whole tool round. |
 | `withToolTimeout` | function | `function withToolTimeout({ promise, timeoutMs = null, signal = null })` | Caps a tool call that outlives its budget. |
 | `flattenContent` | function | `function flattenContent({ result })` | string the other tool families produce. |
-| `mapToolsToConfig` | function | `function mapToolsToConfig({ tools })` | fields (name/description/parameters) and wraps each schema under `parameters.schema`. |
-| `extractXmlToolCalls` | function | `function extractXmlToolCalls({ text })` | Malformed blocks are skipped with a warning (the model gets no silent loss). |
 | `executeTools` | function | `async function executeTools({ toolCalls, toolLibrary, signal, emitter = null, runContext = null, approval = null, journal = null, boundary = null, hooks = null, toolTimeoutMs = null, maxParallelTools = null, permissionMode = 'default' })` | `{ id, tool_call_id, name, success, result\|error }` envelope; tool errors are returned (not thrown), while AbortError rethrows as cancellation. |
 
 ### 4.6 `agentic` — Orchestration: sessions, loops, planning, memory, state machine, web components
@@ -1493,6 +1444,38 @@ lib/
 | `merciEnvelope` | function | `function merciEnvelope({ ctx })` | `{ objective, directive, refs }`, nulls omitted. |
 | `contextFromMerciEnvelope` | function | `function contextFromMerciEnvelope({ env })` | through). |
 
+#### `lib/agentic/agentic-budget.mjs` — Usage accounting, token/USD budget enforcement, pool admission control, and blocked-output transcript trimming …
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `usageSnapshot` | function | `function usageSnapshot({ runState })` | Builds the canonical usage snapshot from a run accumulator. |
+| `addUsage` | function | `function addUsage({ acc, usage, estimated = 0 })` | Adds one usage frame to an accumulator (step snapshot or run-level budget total spanning retries). |
+| `addProvenance` | function | `function addProvenance({ runState, list, item })` | Adds one citation or source to the run's provenance, deduped by uri/url and title, in first-seen order. |
+| `budgetUsage` | function | `function budgetUsage({ runUsage })` | The usage snapshot for the run-level budget total (which spans retries). |
+| `projectedBudgetUsage` | function | `function projectedBudgetUsage({ runUsage, projected, maxTotalTokens })` | The usage a PRE-CALL refusal reports. |
+| `failBudget` | function | `function failBudget({ runCtx, session, maxTotalTokens, usage })` | Emits `run:budget_exceeded` then throws `BudgetExceededError` for a token cap. |
+| `failAdmission` | function | `function failAdmission({ runCtx, session, max, remaining, min, usage })` | The admission timeout of a shared pool (B-3): a waiting turn whose would-be share never reached the minimum is refused before its call starts, instead of running a starved one. |
+| `usdAdmissionByPool` | const | `const usdAdmissionByPool = new WeakMap()` | Per-pool in-flight USD admission state kept outside `BudgetPool` so the ledger stays serializable. |
+| `usdAdmissionState` | function | `function usdAdmissionState({ pool })` | Returns (or initializes) the in-flight USD admission state for `pool`. |
+| `failBudgetUsd` | function | `function failBudgetUsd({ runCtx, session, maxBudgetUsd, costUsd, usage, message })` | The USD counterpart of `failBudget`: the same event, the same typed error, the money in the payload. |
+| `dropBlockedOutput` | function | `function dropBlockedOutput({ session, before })` | Drops the trailing rows a blocked output phase refused, keeping the run's tool rows. |
+| `createLoopBudgetController` | function | `function createLoopBudgetController({ session, opts = {}, runCtx, runState, runUsage })` | Creates the per-run token/USD budget & pool-chain admission controller used by `runAgenticLoopInner`. |
+
+#### `lib/agentic/agentic-compaction.mjs` — Conversation history compaction, tool-pair cut alignment, and synthetic turn helpers.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `CLEARED_TOOL_RESULT_PLACEHOLDER` | const | `const CLEARED_TOOL_RESULT_PLACEHOLDER = '[tool output cleared to save context]'` | Placeholder a cleared tool result carries; a marker the model can read. |
+| `createSyntheticUserMessage` | function | `function createSyntheticUserMessage({ provider = '', content })` | Creates a provider-shaped user message tagged as an SDK-synthetic turn so compaction treats it as a valid continuation boundary. |
+| `isCompactionBoundary` | function | `function isCompactionBoundary({ m } = {})` | Matches a genuine user turn or an SDK-synthetic one (marked nudges/follow-ups carry real continuation intent). |
+| `findCompactionCut` | function | `function findCompactionCut({ messages = [] } = {})` | Finds the last compaction boundary in `messages` so everything before it is summarized while the latest turn and its tool round remain intact. |
+| `defaultSummarizer` | function | `async function defaultSummarizer({ prefix, session, signal = null, onUsage = null })` | Default LLM conversation summarizer using `structuredLlmCall`. |
+| `isToolResultMessage` | function | `function isToolResultMessage({ m } = {})` | Reports whether a conversation row represents a tool result across all supported provider message shapes. |
+| `clearOldToolResults` | function | `function clearOldToolResults({ messages, keepRecent, placeholder })` | Replaces the content of every tool-result row except the last `keepRecent` with a placeholder, keeping the row (role, id, name) so the call/result pair stays valid. |
+| `adjustCutForToolPairs` | function | `function adjustCutForToolPairs({ messages, cut, minCut = 1 })` | Adjusts a candidate cut index so a tool-call message is never separated from its tool-result row(s). |
+| `alignCutForOrphanToolResults` | function | `function alignCutForOrphanToolResults({ rows, cut, minCut })` | Shifts `cut` backward (down to `minCut`) when any tool-result row in `rows.slice(cut)` answers a tool call located in `rows.slice(0, cut)`. |
+| `compactHistory` | function | `async function compactHistory({ messages, compaction, session, signal, onEvent, promptTokens = null, onUsage = null, beforeSummarize = null })` | Compacts conversation history when token usage exceeds the configured threshold. |
+
 #### `lib/agentic/agentic-core.mjs` — Shared agentic loop for all Merci SDK backends.
 
 | Symbol | Kind | Signature / Source | Summary |
@@ -1509,17 +1492,43 @@ lib/
 | `resolveExhaustionOpts` | function | ↩ `lib/agentic/outcomes.mjs` |  |
 | `schemaCorrection` | function | ↩ `lib/agentic/outcomes.mjs` |  |
 | `streamErrorToRetryError` | function | ↩ `lib/agentic/outcomes.mjs` |  |
-| `adjustCutForToolPairs` | function | `function adjustCutForToolPairs({ messages, cut, minCut = 1 })` | Adjusts a candidate cut index so a tool-call message is never separated from its tool-result row(s). |
-| `compactHistory` | function | `async function compactHistory({ messages, compaction, session, signal, onEvent, promptTokens = null, onUsage = null })` | a history that already starts with the summary marker is never re-summarized. |
-| `applyApprovalPolicy` | function | `function applyApprovalPolicy({ session, policy })` | session. |
-| `throwIfAborted` | function | `function throwIfAborted({ signal, message = 'Agentic loop aborted.' })` | silently otherwise. |
-| `forwardStreamEvents` | function | `function forwardStreamEvents({ emit, textEvent, thoughtEvent, makePayload, thoughtSignatureEvent, streamEndEvent })` | deltas onto an orchestrator's own event names. |
-| `forwardToolEvents` | function | `function forwardToolEvents({ emit, textEvent, thoughtEvent, toolStartEvent, toolEndEvent, thoughtSignatureEvent, makePayload })` | events (tool_call_start/tool_call_end) the agentic loop emits around executeTools — the AutoGen ToolCallRequestEvent/ExecutionEvent analogue. |
+| `adjustCutForToolPairs` | function | ↩ `lib/agentic/agentic-compaction.mjs` | Adjusts a candidate cut index so a tool-call message is never separated from its tool-result row(s). |
+| `compactHistory` | function | ↩ `lib/agentic/agentic-compaction.mjs` | Compacts conversation history when token usage exceeds the configured threshold. |
+| `applyApprovalPolicy` | function | ↩ `lib/agentic/agentic-step-utils.mjs` | Applies a fallback approval policy to a session without overwriting an existing session-level policy. |
+| `defaultDisplay` | function | ↩ `lib/agentic/agentic-step-utils.mjs` | Returns the default display `{ onEvent }` for runAgenticLoop consumers: thinking via the logger, text/tool deltas to stdout (the first text delta of each turn is prefixed with `Assistant > ` so the answer is labelled exactly once), newline on stream_end. |
+| `drainStepWithHooks` | function | ↩ `lib/agentic/agentic-step-utils.mjs` | Drains a step generator, executes tool requests with hooks/approvals/journal, and aggregates usage across the step's events into `result.usage` so the loop and compaction have real token data. |
+| `forwardStreamEvents` | function | ↩ `lib/agentic/agentic-step-utils.mjs` | Forwards step text/thought/signature/end deltas onto an orchestrator's own event names. |
+| `forwardToolEvents` | function | ↩ `lib/agentic/agentic-step-utils.mjs` | Forwards stream events plus tool lifecycle events (`tool_call_start`, `tool_call_end`) emitted around `executeTools`. |
+| `runCriteriaChecks` | function | ↩ `lib/agentic/agentic-step-utils.mjs` | Used by the executor's per-node verify and the StateMachine's completion gate. |
+| `runDueSteps` | function | ↩ `lib/agentic/agentic-step-utils.mjs` | Runs the steps that are due and returns one settled result per step, in input order. |
+| `stepAgentic` | function | ↩ `lib/agentic/agentic-step-utils.mjs` | Executes a single agentic step generator, triggering memory distillation when the step completes. |
+| `throwIfAborted` | function | ↩ `lib/agentic/agentic-step-utils.mjs` | Throws `AbortedError` when `signal` is aborted; returns silently otherwise. |
+| `runAgenticLoop` | function | `async function runAgenticLoop({ session, messages, opts = {} })` | Tool rounds run until the model answers with text. |
+
+#### `lib/agentic/agentic-step-utils.mjs` — Step utilities, event forwarding, guardrails, deliverable validation, and stream draining for the agentic loop …
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `sessionEmitter` | function | `function sessionEmitter({ session } = {})` | The emitter a session reports to. |
+| `assistantText` | function | `function assistantText({ m } = {})` | The text an appended assistant row carries, or '' for other rows (a tool call, a tool result, a user turn). |
+| `isToolCallMessage` | function | `function isToolCallMessage({ m } = {})` | Reports whether a conversation row represents one or more assistant tool calls across all supported provider message shapes. |
+| `toolCallFingerprints` | function | `function toolCallFingerprints({ m } = {})` | Fingerprints every tool call in a message row across all four backend shapes. |
+| `finishExhausted` | function | `async function finishExhausted({ session, errorHandlers, info, runCtx })` | Handles an exhausted turn budget: a user handler may return a controlled output string; a usable partial answer is returned as-is; otherwise the run throws `MaxTurnsExceededError` (whose message IS the MAX_ITERATIONS sentinel so downstream string-prefix guards keep recognising an exhausted run). |
+| `getBackendTools` | function | `function getBackendTools({ session } = {})` | Returns the session's exposed tool array, or `null` when absent. |
+| `applyApprovalPolicy` | function | `function applyApprovalPolicy({ session, policy })` | Applies a fallback approval policy to a session without overwriting an existing session-level policy. |
+| `throwIfAborted` | function | `function throwIfAborted({ signal, message = 'Agentic loop aborted.' })` | Throws `AbortedError` when `signal` is aborted; returns silently otherwise. |
+| `forwardStreamEvents` | function | `function forwardStreamEvents({ emit, textEvent, thoughtEvent, makePayload, thoughtSignatureEvent, streamEndEvent })` | Forwards step text/thought/signature/end deltas onto an orchestrator's own event names. |
+| `forwardToolEvents` | function | `function forwardToolEvents({ emit, textEvent, thoughtEvent, toolStartEvent, toolEndEvent, thoughtSignatureEvent, makePayload })` | Forwards stream events plus tool lifecycle events (`tool_call_start`, `tool_call_end`) emitted around `executeTools`. |
 | `runCriteriaChecks` | function | `async function runCriteriaChecks({ ctx, criteria = [], judge = null, judgeOnPass = false, signal = null })` | Used by the executor's per-node verify and the StateMachine's completion gate. |
 | `runDueSteps` | function | `async function runDueSteps({ steps })` | Runs the steps that are due and returns one settled result per step, in input order. |
-| `runAgenticLoop` | function | `async function runAgenticLoop({ session, messages, opts = {} })` | Tool rounds run until the model answers with text. |
-| `drainStepWithHooks` | function | `async function drainStepWithHooks({ gen, tools, onEvent, signal, emitter = null, runContext = null, approval = null, journal = null, boundary = null, hooks = null, toolTimeoutMs = null, maxParallelTools = null, permissionMode = 'default' })` | usage across the step's events into `result.usage` so the loop and compaction have real token data. |
-| `stepAgentic` | function | `async function* stepAgentic({ session, messages, options = {} })` | callers no longer need to invoke injectMemory themselves; step() does it through `_prepareStepMessages`. |
+| `fireAndForgetDistill` | function | `function fireAndForgetDistill({ session, messages = [], distillOptions = {} } = {})` | Triggers asynchronous memory distillation without propagating rejections to the caller: errors are logged via the SDK logger, a `memory:distill:error` event is emitted on the session's emitter, and the error is stored on `MemoryManager.lastDistillError`. |
+| `maybeDistill` | function | `function maybeDistill({ session, messages = [], signal, runContext } = {})` | Fires the memory sync exactly when the manager says these messages should be distilled. |
+| `applyGuardrail` | function | `async function applyGuardrail({ guardrails, session, phase, text })` | Runs one side of the conversation past the guardrails. |
+| `validateDeliverable` | function | `async function validateDeliverable({ session, content, onEvent, correctionPrefix = DEFAULT_SCHEMA_CORRECTION_PREFIX })` | Validates a final assistant deliverable against `session._outputSchema` when configured, emitting `EVENTS.STEP.SCHEMA_VALIDATION_FAILED` and building a corrective prompt on failure. |
+| `streamedCharsByError` | const | `const streamedCharsByError = new WeakMap()` | The characters a step streamed before it threw, carried outside the error object: a caller's error may be frozen or non-extensible, and annotating it must never turn into a TypeError inside the failure path. |
+| `streamedCharsOf` | function | `function streamedCharsOf({ err } = {})` | The streamed size the drain recorded for this error, or `null` when the error did not come through `drainStepWithHooks` (a synchronous step() throw). |
+| `drainStepWithHooks` | function | `async function drainStepWithHooks({ gen, tools, onEvent, signal, emitter = null, runContext = null, approval = null, journal = null, boundary = null, hooks = null, toolTimeoutMs = null, maxParallelTools = null, permissionMode = 'default', onBeforeTools = null, onToolsCommitted = null })` | Drains a step generator, executes tool requests with hooks/approvals/journal, and aggregates usage across the step's events into `result.usage` so the loop and compaction have real token data. |
+| `stepAgentic` | function | `async function* stepAgentic({ session, messages, options = {} })` | Executes a single agentic step generator, triggering memory distillation when the step completes. |
 | `defaultDisplay` | function | `function defaultDisplay({ also, stream = 'debug' } = {})` | Returns the default display `{ onEvent }` for runAgenticLoop consumers: thinking via the logger, text/tool deltas to stdout (the first text delta of each turn is prefixed with `Assistant > ` so the answer is labelled exactly once), newline on stream_end. |
 
 #### `lib/agentic/agents/apply.mjs` — The two agent-definition consumers: a runnable session and a delegated subagent profile.
@@ -1636,6 +1645,7 @@ lib/
 | `getPoolParent` | function | `function getPoolParent({ pool })` | The pool's parent (a wider session pool or an attempt ledger), if any. |
 | `setPoolParent` | function | `function setPoolParent({ pool, parent })` | Re-parents a pool. |
 | `ensurePoolLists` | function | `function ensurePoolLists({ pool })` | The two ledger-owned lists on a pool, kept out of JSON and created lazily so a host-shaped ledger (a plain object) works too. |
+| `unlinkPoolChild` | function | `function unlinkPoolChild({ pool, force = false })` | Removes `pool` from its parent's `children` list while preserving the `parentOf` WeakMap link so a retained spawn can still report continuation usage upward. |
 | `ensureBudgetPool` | function | `function ensureBudgetPool({ session, parent = null })` | The pool of a session, created on first use when the session has a budget. |
 | `ATTEMPT_LEDGER` | const | `const ATTEMPT_LEDGER = Symbol('merci.attemptLedger')` | Marks a ledger as an attempt ledger (a session pool is not one). |
 | `ATTEMPT_LEDGER_RELEASED` | const | `const ATTEMPT_LEDGER_RELEASED = Symbol('merci.attemptLedgerReleased')` | Marks an attempt ledger the runner has released (a stale view must not re-attach it). |
@@ -1647,10 +1657,33 @@ lib/
 | `attemptPoolView` | function | `function attemptPoolView({ pool })` | A frozen read-only view of a ledger for host hooks: caps are live getters, usage is a frozen copy per read, and the live ledger is never exposed. |
 | `getBudgetPool` | function | `function getBudgetPool({ session })` | The public read API: the tree's cap and spend, or null when the session has no budget. |
 
+#### `lib/agentic/chat-capabilities.mjs` — Chat session capability wiring: workspace, delegation, memory, web, browser, knowledge, todos, skills, state m …
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `resolveEmbedder` | function | `function resolveEmbedder({ client, embedder })` | Resolves the optional embedding function for memory/knowledge recall. |
+| `announceCapability` | function | `function announceCapability({ session, capId, announceOverride = null })` | Records a capability's startup announcement once on the session. |
+| `withTaskRoster` | function | `function withTaskRoster({ session, list })` | Annotates the built-in task tool with the live delegation roster so the model can only pick a name that exists. |
+| `canDelegate` | function | `function canDelegate({ session })` | True when at least one registered profile could accept a delegation from this session. |
+| `registerCapabilityTools` | function | `function registerCapabilityTools({ session, capId, tools })` | Registers or clears the tool list owned by a capability. |
+| `attachWebCap` | function | `function attachWebCap({ session, capability, toolName, legNoun, param, resolveMode, cfg, injected, existing, make, toTool, store, noNativeWire = false })` | Normalizes a web capability config, downgrades native modes when unsupported, binds forced tool choice, stores the component, announces the capability, and registers or clears its tool leg. |
+| `configureWorkspace` | function | `function configureWorkspace({ session, options })` | Binds workspace context, shell, and artifact tools onto the session. |
+| `configureTaskAgents` | function | `function configureTaskAgents({ session, agents = [], options = {} })` | Registers task-agent profiles on the session. |
+| `configureMemory` | function | `function configureMemory({ session, provider, options = {}, admissionGate = undefined })` | Wires memory manager, memory engine, component, and memory capability tools. |
+| `configureWebSearch` | function | `function configureWebSearch({ session, options = {} })` | Configures the web_search capability on the session. |
+| `configureWebScrape` | function | `function configureWebScrape({ session, options = {} })` | Configures the web_scrape capability on the session. |
+| `configureBrowser` | function | `function configureBrowser({ session, options = {} })` | Configures the browser capability on the session. |
+| `configureKnowledge` | function | `function configureKnowledge({ session, options = {} })` | Configures the knowledge graph capability on the session. |
+| `configureTodos` | function | `function configureTodos({ session, store = null, options = {} })` | Configures the todos capability on the session. |
+| `configureCapability` | function | `function configureCapability({ session, capability, preload = DEFAULT_PRELOAD, extraTools = [], volatile = false, extra = null })` | Registers a LoadableComponent capability on the session. |
+| `configureStateMachine` | function | `function configureStateMachine({ session, graph, options = {} })` | Registers the state-machine capability on the session. |
+| `configureSkills` | function | `function configureSkills({ session, skills, options = {} })` | Registers skills and the skills-library capability on the session. |
+
 #### `lib/agentic/chat-inbox.mjs` — Chat session inbox lifecycle: drain, lease, background gate, persistence.
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
+| `acquireSessionInboxLease` | function | `async function acquireSessionInboxLease({ session })` | Acquires the thread's inbox lease when the configured store supports leasing, runs an unref'd renewal heartbeat, and exposes loss detection and release. |
 | `drainSessionInbox` | function | `async function drainSessionInbox({ session, options = {} })` |  |
 | `hasLiveSessionBackgroundWork` | function | `function hasLiveSessionBackgroundWork({ session })` |  |
 | `waitForSessionBackgroundWork` | function | `async function waitForSessionBackgroundWork({ session, timeoutMs = LIMITS.inbox_background_wait_ms, recheckMs = LIMITS.inbox_background_recheck_ms })` |  |
@@ -1660,6 +1693,23 @@ lib/
 | `loadSessionInbox` | function | `async function loadSessionInbox({ session })` |  |
 | `scheduleSessionInboxPersist` | function | `function scheduleSessionInboxPersist({ session })` |  |
 | `flushSessionInbox` | function | `async function flushSessionInbox({ session })` |  |
+
+#### `lib/agentic/chat-runtime.mjs` — Chat session runtime: checkpoint persistence, inbox enqueue/mutation, and run/stream execution.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `isAsyncIterable` | function | `function isAsyncIterable({ value })` | Whether a value is an async iterable — the shape of a streamed input. |
+| `saveSessionCheckpoint` | function | `async function saveSessionCheckpoint({ session, committedMessages })` | Persists the current conversation row + AgentContext. |
+| `forkSessionCheckpoint` | function | `async function forkSessionCheckpoint({ session, newThreadId, overwrite = false })` | Branches the current thread by copying the stored checkpoint under a new thread id. |
+| `loadSessionCheckpoint` | function | `async function loadSessionCheckpoint({ session })` | Loads the checkpoint and restores messages, AgentContext, journal, and sessionId onto the session. |
+| `enqueueSessionInput` | function | `function enqueueSessionInput({ session, input, delivery = 'steer' })` | Enqueues a user message or row onto the session's pending inbox. |
+| `cancelSessionInput` | function | `function cancelSessionInput({ session, input })` | Withdraws a pending message from the session inbox before a turn claims it. |
+| `setSessionInputDelivery` | function | `function setSessionInputDelivery({ session, input, delivery })` | Switches a pending inbox message between `steer` and `queue`. |
+| `warnSessionInboxExhausted` | function | `function warnSessionInboxExhausted({ session, pending })` | Emits the warning event when the run's inbox-turn budget is exhausted. |
+| `getSessionLastRun` | function | `function getSessionLastRun({ session })` | Returns the structured summary of the last attempted run on the session. |
+| `runSession` | function | `async function runSession({ session, initialInput, options = {} })` | Runs the session for a prompt, message list, or streamed async iterable, draining durable/in-memory inbox rows across turns. |
+| `runSessionOnce` | function | `async function runSessionOnce({ session, initialInput, options = {} })` | Runs the session once for a single (non-streamed) input, resetting per-run outcome fields, attaching journal sinks, running `runAgenticLoop`, and saving the checkpoint on completion or failure. |
+| `runSessionStreamed` | function | `async function runSessionStreamed({ session, input, options = {} })` | Runs the session over a streamed async-iterable input, turning each chunk into a conversation turn and draining pending inbox messages between turns. |
 
 #### `lib/agentic/chat-session-builder.mjs` — Fluent ChatSession builder shared by every backend.
 
@@ -1671,9 +1721,45 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `isContentFilterReason` | function | `function isContentFilterReason({ reason })` | True for the JAI `PrematureEnd` reason that means moderation: the gateway sends `content_filter` (or `ContentFilter`); every other reason, notably `Unknown`, is an unclassified early stop, not a moderation block. |
+| `isContentFilterReason` | function | `function isContentFilterReason({ reason })` | True for a `PrematureEnd` reason that means moderation (`content_filter` / `ContentFilter`); every other reason, notably `Unknown`, is an unclassified early stop, not a moderation block. |
 | `AbstractChatSession` | class | `class AbstractChatSession extends ChatSessionBuilder` | The abstract ChatSession: builder configuration plus the step() generator. |
 | `BaseChatSession` | class | `class BaseChatSession extends AbstractChatSession` | Shared OAI-family ChatSession (oai/gai/aai). |
+
+#### `lib/agentic/chat-tools-wire.mjs` — Chat session builder state initialization, agent/plan/system-message setup, tool wiring, and policy configurat …
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `initBuilderState` | function | `function initBuilderState({ session })` | Initializes all mutable builder state on a fresh `ChatSessionBuilder` instance and registers the default task delegation tool. |
+| `setAgent` | function | `function setAgent({ session, name, rules })` | Switches the active agent identity and updates the agent rule map. |
+| `configurePlan` | function | `function configurePlan({ session, options = {} })` | Enters plan mode on the session, initializing todos, plan_exit tool, and HITL coordinator. |
+| `configureExecute` | function | `function configureExecute({ session, options = {} })` | Enters execute mode on the session. |
+| `configurePlanTools` | function | `function configurePlanTools({ session, tools })` | Sets the explicit tool list permitted during plan mode. |
+| `approveSessionPlanExit` | function | `function approveSessionPlanExit({ session, approved = true, details = {}, gateId = null })` | Resolves (or pre-resolves) the session's plan-exit approval gate. |
+| `configureAutoContext` | function | `function configureAutoContext({ session, options = {} })` | Configures automatic environment and project-instructions context discovery. |
+| `configureSystemMessage` | function | `function configureSystemMessage({ session, content })` | Validates and stores the user system message (string, split block array, or wrapper object). |
+| `configureSDKDescriptorMessage` | function | `function configureSDKDescriptorMessage({ session, args = [] })` | Sets or clears the SDK descriptor prefix in the system message. |
+| `toWireTool` | function | `function toWireTool({ session, tool })` | Converts a tool's Zod `parameters` to plain JSON Schema at ingestion and surfaces any problem as a `parameter_warning`. |
+| `appendTools` | function | `function appendTools({ session, tools, replace = true })` | Converts each tool at ingestion and appends it; a tool of the same name is replaced in place unless it is a branded built-in or `replace` is false. |
+| `buildToolsList` | function | `function buildToolsList({ session })` | Computes the effective permitted tool list for the session (plan mode vs execute mode, capability tools, allowlist layers, permissions, delegation visibility, roster annotation, and deferred `tool_search`). |
+| `withToolSearch` | function | `function withToolSearch({ session, list })` | Appends `tool_search` when the permitted list carries a deferred tool. |
+| `requestTools` | function | `function requestTools({ session })` | Returns the tools sent with one request: every permitted tool except a deferred one that `tool_search` has not activated. |
+| `configureBudget` | function | `function configureBudget({ session, budget })` | Configures the session-lifetime token/USD budget and syncs the budget pool. |
+| `configureTimeout` | function | `function configureTimeout({ session, timeout })` | Configures chunk, first-chunk, and total timeouts on the session. |
+| `configureTelemetry` | function | `function configureTelemetry({ session, exporter, observer = true })` | Attaches a telemetry exporter to the session's observer and event emitter. |
+| `configureParameters` | function | `function configureParameters({ session, params })` | Validates and merges object-form vendor parameters onto the session. |
+| `configureObjective` | function | `function configureObjective({ session, ctx, options = {} })` | Sets the session's objective context and normalizes its objective policy. |
+| `configureTools` | function | `function configureTools({ session, tools })` | Replaces the session's tool store and clears any prior workspace binding. |
+| `configureDecisionGate` | function | `function configureDecisionGate({ session, gate = null })` | Installs or clears the session's System One decision gate. |
+| `configureGuardrails` | function | `function configureGuardrails({ session, rules = [] })` | Installs guardrails on the session. |
+| `configurePermissions` | function | `function configurePermissions({ session, allow = [], deny = [], mode = 'default' })` | Normalizes and stores the session tool permission policy, warning on bypass mode. |
+| `configureToolAllowlist` | function | `function configureToolAllowlist({ session, patterns = [] })` | Adds a session-local tool allowlist layer. |
+| `configureToolTimeout` | function | `function configureToolTimeout({ session, ms = LIMITS.tool_timeout_ms })` | Configures the default per-tool timeout on the session. |
+| `configureMaxParallelTools` | function | `function configureMaxParallelTools({ session, max })` | Configures the max concurrent tool calls per turn on the session. |
+| `configureContextProcessor` | function | `function configureContextProcessor({ session, name, order = 0, process })` | Registers a user context processor on the session. |
+| `configureHooks` | function | `function configureHooks({ session, hooks })` | Attaches an async hook registry to the session. |
+| `configurePromptCache` | function | `function configurePromptCache({ session, points = LIMITS.prompt_cache_points, type = 'ephemeral', ttl })` | Enables prompt caching breakpoints on the session. |
+| `warnIfInboxThreadDiverges` | function | `function warnIfInboxThreadDiverges({ session })` | Warns when `withSessionStore({ threadId })` and `withInboxStore({ threadId })` are configured with distinct thread IDs on the same session. |
+| `configureInboxStore` | function | `function configureInboxStore({ session, store, threadId })` | Attaches a durable inbox store to the session. |
 
 #### `lib/agentic/cli/launcher.mjs` — CLI command launcher: dispatch + interactive agent loop.
 
@@ -1726,13 +1812,61 @@ lib/
 | `mergeRunUsage` | function | `function mergeRunUsage({ usage = null, decisionTokens = 0, decisionCost = 0 })` | Merges a step's decision tokens into the usage `runStep` returns. |
 | `attachDecisionUsage` | function | `function attachDecisionUsage({ session, gate })` | Wraps `gate` so every answered call is charged to `session`'s pool and to its decision accumulator. |
 
+#### `lib/agentic/discussion-ledger.mjs` — Discussion ledger, context assembly, pruning, summarization, and verdict parsing helpers.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `isSubstantiveEntry` | function | `function isSubstantiveEntry(entry)` | A substantive ledger entry is real content: not a pass/deferral, not empty, not an SDK fallback, not an `[error: …]` record. |
+| `closingBraceIndex` | function | `function closingBraceIndex({ text, start })` | Index of the `}` that closes the `{` at `start`, or -1. |
+| `extractVerdictJson` | function | `function extractVerdictJson({ content })` | E-6: every verdict-shaped object is read, never only the last one. |
+| `assertAuthorName` | function | `function assertAuthorName({ name, agents, fallback })` | W4-5: the author a judge/aggregate turn is recorded under. |
+| `stringifyWindow` | function | `function stringifyWindow({ base, raw, tail })` | W4-6: the stringify-path window. |
+| `normalizeTermination` | function | `function normalizeTermination({ termination })` | Normalizes a termination condition (string token, token array, or predicate) into a uniform `{ check(ledger) }` handle. |
+| `buildContext` | function | `async function buildContext({ session, state, agent, instruction = null, tail = null, summarize = null, signal = null })` | Builds the turn message array for an agent from the session's objective, pruned summary/marker, ledger (via transfer or stringify path), and instruction. |
+| `renderLedgerTransfer` | function | `async function renderLedgerTransfer({ session, state, agent, ledger, base, tail, summarize, signal = null })` | Ledger-mode context rows. |
+| `summarizePrefix` | function | `async function summarizePrefix({ session, state, dropped, summarize, signal = null })` | Summarizes the dropped prefix of the ledger incrementally using the session's bounded summary cache. |
+| `doSummarize` | function | `async function doSummarize({ session, state, text, summarize, signal = null })` | Invokes a caller-supplied summarizer function or the structured LLM summary call, returning null on non-abort failure. |
+| `appendLedgerEntry` | function | `function appendLedgerEntry({ session, state, entry })` | Appends a single entry to the ledger and enforces the retention cap. |
+| `pruneLedger` | function | `function pruneLedger({ session, state })` | Evicts oldest ledger rows beyond `state.maxLedgerEntries`, emitting `discussion:ledger_pruned` or enqueueing an incremental summary fold. |
+| `enqueueSummary` | function | `function enqueueSummary({ state, fn })` | Serializes summary fold jobs onto `state.summaryChain`. |
+| `foldEvicted` | function | `async function foldEvicted({ session, state, evicted, cap, prunedTotal, summarize = state.ledgerSummarize, signal = null })` | Folds evicted ledger entries into the retained rolling summary and emits `discussion:ledger_pruned`. |
+| `stampTurn` | function | `function stampTurn({ state, entry })` | Stamps the current monotonic round id onto a ledger entry (`0` outside `discuss`). |
+| `commitEntry` | function | `function commitEntry({ session, state, entry })` | Commits an entry to the ledger and emits agent pass/finish plus ledger entry events. |
+| `pushEntry` | function | `function pushEntry({ session, state, entry })` | Appends an entry to the ledger and emits `discussion:ledger_entry` without emitting `agent_finish`/`agent_pass`. |
+| `fallbackCause` | function | `function fallbackCause({ content })` | Maps an SDK fallback output string to a human-readable error cause. |
+| `recordAgentError` | function | `function recordAgentError({ session, state, name, type, err, signal, deferred = false })` | Records a non-abort agent error on the ledger (unless deferred) and emits `discussion:agent_error`. |
+| `appendLedger` | function | `function appendLedger({ state, entries })` | Public seeding seam for restoring rows into the ledger without pruning. |
+| `summarizeLedger` | function | `async function summarizeLedger({ session, state, summarize = true, keep, signal })` | Folds the oldest ledger entries into a retained rolling summary on demand. |
+| `persistConclusion` | function | `async function persistConclusion({ session, entry })` | Best-effort persistence of a substantive conclusion to the configured memory provider. |
+
 #### `lib/agentic/discussion-session.mjs` — Standalone multi-agent discussion session.
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `EMPTY_FALLBACK_CAUSE` | const | ↩ `lib/agentic/agentic-core.mjs` | Human-readable cause for an agent turn that ended on the SDK empty-response fallback. |
-| `isSubstantiveEntry` | function | `function isSubstantiveEntry(entry)` | A substantive ledger entry is real content: not a pass/deferral, not empty, not an SDK fallback, not an `[error: …]` record. |
+| `isSubstantiveEntry` | function | ↩ `lib/agentic/discussion-ledger.mjs` | A substantive ledger entry is real content: not a pass/deferral, not empty, not an SDK fallback, not an `[error: …]` record. |
 | `DiscussionSession` | class | `class DiscussionSession extends EventEmitter` | A multi-agent debate group: agents converse on a shared ledger, optionally judged/aggregated into a conclusion. |
+
+#### `lib/agentic/discussion-tasks.mjs` — Discussion task DAG execution, per-agent planning, and subagent task/step runners.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `runTasks` | function | `async function runTasks({ session, state, ctx, tasks, signal, followUp, allowPass = false, sequential = false })` | Executes a dependency-ordered task list (either sequentially or in parallel ready-waves), committing each task's result to the shared ledger. |
+| `runAgentTurnForTask` | function | `async function runAgentTurnForTask({ session, state, ctx, task, signal, followUp, allowPass = false, deferred = false })` | Resolves the task's assignee (explicit or via `ctx.decideAssignee`) and runs the assigned discussion agent's turn. |
+| `planForEach` | function | `async function planForEach({ session, state, ctx, instruction, options = {} })` | Plans and validates a DAG for every registered agent before executing each agent's steps on isolated subagent contexts. |
+| `taskParentSession` | function | `function taskParentSession({ session, state })` | Builds the synthetic parent session object passed to `runTaskChild`, sharing one spawn tree and linking the child budget pool to the group's ledger. |
+| `runSubagentTask` | function | `async function runSubagentTask({ session, state, task, signal, followUp, allowPass = false, deferred = false })` | Runs a task backed by a registered subagent profile (`task.subagent_type`), applying output guards, stateSchema, and task.verify with bounded retries. |
+| `runSubagentStep` | function | `async function runSubagentStep({ session, state, agent, step, prompt, signal, followUp, allowPass = false })` | Runs a single planned DAG step for an agent in an isolated subagent child session. |
+
+#### `lib/agentic/discussion-turns.mjs` — Discussion turn execution, parallel rounds, aggregation, replanning, and conclude pipeline.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `runAgentTurn` | function | `async function runAgentTurn({ session, state, ctx, agent, instruction, type = 'discussion', options = {} })` | Executes a single agent turn (code agent, verified StateMachine turn, or standard/laddered LLM step), validates output/stateSchema/PASS, and commits (or returns when deferred) the resulting ledger entry. |
+| `runParallelTurn` | function | `async function runParallelTurn({ session, state, ctx, instruction, opts })` | Runs all registered agents concurrently for one discussion round, then commits their entries in registration order and merges parallel objectives. |
+| `aggregate` | function | `async function aggregate({ session, state, ctx, instruction, options = {} })` | Synthesizes the discussion (and any verdict) into a final aggregation ledger entry. |
+| `replan` | function | `async function replan({ session, state, ctx, instruction, mode = 'minor', round, tail, signal, followUp, summarize, context })` | Runs a minor revision turn per agent or triggers full per-agent DAG replanning, emitting `discussion:replan`. |
+| `conclude` | function | `async function conclude({ session, state, ctx, instruction, options = {} })` | Full conclude pipeline: optional plan -> discuss -> judge -> (replan -> rediscuss -> judge)* -> aggregate. |
 
 #### `lib/agentic/evals.mjs` — Evals — run a suite of cases against a session and score each run.
 
@@ -1789,14 +1923,14 @@ lib/
 | `todosSurface` | function | `function todosSurface({ store })` | The `todos` surface: tasks and their declared dependencies. |
 | `planSurface` | function | `function planSurface({ plan })` | The `plan` surface: a task DAG becomes `step` nodes. |
 | `surfaceFragment` | function | `function surfaceFragment({ surface, input, profile = null })` | Runs one surface's adapter. |
-| `mergeFragment` | function | `function mergeFragment({ graph = null, fragment = null } = {})` | Merges adapter output into a graph, skipping ids that already exist. |
+| `mergeFragment` | function | `function mergeFragment({ graph = null, fragment = null, allowResurrect = false } = {})` | Merges adapter output into a graph. |
 
 #### `lib/agentic/knowledge/build.mjs` — Knowledge graph construction — the mechanical pass.
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
+| `normalizeText` | function | ↩ `lib/agentic/knowledge/model.mjs` | Normalises line endings and strips a BOM. |
 | `KNOWLEDGE_BUILD_VERSION` | const | `const KNOWLEDGE_BUILD_VERSION = 2` | Bumped whenever the mechanical pass changes what it emits for the same bytes. |
-| `normalizeText` | function | `function normalizeText({ text })` | Normalises line endings and strips a BOM. |
 | `headingList` | function | `function headingList({ text })` |  |
 | `paragraphList` | function | `function paragraphList({ text, headings })` | Blank-line separated blocks, each attributed to the nearest preceding heading. |
 | `sentenceList` | function | `function sentenceList({ text })` | Sentences inside a block, by terminal punctuation. |
@@ -1813,16 +1947,22 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
+| `assertionOf` | function | ↩ `lib/agentic/knowledge/model.mjs` | The assertion a graph dedupes edges by: its content, not its id. |
 | `MANIFEST_FILE` | const | `const MANIFEST_FILE = 'manifest.json'` | The file that records what a build was made from. |
 | `manifestPath` | function | `function manifestPath({ dir = DEFAULT_KNOWLEDGE_DIR } = {})` |  |
 | `readSources` | function | `function readSources({ paths = [] } = {})` | Reads the sources from disk, in the order given (the order is part of the key). |
 | `fingerprintSources` | function | `function fingerprintSources({ sources = [] } = {})` |  |
+| `sourceIdentity` | function | `function sourceIdentity({ source } = {})` | One source's identity: its normalised path, or its id when it has no path. |
 | `sourceDelta` | function | `function sourceDelta({ stored = [], current = [] } = {})` | What changed between the corpus a graph was built from and the one on disk. |
-| `corpusKey` | function | `function corpusKey({ sources = [], profile = null, buildVersion = KNOWLEDGE_BUILD_VERSION, hierarchy = null } = {})` | The build identity: sources by path and content, plus the vocabulary that shaped them and the extractor version. |
+| `corpusKey` | function | `function corpusKey({ sources = [], profile = null, buildVersion = KNOWLEDGE_BUILD_VERSION, hierarchy = null } = {})` | The build identity: sources by identity and content, plus the vocabulary that shaped them and the extractor version. |
 | `loadManifest` | function | `async function loadManifest({ dir = DEFAULT_KNOWLEDGE_DIR } = {})` |  |
 | `loadCorpus` | function | `async function loadCorpus({ dir = DEFAULT_KNOWLEDGE_DIR } = {})` | Loads the persisted graph and its manifest. |
-| `reanchorDerived` | function | `function reanchorDerived({ stored = null, fresh = null } = {})` | Moves the agent's nodes from an old graph onto a freshly built one. |
-| `syncCorpus` | function | `async function syncCorpus({ dir = DEFAULT_KNOWLEDGE_DIR, paths = [], sources = null, profile = null, hierarchy = null, now = new Date(), build = buildGraph, buildVersion } = {})` | Load-or-build. |
+| `allocateSourceId` | function | `function allocateSourceId({ preferred, reserved, used })` | Allocates a source id that does not collide with `reserved` or `used`, keeping `preferred` when it is free and otherwise choosing the lowest unused `S{n}`. |
+| `mechanicalSha` | function | `function mechanicalSha({ graph, identities = null } = {})` | sha256 of the part of the graph the builder owns: the sources in scope, the builder's projection of the mechanical nodes in scope and the mechanical edges whose both endpoints are in that node set, in stored order. |
+| `ANNOTATION_FIELDS` | const | `const ANNOTATION_FIELDS = Object.freeze(['label', 'tags', 'terms', 'salience', 'confid …` | The fields `applyPatch.updateNodes` may write, and `carryAnnotations` copies. |
+| `reanchorDerived` | function | `function reanchorDerived({ stored = null, fresh = null, external = null, sourceTexts = null } = {})` | Moves the agent's nodes from an old graph onto a freshly built one. |
+| `carryAnnotations` | function | `function carryAnnotations({ stored = null, fresh = null, idMap = null } = {})` | Carries an agent annotation back onto the rebuilt builder node. |
+| `syncCorpus` | function | `async function syncCorpus(options = /** @type {SyncCorpusOptions} */ ({}))` | Load-or-build. |
 
 #### `lib/agentic/knowledge/component.mjs` — The knowledge capability component: ASG + wiki as one capability.
 
@@ -1852,6 +1992,10 @@ lib/
 | `CONFIDENCE` | const | ↩ `lib/agentic/knowledge/model.mjs` | Confidence ladder. |
 | `TIERS` | const | ↩ `lib/agentic/knowledge/model.mjs` | Evidence tiers, from the legal corpus (`F`ull-text verified → `P`rovisional). |
 | `EDGE_ORIGINS` | const | ↩ `lib/agentic/knowledge/model.mjs` | Where an edge came from: a parse, a formula, or a judgement. |
+| `OKF_STATUSES` | const | ↩ `lib/agentic/knowledge/model.mjs` | OKF lifecycle values; a missing value means `stable`. |
+| `isValidAt` | function | ↩ `lib/agentic/knowledge/model.mjs` | Whether a node's internal validity window contains an instant. |
+| `isStale` | function | ↩ `lib/agentic/knowledge/model.mjs` | Whether a node is stale at an instant. |
+| `temporalView` | function | ↩ `lib/agentic/knowledge/model.mjs` | The graph as it stood at one instant: nodes outside their validity window are dropped with every edge that touches them. |
 | `CORE_RELATIONS` | const | ↩ `lib/agentic/knowledge/model.mjs` | Relations a structural/doc parse or an author may use without a note. |
 | `SEMANTIC_RELATIONS` | const | ↩ `lib/agentic/knowledge/model.mjs` | Semantic relations assert a reading, so they need a note. |
 | `STRUCTURAL_RELATIONS` | const | ↩ `lib/agentic/knowledge/model.mjs` | Relations that expand freely during traversal (structure, not judgement). |
@@ -1867,6 +2011,8 @@ lib/
 | `statsOf` | function | ↩ `lib/agentic/knowledge/model.mjs` | Counts nodes, edges, kinds and relation usage. |
 | `validateGraph` | function | ↩ `lib/agentic/knowledge/model.mjs` | Validates a graph. |
 | `applyPatch` | function | ↩ `lib/agentic/knowledge/model.mjs` | Applies a patch: add nodes/edges, update node fields, remove by id. |
+| `mergeEntities` | function | ↩ `lib/agentic/knowledge/model.mjs` | Deterministically merges one or more source entities into `targetId`. |
+| `normalizeConstraints` | function | ↩ `lib/agentic/knowledge/model.mjs` | Validates and canonicalises optional per-relation and per-kind schema constraints against a vocabulary's `kinds` and `relations`. |
 | `sourceSlice` | function | ↩ `lib/agentic/knowledge/model.mjs` | The exact source text a node points at, when the caller supplied the sources. |
 | `normalizeText` | function | ↩ `lib/agentic/knowledge/build.mjs` | Normalises line endings and strips a BOM. |
 | `headingList` | function | ↩ `lib/agentic/knowledge/build.mjs` |  |
@@ -1905,6 +2051,8 @@ lib/
 | `expandSubgraph` | function | ↩ `lib/agentic/knowledge/query.mjs` | Bounded BFS. |
 | `queryGraph` | function | ↩ `lib/agentic/knowledge/query.mjs` | The bounded neighbourhood of one node, for the explicit-id query form. |
 | `retrieveSubgraph` | function | ↩ `lib/agentic/knowledge/query.mjs` | The whole read path: seed → expand → rank. |
+| `LOG_FILE` | const | ↩ `lib/agentic/knowledge/render.mjs` | Append-only audit log filename inside a knowledge directory. |
+| `appendKnowledgeLog` | function | ↩ `lib/agentic/knowledge/render.mjs` | Appends a single timestamped entry to `<dir>/log.md` under an exclusive file lock, creating `# Knowledge Log` on first write and never overwriting prior entries. |
 | `graphTextSize` | function | ↩ `lib/agentic/knowledge/render.mjs` | Total characters of node text — the size signal the budget tiers read. |
 | `renderSectionMap` | function | ↩ `lib/agentic/knowledge/render.mjs` | The map: hierarchy when structural edges justify it, headings when the graph has them, otherwise the most load-bearing nodes. |
 | `renderKnowledgeBlock` | function | ↩ `lib/agentic/knowledge/render.mjs` | Renders a bounded knowledge block for the prompt. |
@@ -1912,6 +2060,9 @@ lib/
 | `renderWiki` | function | ↩ `lib/agentic/knowledge/render.mjs` | Renders the wiki. |
 | `readWikiSha` | function | ↩ `lib/agentic/knowledge/render.mjs` | The graph hash a previously rendered wiki carries, or null. |
 | `edgeText` | function | ↩ `lib/agentic/knowledge/render.mjs` | The text form of an edge, shared by the prompt block and the wiki so the two cannot drift. |
+| `LINT_CODES` | const | ↩ `lib/agentic/knowledge/lint.mjs` | All lint finding codes emitted by `lintGraph`. |
+| `lintGraph` | function | ↩ `lib/agentic/knowledge/lint.mjs` | Runs semantic integrity checks over a knowledge graph. |
+| `renderLintReport` | function | ↩ `lib/agentic/knowledge/lint.mjs` | Renders a compact Markdown summary of a `KnowledgeLintReport`, suitable for CLI/agent output or inclusion in `log.md`. |
 | `readTextFile` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | Reads a text-like file. |
 | `surfaceFragment` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | Runs one surface's adapter. |
 | `documentSurface` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | The `document` surface: one graph from one or more text files. |
@@ -1919,7 +2070,7 @@ lib/
 | `memorySurface` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | The `memory` surface: bank facts become `fact` nodes. |
 | `todosSurface` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | The `todos` surface: tasks and their declared dependencies. |
 | `planSurface` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | The `plan` surface: a task DAG becomes `step` nodes. |
-| `mergeFragment` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | Merges adapter output into a graph, skipping ids that already exist. |
+| `mergeFragment` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | Merges adapter output into a graph. |
 | `profileSources` | function | ↩ `lib/agentic/knowledge/profile.mjs` | Measures one or more documents. |
 | `proposeOntology` | function | ↩ `lib/agentic/knowledge/profile.mjs` | Turns a measurement into a candidate vocabulary. |
 | `ontologySha` | function | ↩ `lib/agentic/knowledge/profile.mjs` | Identity of a proposal: the shape, not the timestamp. |
@@ -1929,13 +2080,29 @@ lib/
 | `readSources` | function | ↩ `lib/agentic/knowledge/cache.mjs` | Reads the sources from disk, in the order given (the order is part of the key). |
 | `fingerprintSources` | function | ↩ `lib/agentic/knowledge/cache.mjs` |  |
 | `sourceDelta` | function | ↩ `lib/agentic/knowledge/cache.mjs` | What changed between the corpus a graph was built from and the one on disk. |
-| `corpusKey` | function | ↩ `lib/agentic/knowledge/cache.mjs` | The build identity: sources by path and content, plus the vocabulary that shaped them and the extractor version. |
+| `corpusKey` | function | ↩ `lib/agentic/knowledge/cache.mjs` | The build identity: sources by identity and content, plus the vocabulary that shaped them and the extractor version. |
 | `loadManifest` | function | ↩ `lib/agentic/knowledge/cache.mjs` |  |
 | `loadCorpus` | function | ↩ `lib/agentic/knowledge/cache.mjs` | Loads the persisted graph and its manifest. |
 | `reanchorDerived` | function | ↩ `lib/agentic/knowledge/cache.mjs` | Moves the agent's nodes from an old graph onto a freshly built one. |
 | `syncCorpus` | function | ↩ `lib/agentic/knowledge/cache.mjs` | Load-or-build. |
 | `KnowledgeComponent` | class | ↩ `lib/agentic/knowledge/component.mjs` | The knowledge capability. |
 | `emptyGraph` | function | ↩ `lib/agentic/knowledge/component.mjs` |  |
+| `OKF_VERSION` | const | ↩ `lib/agentic/knowledge/okf.mjs` | The OKF version this module reads and writes. |
+| `parseFrontmatter` | function | ↩ `lib/agentic/knowledge/okf.mjs` | Splits a concept document into frontmatter and body. |
+| `renderFrontmatter` | function | ↩ `lib/agentic/knowledge/okf.mjs` | Renders a frontmatter block. |
+| `trustTier` | function | ↩ `lib/agentic/knowledge/okf.mjs` | The OKF trust tier. |
+| `resolveBundleTarget` | function | ↩ `lib/agentic/knowledge/okf.mjs` | Resolves a link or path field against a bundle root. |
+| `renderOkfBundle` | function | ↩ `lib/agentic/knowledge/okf.mjs` | Renders an OKF bundle from a graph. |
+| `readOkfBundle` | function | ↩ `lib/agentic/knowledge/okf.mjs` | Reads an OKF bundle into a graph. |
+| `createKnowledgePort` | function | ↩ `lib/agentic/knowledge/port.mjs` | component?: KnowledgePortComponentLike\|null, dir?: string\|null, profile?: string\|object\|null, ontology?: 'auto'\|'adopted'\|null, sources?: Record<string, string>\|null, embedder?: Function\|null, writeBack?: boolean\|KnowledgePortWriteBackOptions\|null }} [arg0] - |
+
+#### `lib/agentic/knowledge/lint.mjs` — Knowledge graph integrity linter — semantic checks beyond schema shape.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `LINT_CODES` | const | `const LINT_CODES = Object.freeze([ 'contradiction', 'orphan', 'stale_claim', 'u …` | All lint finding codes emitted by `lintGraph`. |
+| `lintGraph` | function | `function lintGraph({ graph = null, asOf = new Date(), strict = false } = {})` | Runs semantic integrity checks over a knowledge graph. |
+| `renderLintReport` | function | `function renderLintReport({ report })` | Renders a compact Markdown summary of a `KnowledgeLintReport`, suitable for CLI/agent output or inclusion in `log.md`. |
 
 #### `lib/agentic/knowledge/model.mjs` — Knowledge graph model — node kinds, relation vocabulary, validation, patching and identity. Pure: no I/O, no m …
 
@@ -1945,6 +2112,7 @@ lib/
 | `LEGAL_GRAPH_SCHEMA` | const | `const LEGAL_GRAPH_SCHEMA = 'legalgraph/v1'` | The schema id the legal-skills toolchain writes; accepted on import. |
 | `KNOWLEDGE_VERSION` | const | `const KNOWLEDGE_VERSION = 1` | Current model version, bumped when a field changes meaning. |
 | `SALIENCE` | const | `const SALIENCE = Object.freeze(['core', 'scope', 'support', 'fluff'])` | Salience ladder, most to least load-bearing. |
+| `OKF_STATUSES` | const | `const OKF_STATUSES = Object.freeze(['draft', 'stable', 'deprecated'])` | OKF lifecycle values; a missing value means `stable`. |
 | `CONFIDENCE` | const | `const CONFIDENCE = Object.freeze(['high', 'medium', 'low'])` | Confidence ladder. |
 | `SAFE_ID` | const | `const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/` | The only ids a node may carry. |
 | `isSafeId` | function | `function isSafeId({ id })` |  |
@@ -1958,7 +2126,12 @@ lib/
 | `GENERIC_PROFILE` | const | `const GENERIC_PROFILE = Object.freeze({ name: 'generic', kinds: Object.freeze([ 'doc …` | Domain-neutral vocabulary: documents, claims, evidence, work items. |
 | `LEGAL_PROFILE` | const | `const LEGAL_PROFILE = Object.freeze({ name: 'legal', kinds: Object.freeze([ 'docum …` | The legal vocabulary the existing corpus uses (`legalgraph/v1`). |
 | `PROFILES` | const | `const PROFILES = Object.freeze({ [GENERIC_PROFILE.name]: GENERIC_PROFILE, [LE …` | Every shipped profile by name. |
+| `normalizeConstraints` | function | `function normalizeConstraints({ constraints, kinds, relations, freeze = false })` | Validates and canonicalises optional per-relation and per-kind schema constraints against a vocabulary's `kinds` and `relations`. |
 | `resolveProfile` | function | `function resolveProfile({ profile = null } = {})` | Resolves a profile by name, or accepts a caller-supplied shape. |
+| `profileDefinitionOf` | function | `function profileDefinitionOf({ profile })` | The serialisable vocabulary shape written into `graph.json` and `manifest.json`. |
+| `assertionOf` | function | `function assertionOf(edge)` | The assertion a graph dedupes edges by: its content, not its id. |
+| `nextEdgeId` | function | `function nextEdgeId({ edgeIds, preferred = undefined, start = edgeIds.size + 1 })` | Allocates a unique edge id (`E<n>`, suffixing `b` on collision). |
+| `mergeEdges` | function | `function mergeEdges({ existing = [], incoming = [], validNodeIds = null, defaultOrigin = undefined } = {})` | Merges `incoming` edges onto `existing`, deduping by assertion content and preferring non-mechanical edges over mechanical twins while allocating unique edge ids. |
 | `levelKindsFor` | function | `function levelKindsFor({ profile = null, hierarchy = null, level = 1 } = {})` | Resolves the kind for a one-based structural level. |
 | `isKnownKind` | function | `function isKnownKind({ profile, kind })` |  |
 | `isKnownRel` | function | `function isKnownRel({ profile, rel })` |  |
@@ -1966,13 +2139,39 @@ lib/
 | `isSemanticRel` | function | `function isSemanticRel({ rel })` |  |
 | `hasNote` | function | `function hasNote({ edge })` | A note must say something; `' '` used to satisfy the custom-relation rule. |
 | `storedProfile` | function | `function storedProfile({ graph })` | The profile a stored graph declares about itself. |
+| `nodeOrigin` | function | `function nodeOrigin({ node } = {})` | Who owns a node: the builder, which replaces it on every rebuild, or the agent, whose work is carried only while its evidence survives. |
+| `isMechanicalNode` | function | `function isMechanicalNode({ node } = {})` |  |
 | `graphSha` | function | `function graphSha({ graph })` | Stable hash of the graph's content. |
 | `statsOf` | function | `function statsOf({ nodes, edges })` | Counts nodes, edges, kinds and relation usage. |
 | `nodeErrors` | function | `function nodeErrors({ node, ids, profile, sources = null })` | The per-node checks of `validateGraph`, in its order. |
 | `edgeErrors` | function | `function edgeErrors({ edge, ids, edgeIds, profile })` | The per-edge checks of `validateGraph`, in its order. |
 | `validateGraph` | function | `function validateGraph({ graph = null, profile = null, strict = false, wikiSha = null, sources = null, promoteAfter = LIMITS.knowledge_promote_after, sourcePolicy = 'none' } = {})` | Validates a graph. |
+| `isValidAt` | function | `function isValidAt({ node = null, at = new Date() } = {})` | Whether a node's internal validity window contains an instant. |
+| `isStale` | function | `function isStale({ node = null, at = new Date() } = {})` | Whether a node is stale at an instant. |
+| `temporalView` | function | `function temporalView({ graph = null, at = new Date() } = {})` | The graph as it stood at one instant: nodes outside their validity window are dropped with every edge that touches them. |
 | `sourceSlice` | function | `function sourceSlice({ node, sources })` | The exact source text a node points at, when the caller supplied the sources. |
-| `applyPatch` | function | `function applyPatch({ graph = null, patch = null, profile = null, now = new Date() } = {})` | Applies a patch: add nodes/edges, update node fields, remove by id. |
+| `sliceSha` | function | `function sliceSha({ text })` | sha256 of a cited slice, after the same BOM/line-ending normalisation the builder applies. |
+| `normalizeText` | function | `function normalizeText({ text })` | Normalises line endings and strips a BOM. |
+| `applyPatch` | function | `function applyPatch({ graph = null, patch = null, profile = null, now = new Date(), sources = null, restoreTombstoned = false } = {})` | Applies a patch: add nodes/edges, update node fields, remove by id. |
+| `mergeEntities` | function | `function mergeEntities({ graph = null, targetId = '', sourceIds = [], reason = 'merged', mergedAt = new Date(), profile = null, sources = null } = {})` | Deterministically merges one or more source entities into `targetId`. |
+
+#### `lib/agentic/knowledge/okf.mjs` — Open Knowledge Format (OKF) v0.3 interop — a bundle in, a bundle out.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `OKF_VERSION` | const | `const OKF_VERSION = '0.3'` | The OKF version this module reads and writes. |
+| `parseFrontmatter` | function | `function parseFrontmatter({ text })` | Splits a concept document into frontmatter and body. |
+| `renderFrontmatter` | function | `function renderFrontmatter({ data })` | Renders a frontmatter block. |
+| `trustTier` | function | `function trustTier({ generated = null, verified = null } = {})` | The OKF trust tier. |
+| `resolveBundleTarget` | function | `function resolveBundleTarget({ root, from = null, target })` | Resolves a link or path field against a bundle root. |
+| `renderOkfBundle` | function | `function renderOkfBundle({ graph, dir, metadata = null })` | Renders an OKF bundle from a graph. |
+| `readOkfBundle` | function | `function readOkfBundle({ dir })` | Reads an OKF bundle into a graph. |
+
+#### `lib/agentic/knowledge/port.mjs` — The read-before-plan port and optional opt-in write-back seam between control-graph runners and the knowledge …
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `createKnowledgePort` | function | `function createKnowledgePort({ component = null, dir = null, profile = null, ontology = null, sources = null, embedder = null, writeBack = false } = {})` | component?: KnowledgePortComponentLike\|null, dir?: string\|null, profile?: string\|object\|null, ontology?: 'auto'\|'adopted'\|null, sources?: Record<string, string>\|null, embedder?: Function\|null, writeBack?: boolean\|KnowledgePortWriteBackOptions\|null }} [arg0] - |
 
 #### `lib/agentic/knowledge/profile.mjs` — Structure induction — measure the corpus, propose the shape.
 
@@ -1980,13 +2179,15 @@ lib/
 | --- | --- | --- | --- |
 | `AGENT_KINDS` | const | `const AGENT_KINDS = Object.freeze(['issue', 'concept', 'evidence', 'note', 'boun …` | Kinds the agent writes and no parse can infer. |
 | `profileSources` | function | `function profileSources({ sources = [] } = {})` | Measures one or more documents. |
-| `proposeOntology` | function | `function proposeOntology({ profile, minSupport = LIMITS.knowledge_propose_min_support, name = 'derived' } = /** @type {{profile?: DataProfile, minSupport?: number, name?: string}} */ ({}))` | Turns a measurement into a candidate vocabulary. |
+| `proposeOntology` | function | `function proposeOntology({ profile, minSupport = LIMITS.knowledge_propose_min_support, name = 'derived', constraints = undefined } = /** @type {{profile?: DataProfile, minSupport?: number, name?: string, constraints?: import('./model.mjs').ProfileConstraints}} */ ({}))` | Turns a measurement into a candidate vocabulary. |
 | `ontologySha` | function | `function ontologySha({ proposal })` | Identity of a proposal: the shape, not the timestamp. |
 
 #### `lib/agentic/knowledge/query.mjs` — Knowledge retrieval — seed, expand, rank.
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
+| `isRetiredNode` | function | `function isRetiredNode({ node })` | Whether a node is retired (`status: 'deprecated'` or carries a non-empty `supersededBy`). |
+| `queryIndexOf` | function | `function queryIndexOf({ graph = null } = {})` | Returns the cached inverted index (`token -> node ids`), node map, and inbound degree map for `graph`, rebuilding automatically if `graph` was mutated in place. |
 | `tokensOf` | function | `function tokensOf({ text, normalize = 'none', ngrams = 1, stopwords = STOPWORDS })` |  |
 | `bm25Scores` | function | `function bm25Scores({ documents = [], query, k1 = 1.2, b = 0.75 })` | BM25 scores aligned with `documents`. |
 | `lexicalScore` | function | `function lexicalScore({ query, text })` | Overlap score in [0, 1]: how much of the query the node covers. |
@@ -1995,22 +2196,26 @@ lib/
 | `tierWeight` | function | `function tierWeight({ node })` | Evidence tier, keeping the corpus's hedging in the ranking. |
 | `hubDivisor` | function | `function hubDivisor({ indegree })` |  |
 | `rankNodes` | function | `function rankNodes({ graph = null, candidates = [], similarity = new Map(), limit = LIMITS.knowledge_query_max_nodes, hubDamping = true, tiePriority = null } = {})` | Ranks candidates by similarity, salience, confidence and tier, damped by inbound degree unless the caller supplies an already-calibrated ranking. |
-| `seedNodes` | function | `async function seedNodes({ graph, text = '', ids = [], embedder = null, limit = 12, scorer = null } = {})` | Picks seed nodes from three channels. |
-| `expandSubgraph` | function | `function expandSubgraph({ graph = null, seeds = [], depth = LIMITS.knowledge_query_default_depth, maxNodes = LIMITS.knowledge_query_max_nodes, depths = null, edgeFilter = null, direction = 'both' } = {})` | Bounded BFS. |
-| `queryGraph` | function | `function queryGraph({ graph = null, id = '', depth = 1, maxNodes = LIMITS.knowledge_query_max_nodes, edgeFilter = null, direction = 'both' } = {})` | The bounded neighbourhood of one node, for the explicit-id query form. |
-| `retrieveSubgraph` | function | `async function retrieveSubgraph({ graph, text = '', ids = [], embedder = null, depth, limit, scorer = null, edgeFilter = null, direction = 'both', hubDamping = true } = {})` | The whole read path: seed → expand → rank. |
+| `seedNodes` | function | `async function seedNodes({ graph, text = '', ids = [], embedder = null, limit = 12, scorer = null, includeDeprecated = false } = {})` | Picks seed nodes from three channels. |
+| `expandSubgraph` | function | `function expandSubgraph({ graph = null, seeds = [], depth = LIMITS.knowledge_query_default_depth, maxNodes = LIMITS.knowledge_query_max_nodes, depths = null, edgeFilter = null, direction = 'both', includeDeprecated = false } = {})` | Bounded BFS. |
+| `queryGraph` | function | `function queryGraph({ graph = null, id = '', depth = 1, maxNodes = LIMITS.knowledge_query_max_nodes, edgeFilter = null, direction = 'both', includeDeprecated = false } = {})` | The bounded neighbourhood of one node, for the explicit-id query form. |
+| `retrieveSubgraph` | function | `async function retrieveSubgraph({ graph, text = '', ids = [], embedder = null, depth, limit, scorer = null, edgeFilter = null, direction = 'both', hubDamping = true, includeDeprecated = false } = {})` | The whole read path: seed → expand → rank. |
 
 #### `lib/agentic/knowledge/render.mjs` — Knowledge rendering — the prompt block and the wiki projection.
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
+| `LOG_FILE` | const | `const LOG_FILE = 'log.md'` | Append-only audit log filename inside a knowledge directory. |
+| `writeText` | function | `function writeText({ filePath, content })` | Writes text atomically and durably (unique temp file + fsync + rename). |
 | `graphTextSize` | function | `function graphTextSize({ graph = null } = {})` | Total characters of node text — the size signal the budget tiers read. |
 | `edgeText` | function | `function edgeText({ edge, target, arrow })` | The text form of an edge, shared by the prompt block and the wiki so the two cannot drift. |
 | `renderSectionMap` | function | `function renderSectionMap({ graph = null, budget = LIMITS.knowledge_query_budget_chars } = {})` | The map: hierarchy when structural edges justify it, headings when the graph has them, otherwise the most load-bearing nodes. |
 | `renderKnowledgeBlock` | function | `function renderKnowledgeBlock({ graph = null, result = null, budget = LIMITS.knowledge_query_budget_chars, query = '' } = {})` | Renders a bounded knowledge block for the prompt. |
 | `renderNodePage` | function | `function renderNodePage({ graph = null, node, tree = null })` | One node's wiki page. |
+| `renderFencedPage` | function | `function renderFencedPage({ graph = null, node, tree = null, budget = Infinity })` | One node page inside the untrusted-data fence, for a tool read. |
 | `renderWiki` | function | `function renderWiki({ graph = null, dir = '.knowledge' } = {})` | Renders the wiki. |
 | `readWikiSha` | function | `function readWikiSha({ dir = '.knowledge' } = {})` | The graph hash a previously rendered wiki carries, or null. |
+| `appendKnowledgeLog` | function | `async function appendKnowledgeLog({ dir = '.knowledge', action, summary, details = null, timestamp = new Date() })` | Appends a single timestamped entry to `<dir>/log.md` under an exclusive file lock, creating `# Knowledge Log` on first write and never overwriting prior entries. |
 
 #### `lib/agentic/knowledge/store.mjs` — Knowledge store — the canonical `graph.json` and the separate `ontology.json`.
 
@@ -2096,7 +2301,7 @@ lib/
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `escapePromptField` | function | `function escapePromptField({ value })` |  |
-| `formatFactBullets` | function | `function formatFactBullets({ facts, bank = null })` | distillation history. |
+| `formatFactBullets` | function | `function formatFactBullets({ facts, bank = null })` | Formats stored facts as single-line bullets for memory blocks and distillation history. |
 | `buildMemoryBlock` | function | `function buildMemoryBlock({ facts, gap = 0, lastSync = 0, currentCount = 0 })` | unsynced-turns lag warning + footer. |
 | `ENGINE_PROVIDER_METHODS` | const | `const ENGINE_PROVIDER_METHODS = ['query', 'store']` |  |
 | `assertProvider` | function | `function assertProvider({ provider, owner, requiredMethods = MANAGER_PROVIDER_METHODS })` | methods. |
@@ -2146,7 +2351,7 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `DEFAULT_PREFIXES` | const | `const DEFAULT_PREFIXES = Object.freeze(['scheduler:', 'work_item:', 'workspace:', 'wo …` | The orchestrator namespaces the ring records by default. |
+| `DEFAULT_PREFIXES` | const | `const DEFAULT_PREFIXES = Object.freeze([ 'scheduler:', 'work_item:', 'workspace:', 'w …` | The orchestrator namespaces the ring records by default. |
 | `projectEventRecord` | function | `function projectEventRecord({ envelope, event: eventName, now = Date.now } = {})` | The allowlist projection, applied both at insert and at the API boundary. |
 | `createEventRing` | function | `function createEventRing({ emitter, limit = LIMITS.operator_ring_limit, prefixes = DEFAULT_PREFIXES, now = () => Date.now() } = {})` | emitter?: unknown, limit?: number, prefixes?: ReadonlyArray<string>, now?: () => number }} [arg0] |
 
@@ -2267,6 +2472,41 @@ lib/
 | `decisionStepVerdict` | function | `async function decisionStepVerdict({ gate, node, outputs, objective = null, signal = null })` | One decision-gate verdict on a completed step (the evaluator-outage seam). |
 | `decisionTokensOf` | function | `function decisionTokensOf({ result = null })` | The tokens one decision-gate call cost, from the wire usage or the state size. |
 
+#### `lib/agentic/planning/executor-intake.mjs` — Intake, prompt preparation, HITL gate, verification, and replan-claim helpers for WorkflowExecutor.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `selectIntakeTargets` | function | `function selectIntakeTargets({ host, node })` | Completed steps whose outputs feed this node's intake, per `intakeMode` ('all' \| 'dependencies' \| 'some' \| 'none'). |
+| `outputsForNode` | function | `function outputsForNode({ host, node })` | The outputs a step may read: its ancestors only, never the live completed set (C1). |
+| `assertRestorableGates` | function | `function assertRestorableGates({ host })` | C-3: a gate the checkpoint could not carry is missing, not optional. |
+| `warnEmptyAllIntake` | function | `function warnEmptyAllIntake({ host, node })` | Warns once when `intakeMode:'all'` selects nothing because the step has no ancestors (a root step) — silent emptiness hides a plan mistake. |
+| `warnDroppedIntake` | function | `function warnDroppedIntake({ host, node, dropped })` | Warns once per step about declared intake steps that are not ancestors. |
+| `buildIntakeContextBlock` | function | `async function buildIntakeContextBlock({ host, node, compact = false })` | Builds the stringified upstream context appendix for a step, spilling oversized outputs to artifacts when above `intakeArtifactThreshold`. |
+| `buildIntakeRows` | function | `async function buildIntakeRows({ host, node, provider })` | Ledger-mode intake: real message rows from the selected upstream steps, rendered through the shared transfer primitive. |
+| `saveIntakeArtifact` | function | `async function saveIntakeArtifact({ host, node, sourceId, content })` | Persists an oversized upstream output and returns its path. |
+| `prepareStepPrompts` | function | `async function prepareStepPrompts({ host, node, preStep = false, stepCtx = null, model = null, provider = null })` | Resolves a step's system/user prompts, optional pre-step objective pass, template interpolations, goal handoff block, and ledger/text intake. |
+| `openApprovalGate` | function | `async function openApprovalGate({ host, stepCtx, gateEvent, payload, onTimeout = null, node = null, restoredId = null })` | Opens one serializable HITL approval gate and persists its pending metadata on `node` so a mid-gate checkpoint re-opens the same gate (D16). |
+| `resolveHitl` | function | `async function resolveHitl({ host, node, resolvedSystem, resolvedUser, stepCtx = host._runCtx })` | Intercepts a `hitl`-flagged step for operator verification, replaying a checkpointed decision once on resume or opening a durable approval gate. |
+| `resolveApproval` | function | `function resolveApproval({ host, approvalId, approved, details = {} })` | Resolves a pending HITL gate by its serializable approvalId, routing nested DAG ids to the owning child executor. |
+| `buildStepVerify` | function | `function buildStepVerify({ host, contract })` | Builds a step-verification function from an executor contract's criteria and optional judge, or returns `undefined` when the contract declares neither. |
+| `claimReplan` | function | `function claimReplan({ host, stepId, reason })` | Claims one slot from the executor's replan budget, emitting either `REPLAN_TRIGGERED` or `REPLAN_LIMIT` + `FAILED` when exhausted. |
+
+#### `lib/agentic/planning/executor-loop.mjs` — Execution-loop cluster of WorkflowExecutor.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `runDueStepsBounded` | function | `async function runDueStepsBounded({ steps, limit })` | Runs due steps with an optional concurrency cap, preserving input order in the settled results. |
+| `drainDeferredEvaluations` | function | `async function drainDeferredEvaluations({ host, evaluator, planner, mode = 'retry', bindUsage = null, recordTokens = null })` | C-8: settles the step verdicts a failed evaluator call left deferred. |
+| `runWithTimeout` | function | `async function runWithTimeout({ host, node, stepCtx, run })` | Runs one step callback under its effective per-step deadline, wiring a child AbortController that cancels on either timeout or parent abort. |
+| `mirrorStepTodo` | function | `function mirrorStepTodo({ host, node, status })` | Mirrors one step into the host's todo store, serialized so statuses land in order. |
+| `recordStepKnowledge` | function | `async function recordStepKnowledge({ host, node })` | Records one cleanly completed, verified step outcome into an opt-in `knowledgePort`. |
+| `recordStepOutput` | function | `function recordStepOutput({ host, node, result, stepCtx = host._runCtx })` | Records a verified step output, updates shared session history, mirrors todo status, and emits `WORKFLOW.STEP_COMPLETE`. |
+| `recordStepError` | function | `function recordStepError({ host, node, err, stepCtx = host._runCtx })` | Records a step failure, preserves any last assistant artifact (D14), mirrors todo status, and emits `WORKFLOW.STEP_ERROR`. |
+| `lastArtifact` | function | `function lastArtifact({ node })` | Extracts the last non-empty assistant text from a step's message history so a failed attempt retains its partial artifact (D14). |
+| `failedOutputs` | function | `function failedOutputs({ host, nodes })` | Collects the recorded output entries for a list of failed step nodes. |
+| `markHitlGated` | function | `function markHitlGated({ node })` | Marks a step as rejected at a HITL gate so the self-healing replanner does not override an operator rejection. |
+| `executeUnlocked` | function | `async function executeUnlocked({ host, userGoal, planner = null, evaluator = null, context = {}, objectiveOptions = {}, bindUsage = null, recordTokens = null })` | Core DAG execution loop invoked under the executor's in-flight lock and RunContext phase wrapper. |
+
 #### `lib/agentic/planning/executor-plan.mjs` — Plan-lifecycle cluster of WorkflowExecutor.
 
 | Symbol | Kind | Signature / Source | Summary |
@@ -2319,7 +2559,7 @@ lib/
 | `executeStepNodeDiscussion` | function | `async function executeStepNodeDiscussion({ host, node, stepCtx = host._runCtx })` |  |
 | `decompositionObjective` | function | `function decompositionObjective({ host, node, subObjective })` | PL1c: what a `decompose` node's planner sees — its own brief, the outputs its ancestors produced, and the plan that is still pending. |
 | `wireNestedEvents` | function | `function wireNestedEvents({ host, child, node, stepCtx })` |  |
-| `executeStepNodeDag` | function | `async function executeStepNodeDag({ host, node, stepCtx = host._runCtx })` |  |
+| `executeStepNodeDag` | function | `async function executeStepNodeDag({ host, node, stepCtx = host._runCtx, ExecutorClass = /** @type {WorkflowExecutorClass} */ (host.constructor) })` |  |
 | `remainingBudget` | function | `function remainingBudget({ host, stepCtx = host._runCtx })` | Returns the token budget the next step may spend — the remaining cap shared between the step and its wave siblings — or throws `BudgetExceededError` if cumulative tokens have already exhausted it. |
 | `recordWorkflowTokens` | function | `function recordWorkflowTokens({ host, tokens, costUsd = 0, stepCtx = host._runCtx })` | Accumulates tokens and USD spent by a step and enforces the workflow-wide caps. |
 | `recordStepUsage` | function | `function recordStepUsage({ host, node, usage })` | Adds one attempt's reported usage onto the step record (B7), so "what did step X cost" is answerable per step and survives a checkpoint. |
@@ -2417,6 +2657,7 @@ lib/
 | `attachSessionPool` | function | `function attachSessionPool({ session, pool, share = false, ownBudget = false })` | Joins `session` to `pool` (an attempt ledger or a session's owner pool). |
 | `pooledClient` | function | `function pooledClient({ client, pool })` | A client view whose sessions join the attempt ledger. |
 | `releaseAttemptLedger` | function | `function releaseAttemptLedger({ pool })` | Detaches this attempt's ledger from the sessions it attached and clears the parent links of the owner ledgers it borrowed the report from. |
+| `detachSessionPool` | function | `function detachSessionPool({ session, preserveLink = true })` | Detaches `session` from its pool's `attached` / `children` tracking lists on spawn settle or retention eviction so long-lived parents do not leak closed child sessions. |
 
 #### `lib/agentic/scheduler/attempt-store.mjs` — Attempt stores: the counters and park state a restart must not lose.
 
@@ -2499,6 +2740,53 @@ lib/
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `createEngineRunner` | function | `function createEngineRunner(options = {})` | Build the one-attempt runner for a scheduler. |
+
+#### `lib/agentic/scheduler/scheduler-attempts.mjs` — Attempt persistence, claim release, workspace cleanup, and startup hydration for `WorkScheduler`.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `BOUND_KEYS` | const | `const BOUND_KEYS = Object.freeze([ 'workSource', 'workflow', 'workspace', 'clai …` |  |
+| `NON_RETRYABLE_FAILURE_CLASSES` | const | `const NON_RETRYABLE_FAILURE_CLASSES = new Set([ FailureClass.PERMISSION_BLOCK, FailureClass.ENVIRO …` | Failure classes the scheduler never retries: they park on the first failure. |
+| `workSourceCategory` | function | `function workSourceCategory({ error })` | The `category` of a work-source failure, or null when the throw is not a typed source error. |
+| `numericUsage` | function | `function numericUsage({ usage })` | Project usage to its numeric fields through the one usage reader, so an event payload and the totals agree on both spellings. |
+| `persistAttempt` | function | `async function persistAttempt({ state, ctx, identifier, id, inFlight = null })` | Persist the counters, park row, and crash marker for one identifier. |
+| `clearAttempt` | function | `async function clearAttempt({ state, ctx, identifier })` | Drop one identifier's persisted state. |
+| `enqueueAttemptWrite` | function | `async function enqueueAttemptWrite({ state, ctx, identifier, op, run })` | The per-identifier write chain. |
+| `flushAttemptWrites` | function | `async function flushAttemptWrites({ state })` | Wait for every in-flight attempt-store write. |
+| `rememberCompleted` | function | `function rememberCompleted({ state, identifier })` | Recent completed-item bookkeeping only; `completed` never gates dispatch (Q3). |
+| `emitCleanupRefusal` | function | `function emitCleanupRefusal({ ctx, result, workItemId, identifier, runContext })` | The one refusal rule shared by settle cleanup and startup cleanup: only `removed === false` with a string reason other than `missing` counts; an absent path is not a refusal (§3.9). |
+| `cleanupWorkspace` | function | `async function cleanupWorkspace({ state, ctx, identifier, item, workspace = null, runContext = undefined })` | Best-effort terminal cleanup (§3.9): `force: false`, never retried. |
+| `releaseClaim` | function | `async function releaseClaim({ state, ctx, identifier, reason, runContext = state.runCtx, keepAttempt = false, forceClear = false })` | Release one claim exactly once, ignoring the store's boolean. |
+| `retireEntry` | function | `async function retireEntry({ state, ctx, identifier, item, reason })` | End one item's claim lifetime outside a running attempt: remove its workspace, then clear the claim and the persisted counters. |
+| `extendParked` | function | `async function extendParked({ state, ctx, entry, now })` | Bump one parked entry's re-check time without releasing it (AC20). |
+| `startupCleanup` | function | `async function startupCleanup({ state, ctx })` | Startup terminal cleanup (§3.8/AC13): one fetch of the terminal states, then `handleFor` + `remove({ force: false })` per item. |
+| `hydrateAttempts` | function | `async function hydrateAttempts({ state, ctx })` | Hydrate the counters and park rows a previous process persisted. |
+| `hydrateAttempt` | function | `async function hydrateAttempt({ state, ctx, item })` | Adopt one persisted record, or do nothing. |
+
+#### `lib/agentic/scheduler/scheduler-settle.mjs` — Dispatch claim/run and attempt settle transitions for `WorkScheduler`.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `claimAndStart` | function | `async function claimAndStart({ state, ctx, item, attempt, lane, kind = null })` | Claim the item and start one attempt. |
+| `runAttempt` | function | `async function runAttempt({ state, ctx, entry })` | One attempt (§3.7/§3.9). |
+| `scheduleFailureRetry` | function | `function scheduleFailureRetry({ state, ctx, entry, item, attempt, failureClass, errorName, errorCode })` | Queue a failure or stall retry. |
+| `settleFailure` | function | `async function settleFailure({ state, ctx, entry, item, result, extraEvidence = null })` | The one failure decision shared by an ordinary failed attempt and a stall retry disposition. |
+| `requeueRetry` | function | `function requeueRetry({ state, ctx, entry, now, delayMs, failureClass })` | Re-queue a due retry at the same attempt after a source error or a full pool. |
+| `park` | function | `async function park({ state, ctx, entry, reason })` | Park an item and keep its claim. |
+| `terminate` | function | `function terminate({ ctx, entry, reason, cleanup })` | Write the release disposition BEFORE the abort so `onSettled` can never schedule a retry for a reconciled item (AC11, §5.9 mutation 1). |
+| `onSettled` | function | `async function onSettled({ state, ctx, entry, result })` | Settle one attempt under its disposition. |
+
+#### `lib/agentic/scheduler/scheduler-tick.mjs` — Tick pipeline, reconciliation, parked checks, and retry processing for `WorkScheduler`.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `emitTick` | function | `function emitTick({ state, ctx, outcome, fetched = 0, dispatched = 0 })` | Emit one tick event. |
+| `heartbeatClaims` | function | `async function heartbeatClaims({ state, ctx })` | Refresh the claim of every item this scheduler still owns — a running attempt, a queued retry or continuation, and a parked row — so it never ages past `claim_stale_ms` on a directory another host shares (F2-7, W2D-1). |
+| `reconcile` | function | `async function reconcile({ state, ctx })` | The stall pass then the tracker refresh pass (§3.8). |
+| `checkParked` | function | `async function checkParked({ state, ctx })` | Re-check due parked items in one batch. |
+| `processDueRetries` | function | `async function processDueRetries({ state, ctx })` | Dispatch every due retry after one batched refresh. |
+| `preflightErrors` | function | `function preflightErrors({ state })` | One preflight read: the config validation plus the host closure. |
+| `tickInternal` | function | `async function tickInternal({ state, ctx })` | Run one tick body. |
 
 #### `lib/agentic/scheduler/scheduler.mjs` — `WorkScheduler`: single-flight tick, dispatch, caps, settle, snapshot.
 
@@ -2595,12 +2883,17 @@ lib/
 | `adoptSpawnIdentity` | function | `function adoptSpawnIdentity({ session, record })` | Stamps a child session with its spawn identity, so a nested spawn knows its parent and the lineage grows instead of restarting. |
 | `sumSpawnUsage` | function | `function sumSpawnUsage(list)` | Sums the numeric usage fields of every attempt. |
 | `pushAttempt` | function | `function pushAttempt({ record, session })` | Remembers an attempt's session. |
+| `attachSpawnController` | function | `function attachSpawnController({ record, controller })` | Binds the active AbortController for a running spawn so `handle.stop()` and `stopSpawn()` can cancel this child without aborting its parent. |
+| `detachSpawnController` | function | `function detachSpawnController({ record, controller = null })` | Releases a spawn's AbortController once its turn settles. |
+| `stopSpawnRecord` | function | `function stopSpawnRecord({ record, reason = undefined })` | Requests cancellation of one running spawn. |
 | `finishSpawn` | function | `function finishSpawn({ record, result = null, usage = null })` |  |
 | `failSpawn` | function | `function failSpawn({ record, error })` |  |
 | `spawnThreadId` | function | `function spawnThreadId({ id })` | The deterministic thread id a durable child is stored under (D10). |
 | `spawnHandle` | function | `function spawnHandle({ record, wait = null })` | The handle a caller (or the model) receives: the identity plus a way to wait. |
 | `listSpawns` | function | `function listSpawns({ client = null, status = undefined, parentId = undefined } = {})` | Lists the spawns of a client, newest first. |
-| `getSpawn` | function | `function getSpawn({ client = null, id })` | One spawn by id. |
+| `findSpawnRecord` | function | `function findSpawnRecord({ registry, id })` | Resolves a spawn record by spawn id (`sub_...`) or background task id (`task_...`). |
+| `getSpawn` | function | `function getSpawn({ client = null, id })` | One spawn by spawn id or background task id. |
+| `stopSpawn` | function | `function stopSpawn({ client = null, id = '', reason = undefined } = /** @type {{client?: Object\|null, id: string, reason?: unknown}} */ ({}))` | Stops one running spawn by spawn id or background task id without aborting its parent. |
 
 #### `lib/agentic/state-machine/condition-evaluator.mjs` — Memory-isolated evaluation of planner-authored string conditions.
 
@@ -2636,7 +2929,7 @@ _No exports._
 | `StateMachine` | class | ↩ `lib/agentic/state-machine/machine.mjs` | A node graph machine with conditional transitions. |
 | `createStateMachineTool` | function | ↩ `lib/agentic/state-machine/machine.mjs` | Builds the `run_state_machine` tool definition for a graph. |
 
-#### `lib/agentic/state-machine/machine.mjs` — StateMachine — verified node graph execution.
+#### `lib/agentic/state-machine/machine.mjs` — `save()`'s payload tag; an absent tag is legacy v1 and still loads.
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
@@ -2656,10 +2949,10 @@ _No exports._
 | --- | --- | --- | --- |
 | `TASK_TOOL_NAME` | const | `const TASK_TOOL_NAME = 'task'` | The `task` tool's wire name. |
 | `renderSubagentRoster` | function | `function renderSubagentRoster({ agents, withDescriptions = false })` | Renders the live delegation roster for the `task` tool description (`withDescriptions`) and for the unknown-subagent error (names only). |
-| `resolveAgentClient` | function | `function resolveAgentClient({ parent, agent })` | Resolves the client that should execute an agent/profile on. |
+| `resolveAgentClient` | function | `function resolveAgentClient({ parent, agent, fallbackRegistry = null })` | Resolves the client that should execute an agent/profile on. |
 | `withTaskAgents` | function | `function withTaskAgents({ client, agents = [], options = {} })` | duplicate name wins) and returns the client for chaining. |
 | `withAgentDelegation` | function | `function withAgentDelegation({ client, agents = undefined, models = undefined, transports = undefined, system = undefined, tools = undefined, maxDepth = undefined, maxSpawns = undefined } = /** @type {any} */ ({}))` | Declares the host's delegation envelope (D1a). |
-| `normalizeDelegationEnvelope` | function | `function normalizeDelegationEnvelope({ client = null, envelope = null } = {})` | Resolves the effective envelope: the host's declaration over the restrictive defaults. |
+| `normalizeDelegationEnvelope` | function | `function normalizeDelegationEnvelope({ client = null, envelope = null, session = null } = {})` | Resolves the effective envelope: the host's declaration over the restrictive defaults. |
 | `resolveDelegationMaxDepth` | function | `function resolveDelegationMaxDepth({ profile = null, session = null, envelope = null } = {})` | The one depth cap both the advertisement (`_canDelegate`) and the call use, so a tool that is offered always runs. |
 | `createTaskTool` | function | `function createTaskTool({ session })` | on. |
 | `forkSpawn` | function | `async function forkSpawn({ client = null, id = null, newThreadId, overwrite = false, store = null, threadId = null } = /** @type {any} */ ({}))` | Branches a durable child's conversation (D10). |
@@ -2690,6 +2983,9 @@ _No exports._
 | `TRANSFER_PRESETS` | const | `const TRANSFER_PRESETS = Object.freeze({ stringify: { mode: 'stringify', select: 'all …` | Named presets. |
 | `normalizeTransfer` | function | `function normalizeTransfer({ transfer = null } = {})` | Resolves a preset name or an option object into the canonical policy. |
 | `isToolResultRow` | function | `function isToolResultRow(row)` | True when a row is a tool result — the continuation of an assistant tool call. |
+| `toolCallsOfRow` | function | `function toolCallsOfRow(row)` | Extracts every tool call declared by one message row across supported backends (OAI `tool_calls`, AAI `content[].tool_use`, GAI `parts[].functionCall`, and typed `assistant_message_tool`/`assistant_tool_call` rows). |
+| `toolResultAnswersOfRow` | function | `function toolResultAnswersOfRow(row)` | Extracts every tool-result answer carried by one message row across supported backends (OAI `role:'tool'`, AAI `content[].tool_result`, GAI `parts[].functionResponse\|toolResult`, and typed `tool_message`/`tool_result_message` rows). |
+| `hasBalancedToolPairs` | function | `function hasBalancedToolPairs({ rows })` | True when every tool call in `rows` is matched by its tool result(s) without leading orphan results, trailing unanswered calls, half-answered multi-calls, or unmatched result ids. |
 | `renderTransfer` | function | `async function renderTransfer({ units = [], transfer = null, targetProvider = null, summarize = null, maxChars = LIMITS.max_intake_output_chars } = {})` | Renders the ordered upstream units into what the next step consumes. |
 
 #### `lib/agentic/web-shared.mjs` — Shared web tool helpers (search + scrape + browser).
@@ -2702,7 +2998,6 @@ _No exports._
 | `toUrls` | function | `function toUrls({ input })` | Normalizes a tool's `url`/`urls` argument to the list of non-blank strings a batched engine reads. |
 | `runWebBatch` | function | `async function runWebBatch({ input, config, provider, eventEmitter = null, signal = null, limit, emptyMessage, eventNames, extraPayload = {}, emit, run })` | Runs the shared read-batch prologue and epilogue used by browser and scrape. |
 | `webItemError` | function | `function webItemError({ url, err })` | The per-URL failure item every web engine returns: no content, no truncation, and the error message. |
-| `preferJaiEngine` | function | `function preferJaiEngine({ provider, config })` | Whether the session provider takes the JAI engine: it is the JAI backend, no Tavily config was given, and the mode is not explicitly `tavily`. |
 | `nativeProvidersFor` | function | `function nativeProvidersFor({ capability })` | The provider ids with a native (vendor) leg for one capability flag — `nativeWebSearch` or `nativeWebScrape`. |
 | `postJson` | function | `async function postJson({ url, body, signal, provider, label })` | The POST-JSON prologue the Tavily engine legs share: undefined body keys are dropped, the request carries `Content-Type: application/json` and the caller's signal, a thrown `fetch` failure is wrapped with the provider hint, and a non-2xx answer raises a `BackendError` whose message is `"<label> (HTTP <status>)."`. |
 | `hasDomainPolicy` | function | `function hasDomainPolicy({ allowedDomains, blockedDomains })` | True when any domain policy was configured (so callers can skip the work). |
@@ -2732,7 +3027,6 @@ _No exports._
 | `toUnifiedScrape` | function | `function toUnifiedScrape({ url, raw, includeVendorMetadata = false })` | Curl plain text) to the unified `{ url, content, truncated, _vendor? |
 | `CurlEngine` | class | `class CurlEngine` | Curl engine — plain `fetch`, strips HTML to text. |
 | `TavilyExtractEngine` | class | `class TavilyExtractEngine` | Tavily extract engine — raw global `fetch` POST to https://api.tavily.com/extract. |
-| `JaiScrapeEngine` | class | `class JaiScrapeEngine` | JAI engine — rides `taskApi.executeJson('web-scrape', { url }, { version:'v4' })`. |
 
 #### `lib/agentic/websearch/component.mjs` — WebSearchComponent — the `web_search` function-tool surface.
 
@@ -2744,12 +3038,11 @@ _No exports._
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `normalizeCitations` | function | `function normalizeCitations({ citations })` | `{ title, url }` source shape, deduped by url (annotation events can repeat). |
+| `normalizeCitations` | function | ↩ `lib/support/utils.mjs` | `{ title, url }` source shape, deduped by url (annotation events can repeat). |
 | `NATIVE_PROVIDERS` | const | `const NATIVE_PROVIDERS = nativeProvidersFor({ capability: 'nativeWebSearch' })` | The providers with a native search leg. |
 | `resolveSearchMode` | function | `function resolveSearchMode({ sessionProvider, mode })` | Resolves the search mode — the engine the web search runs on. |
 | `toUnified` | function | `function toUnified({ query, raw, includeVendorMetadata = false })` | `{ query, answer?, sources: [{ title, url }] }` shape. |
 | `TavilyEngine` | class | `class TavilyEngine` | Tavily engine — raw global `fetch` POST to https://api.tavily.com/search. |
-| `JaiEngine` | class | `class JaiEngine` | JAI engine — rides `taskApi.executeJson('web-search', params, { version:'v4' })`. |
 
 #### `lib/agentic/workflow-policy/config.mjs` — Strict `WORKFLOW.md` config resolution: defaults, validation, env/path expansion, and the operator-safe projec …
 
@@ -2837,7 +3130,7 @@ _No exports._
 | `emitWorkspaceEvent` | function | `function emitWorkspaceEvent({ eventEmitter, name, payload })` | Emit one `workspace:*` event on a sink that may be a bare `{ emit }` object. |
 | `isAbortError` | function | ↩ `lib/core/errors.mjs` | Best-effort detection of an AbortSignal-triggered failure. |
 | `normalizeHooks` | function | `function normalizeHooks({ hooks = {} } = {})` | Normalize and validate the `hooks` constructor option. |
-| `runWorkspaceHook` | function | `async function runWorkspaceHook({ hook, script, workspace, timeoutMs, env = {}, signal = null, eventEmitter = null })` | Run one lifecycle hook, emitting start/finish/failure around it. |
+| `runWorkspaceHook` | function | `async function runWorkspaceHook({ hook, script, workspace, timeoutMs, env = {}, signal = null, eventEmitter = null, approve = null })` | Run one lifecycle hook, emitting start/finish/failure around it. |
 
 #### `lib/agentic/workspace/identity.mjs` — The one workspace identifier rule.
 
@@ -2889,7 +3182,7 @@ _No exports._
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `createWorkspaceTools` | function | `function createWorkspaceTools({ workspace, approvalCallback = null, eventEmitter = null, include = ['context', 'shell', 'artifacts'], artifactsDir = null, context = {}, shell = {}, permissionMode = 'default' })` | Bind `read`/`grep`/`glob`, the shell tool, and the artifact tool to one workspace handle. |
+| `createWorkspaceTools` | function | `function createWorkspaceTools({ workspace, approvalCallback = null, eventEmitter = null, include = ['context', 'shell', 'artifacts'], artifactsDir = null, context = {}, shell = {}, permissionMode = 'default', resolvePolicy = null })` | Bind `read`/`grep`/`glob`, the shell tool, and the artifact tool to one workspace handle. |
 
 ### 4.7 `root` — Public barrel that defines the package entry surface (lib/index.mjs)
 
@@ -2899,12 +3192,10 @@ _No exports._
 | --- | --- | --- | --- |
 | `WebSearchComponent` | class | ↩ `lib/agentic/websearch/component.mjs` | Web-search capability surfaced as a `web_search` function tool. |
 | `TavilyEngine` | class | ↩ `lib/agentic/websearch/engines.mjs` | Tavily engine — raw global `fetch` POST to https://api.tavily.com/search. |
-| `JaiEngine` | class | ↩ `lib/agentic/websearch/engines.mjs` | JAI engine — rides `taskApi.executeJson('web-search', params, { version:'v4' })`. |
 | `resolveSearchMode` | function | ↩ `lib/agentic/websearch/engines.mjs` | Resolves the search mode — the engine the web search runs on. |
 | `toUnified` | function | ↩ `lib/agentic/websearch/engines.mjs` | `{ query, answer?, sources: [{ title, url }] }` shape. |
 | `WebScrapeComponent` | class | ↩ `lib/agentic/webscrape/component.mjs` | Web-scrape capability surfaced as a `web_scrape` function tool. |
 | `TavilyExtractEngine` | class | ↩ `lib/agentic/webscrape/engines.mjs` | Tavily extract engine — raw global `fetch` POST to https://api.tavily.com/extract. |
-| `JaiScrapeEngine` | class | ↩ `lib/agentic/webscrape/engines.mjs` | JAI engine — rides `taskApi.executeJson('web-scrape', { url }, { version:'v4' })`. |
 | `CurlEngine` | class | ↩ `lib/agentic/webscrape/engines.mjs` | Curl engine — plain `fetch`, strips HTML to text. |
 | `resolveScrapeMode` | function | ↩ `lib/agentic/webscrape/engines.mjs` | Resolves the scrape mode — the strategy the web scraper runs in. |
 | `toUnifiedScrape` | function | ↩ `lib/agentic/webscrape/engines.mjs` | Curl plain text) to the unified `{ url, content, truncated, _vendor? |
@@ -2931,7 +3222,7 @@ _No exports._
 | `TIMEOUT_CODES` | const | ↩ `lib/core/constants/index.mjs` | Every machine-readable code the SDK raises for a timeout. |
 | `FALLBACK_MESSAGE` | const | ↩ `lib/core/constants/index.mjs` | User-visible fallback messages for degenerate responses. |
 | `getEmbeddingModel` | function | ↩ `lib/support/utils.mjs` | Resolves the embedding model for a backend from secret.env. |
-| `getEmbeddingDimensions` | function | ↩ `lib/support/utils.mjs` | Resolves the JAI embedding output dimensionality from `DEFAULT_JAI_EMBEDDING_DIMENSIONS`, defaulting to 1024. |
+| `getEmbeddingDimensions` | function | ↩ `lib/support/utils.mjs` | Resolves the configured embedding output dimensionality for providers that require one, defaulting to 1024. |
 | `getDecisionModel` | function | ↩ `lib/support/utils.mjs` | Resolves the decision (System One) model for a backend from secret.env. |
 | `getDefaultModel` | function | ↩ `lib/support/utils.mjs` | The default model id of a backend — the tier the orchestrator and the judges run on. |
 | `getToolModel` | function | ↩ `lib/support/utils.mjs` | The default tool model id of a backend — the cheap tier the subagents run on. |
@@ -2944,11 +3235,11 @@ _No exports._
 | `createToolCallMessage` | function | ↩ `lib/messaging/messages.mjs` | Creates an assistant tool-call message in the backend's wire shape. |
 | `createToolCallMessages` | function | ↩ `lib/messaging/messages.mjs` | Creates the assistant tool-call row(s) for one model turn. |
 | `createToolResultMessage` | function | ↩ `lib/messaging/messages.mjs` | Creates a tool result message in the target backend's wire shape. |
-| `createUnifiedMediaMessages` | function | ↩ `lib/backends/media.mjs` | Creates a user turn carrying an image or PDF plus a prompt, per-backend shaped (JAI shapes it natively; GAI/AAI/OAI embed base64 data — a PDF becomes an Anthropic `document` block / an OpenAI `file` part). |
-| `PDF_MEDIA_PROVIDERS` | const | ↩ `lib/messaging/messages.mjs` | Backends whose wire can carry an `application/pdf` document as one inline media message: JAI (vendor media part), Gemini/Vertex (`inlineData`), Anthropic (`document` block), OpenAI (`file` part). |
-| `normalizeHistory` | function | ↩ `lib/messaging/messages.mjs` | Normalizes a mixed-shape history to the backend's wire format: the JAI shape for JAI, otherwise the OAI normalizer. |
-| `getToolCallName` | function | ↩ `lib/messaging/messages.mjs` | Reads the tool name from a tool call in any shape (OAI/JAI/GAI). |
-| `getToolCallArguments` | function | ↩ `lib/messaging/messages.mjs` | Reads the tool arguments from a tool call in any shape (OAI/JAI/GAI). |
+| `createUnifiedMediaMessages` | function | ↩ `lib/backends/media.mjs` | Creates a user turn carrying an image or PDF plus a prompt, per-backend shaped (GAI/AAI/OAI embed base64 data — a PDF becomes an Anthropic `document` block / an OpenAI `file` part). |
+| `PDF_MEDIA_PROVIDERS` | const | ↩ `lib/messaging/messages.mjs` | Backends whose wire can carry an `application/pdf` document as one inline media message: Gemini/Vertex (`inlineData`), Anthropic (`document` block), OpenAI (`file` part). |
+| `normalizeHistory` | function | ↩ `lib/messaging/messages.mjs` | Normalizes a mixed-shape history to the backend's wire format. |
+| `getToolCallName` | function | ↩ `lib/messaging/messages.mjs` | Reads the tool name from a tool call in any shape (OAI/AAI/GAI). |
+| `getToolCallArguments` | function | ↩ `lib/messaging/messages.mjs` | Reads the tool arguments from a tool call in any shape (OAI/AAI/GAI). |
 | `ExponentialBackoffPolicy` | class | ↩ `lib/support/retry-policy.mjs` | A retry policy that retries on transient errors (connection, rate limit, timeout, HTTP 408, 409, 429 and >= 500) with capped exponential backoff and full jitter (AWS Architecture Blog: sleep = random(0, min(cap, base*2^attempt))). |
 | `NoRetryPolicy` | class | ↩ `lib/support/retry-policy.mjs` | A retry policy that never retries. |
 | `createStreamingRetryPolicy` | function | ↩ `lib/support/retry-policy.mjs` | 30s, 2 retries — matching the OpenAI/Anthropic default). |
@@ -2956,13 +3247,13 @@ _No exports._
 | `getCircuitBreaker` | function | ↩ `lib/support/retry-policy.mjs` | backend/model (or any caller key). |
 | `runGuardedStep` | function | ↩ `lib/support/retry-policy.mjs` | Runs `run` behind `breaker`, recording shared backend health. |
 | `isTransientError` | function | ↩ `lib/support/retry-policy.mjs` | predicate): true when a fresh default-policy instance would retry the error on attempt 0. |
-| `HEADER_TIMEOUT_CODE` | const | ↩ `lib/support/retry-policy.mjs` | Machine-readable code carried by header-timeout abort errors (JAI gateway accepted the connection but sent no response headers in time). |
+| `HEADER_TIMEOUT_CODE` | const | ↩ `lib/support/retry-policy.mjs` | Machine-readable code carried by header-timeout abort errors (upstream accepted the connection but sent no response headers in time). |
 | `BODY_TIMEOUT_CODE` | const | ↩ `lib/support/retry-policy.mjs` | Machine-readable code for response-body stalls (headers arrived, body dripped). |
 | `BREAKER_OPEN_CODE` | const | ↩ `lib/support/retry-policy.mjs` | Machine-readable code for fail-fast rejections while a circuit breaker is open (never retried — the whole point is to stop calling). |
 | `hasTimeoutCode` | function | ↩ `lib/support/retry-policy.mjs` | timeout code (`TIMEOUT_CODES`: HEADER_TIMEOUT, BODY_TIMEOUT, STEP_TIMEOUT, STREAM_TIMEOUT, plus the host spellings ETIMEDOUT, TIMEOUT, timeout) — the structural contract that replaces message-substring matching. |
 | `log` | const | ↩ `lib/support/utils.mjs` | The shared logger singleton. |
 | `defaultDisplay` | function | ↩ `lib/agentic/agentic-core.mjs` | Returns the default display `{ onEvent }` for runAgenticLoop consumers: thinking via the logger, text/tool deltas to stdout (the first text delta of each turn is prefixed with `Assistant > ` so the answer is labelled exactly once), newline on stream_end. |
-| `compactHistory` | function | ↩ `lib/agentic/agentic-core.mjs` | a history that already starts with the summary marker is never re-summarized. |
+| `compactHistory` | function | ↩ `lib/agentic/agentic-core.mjs` | Compacts conversation history when token usage exceeds the configured threshold. |
 | `runDueSteps` | function | ↩ `lib/agentic/agentic-core.mjs` | Runs the steps that are due and returns one settled result per step, in input order. |
 | `fallbackKind` | function | ↩ `lib/agentic/agentic-core.mjs` |  |
 | `isSdkFallbackOutput` | function | ↩ `lib/agentic/agentic-core.mjs` |  |
@@ -3035,9 +3326,12 @@ _No exports._
 | `getBudgetPool` | function | ↩ `lib/agentic/budget-pool.mjs` | The public read API: the tree's cap and spend, or null when the session has no budget. |
 | `getSpawnRegistry` | function | ↩ `lib/agentic/spawn-registry.mjs` | The registry for a client (created once). |
 | `listSpawns` | function | ↩ `lib/agentic/spawn-registry.mjs` | Lists the spawns of a client, newest first. |
-| `getSpawn` | function | ↩ `lib/agentic/spawn-registry.mjs` | One spawn by id. |
+| `getSpawn` | function | ↩ `lib/agentic/spawn-registry.mjs` | One spawn by spawn id or background task id. |
+| `stopSpawn` | function | ↩ `lib/agentic/spawn-registry.mjs` | Stops one running spawn by spawn id or background task id without aborting its parent. |
 | `sumSpawnUsage` | function | ↩ `lib/agentic/spawn-registry.mjs` | Sums the numeric usage fields of every attempt. |
 | `spawnThreadId` | function | ↩ `lib/agentic/spawn-registry.mjs` | The deterministic thread id a durable child is stored under (D10). |
+| `CLIENT_VIEW_BASE` | const | ↩ `lib/support/utils.mjs` | A derived client view (`Object.create`) names the client whose identity-keyed state — spawn registry, circuit breakers — it shares. |
+| `baseClientOf` | function | ↩ `lib/support/utils.mjs` | The client a view chain bottoms out at. |
 | `continueSpawn` | function | ↩ `lib/agentic/task.mjs` | Continues a settled spawn's conversation with one more turn (SP3). |
 | `sendToSpawn` | function | ↩ `lib/agentic/task.mjs` | `client.send({id, prompt})` — the addressing form of `continueWith`. |
 | `forkSpawn` | function | ↩ `lib/agentic/task.mjs` | Branches a durable child's conversation (D10). |
@@ -3121,12 +3415,10 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | --- | --- | --- | --- |
 | `WebSearchComponent` | class | ↩ `lib/agentic/websearch/component.mjs` | Web-search capability surfaced as a `web_search` function tool. |
 | `TavilyEngine` | class | ↩ `lib/agentic/websearch/engines.mjs` | Tavily engine — raw global `fetch` POST to https://api.tavily.com/search. |
-| `JaiEngine` | class | ↩ `lib/agentic/websearch/engines.mjs` | JAI engine — rides `taskApi.executeJson('web-search', params, { version:'v4' })`. |
 | `resolveSearchMode` | function | ↩ `lib/agentic/websearch/engines.mjs` | Resolves the search mode — the engine the web search runs on. |
 | `toUnified` | function | ↩ `lib/agentic/websearch/engines.mjs` | `{ query, answer?, sources: [{ title, url }] }` shape. |
 | `WebScrapeComponent` | class | ↩ `lib/agentic/webscrape/component.mjs` | Web-scrape capability surfaced as a `web_scrape` function tool. |
 | `TavilyExtractEngine` | class | ↩ `lib/agentic/webscrape/engines.mjs` | Tavily extract engine — raw global `fetch` POST to https://api.tavily.com/extract. |
-| `JaiScrapeEngine` | class | ↩ `lib/agentic/webscrape/engines.mjs` | JAI engine — rides `taskApi.executeJson('web-scrape', { url }, { version:'v4' })`. |
 | `CurlEngine` | class | ↩ `lib/agentic/webscrape/engines.mjs` | Curl engine — plain `fetch`, strips HTML to text. |
 | `resolveScrapeMode` | function | ↩ `lib/agentic/webscrape/engines.mjs` | Resolves the scrape mode — the strategy the web scraper runs in. |
 | `toUnifiedScrape` | function | ↩ `lib/agentic/webscrape/engines.mjs` | Curl plain text) to the unified `{ url, content, truncated, _vendor? |
@@ -3153,7 +3445,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `TIMEOUT_CODES` | const | ↩ `lib/core/constants/index.mjs` | Every machine-readable code the SDK raises for a timeout. |
 | `FALLBACK_MESSAGE` | const | ↩ `lib/core/constants/index.mjs` | User-visible fallback messages for degenerate responses. |
 | `getEmbeddingModel` | function | ↩ `lib/support/utils.mjs` | Resolves the embedding model for a backend from secret.env. |
-| `getEmbeddingDimensions` | function | ↩ `lib/support/utils.mjs` | Resolves the JAI embedding output dimensionality from `DEFAULT_JAI_EMBEDDING_DIMENSIONS`, defaulting to 1024. |
+| `getEmbeddingDimensions` | function | ↩ `lib/support/utils.mjs` | Resolves the configured embedding output dimensionality for providers that require one, defaulting to 1024. |
 | `getDecisionModel` | function | ↩ `lib/support/utils.mjs` | Resolves the decision (System One) model for a backend from secret.env. |
 | `getDefaultModel` | function | ↩ `lib/support/utils.mjs` | The default model id of a backend — the tier the orchestrator and the judges run on. |
 | `getToolModel` | function | ↩ `lib/support/utils.mjs` | The default tool model id of a backend — the cheap tier the subagents run on. |
@@ -3166,11 +3458,11 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `createToolCallMessage` | function | ↩ `lib/messaging/messages.mjs` | Creates an assistant tool-call message in the backend's wire shape. |
 | `createToolCallMessages` | function | ↩ `lib/messaging/messages.mjs` | Creates the assistant tool-call row(s) for one model turn. |
 | `createToolResultMessage` | function | ↩ `lib/messaging/messages.mjs` | Creates a tool result message in the target backend's wire shape. |
-| `createUnifiedMediaMessages` | function | ↩ `lib/backends/media.mjs` | Creates a user turn carrying an image or PDF plus a prompt, per-backend shaped (JAI shapes it natively; GAI/AAI/OAI embed base64 data — a PDF becomes an Anthropic `document` block / an OpenAI `file` part). |
-| `PDF_MEDIA_PROVIDERS` | const | ↩ `lib/messaging/messages.mjs` | Backends whose wire can carry an `application/pdf` document as one inline media message: JAI (vendor media part), Gemini/Vertex (`inlineData`), Anthropic (`document` block), OpenAI (`file` part). |
-| `normalizeHistory` | function | ↩ `lib/messaging/messages.mjs` | Normalizes a mixed-shape history to the backend's wire format: the JAI shape for JAI, otherwise the OAI normalizer. |
-| `getToolCallName` | function | ↩ `lib/messaging/messages.mjs` | Reads the tool name from a tool call in any shape (OAI/JAI/GAI). |
-| `getToolCallArguments` | function | ↩ `lib/messaging/messages.mjs` | Reads the tool arguments from a tool call in any shape (OAI/JAI/GAI). |
+| `createUnifiedMediaMessages` | function | ↩ `lib/backends/media.mjs` | Creates a user turn carrying an image or PDF plus a prompt, per-backend shaped (GAI/AAI/OAI embed base64 data — a PDF becomes an Anthropic `document` block / an OpenAI `file` part). |
+| `PDF_MEDIA_PROVIDERS` | const | ↩ `lib/messaging/messages.mjs` | Backends whose wire can carry an `application/pdf` document as one inline media message: Gemini/Vertex (`inlineData`), Anthropic (`document` block), OpenAI (`file` part). |
+| `normalizeHistory` | function | ↩ `lib/messaging/messages.mjs` | Normalizes a mixed-shape history to the backend's wire format. |
+| `getToolCallName` | function | ↩ `lib/messaging/messages.mjs` | Reads the tool name from a tool call in any shape (OAI/AAI/GAI). |
+| `getToolCallArguments` | function | ↩ `lib/messaging/messages.mjs` | Reads the tool arguments from a tool call in any shape (OAI/AAI/GAI). |
 | `ExponentialBackoffPolicy` | class | ↩ `lib/support/retry-policy.mjs` | A retry policy that retries on transient errors (connection, rate limit, timeout, HTTP 408, 409, 429 and >= 500) with capped exponential backoff and full jitter (AWS Architecture Blog: sleep = random(0, min(cap, base*2^attempt))). |
 | `NoRetryPolicy` | class | ↩ `lib/support/retry-policy.mjs` | A retry policy that never retries. |
 | `createStreamingRetryPolicy` | function | ↩ `lib/support/retry-policy.mjs` | 30s, 2 retries — matching the OpenAI/Anthropic default). |
@@ -3178,13 +3470,13 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `getCircuitBreaker` | function | ↩ `lib/support/retry-policy.mjs` | backend/model (or any caller key). |
 | `runGuardedStep` | function | ↩ `lib/support/retry-policy.mjs` | Runs `run` behind `breaker`, recording shared backend health. |
 | `isTransientError` | function | ↩ `lib/support/retry-policy.mjs` | predicate): true when a fresh default-policy instance would retry the error on attempt 0. |
-| `HEADER_TIMEOUT_CODE` | const | ↩ `lib/support/retry-policy.mjs` | Machine-readable code carried by header-timeout abort errors (JAI gateway accepted the connection but sent no response headers in time). |
+| `HEADER_TIMEOUT_CODE` | const | ↩ `lib/support/retry-policy.mjs` | Machine-readable code carried by header-timeout abort errors (upstream accepted the connection but sent no response headers in time). |
 | `BODY_TIMEOUT_CODE` | const | ↩ `lib/support/retry-policy.mjs` | Machine-readable code for response-body stalls (headers arrived, body dripped). |
 | `BREAKER_OPEN_CODE` | const | ↩ `lib/support/retry-policy.mjs` | Machine-readable code for fail-fast rejections while a circuit breaker is open (never retried — the whole point is to stop calling). |
 | `hasTimeoutCode` | function | ↩ `lib/support/retry-policy.mjs` | timeout code (`TIMEOUT_CODES`: HEADER_TIMEOUT, BODY_TIMEOUT, STEP_TIMEOUT, STREAM_TIMEOUT, plus the host spellings ETIMEDOUT, TIMEOUT, timeout) — the structural contract that replaces message-substring matching. |
 | `log` | const | ↩ `lib/support/utils.mjs` | The shared logger singleton. |
 | `defaultDisplay` | function | ↩ `lib/agentic/agentic-core.mjs` | Returns the default display `{ onEvent }` for runAgenticLoop consumers: thinking via the logger, text/tool deltas to stdout (the first text delta of each turn is prefixed with `Assistant > ` so the answer is labelled exactly once), newline on stream_end. |
-| `compactHistory` | function | ↩ `lib/agentic/agentic-core.mjs` | a history that already starts with the summary marker is never re-summarized. |
+| `compactHistory` | function | ↩ `lib/agentic/agentic-core.mjs` | Compacts conversation history when token usage exceeds the configured threshold. |
 | `runDueSteps` | function | ↩ `lib/agentic/agentic-core.mjs` | Runs the steps that are due and returns one settled result per step, in input order. |
 | `fallbackKind` | function | ↩ `lib/agentic/agentic-core.mjs` |  |
 | `isSdkFallbackOutput` | function | ↩ `lib/agentic/agentic-core.mjs` |  |
@@ -3257,9 +3549,12 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `getBudgetPool` | function | ↩ `lib/agentic/budget-pool.mjs` | The public read API: the tree's cap and spend, or null when the session has no budget. |
 | `getSpawnRegistry` | function | ↩ `lib/agentic/spawn-registry.mjs` | The registry for a client (created once). |
 | `listSpawns` | function | ↩ `lib/agentic/spawn-registry.mjs` | Lists the spawns of a client, newest first. |
-| `getSpawn` | function | ↩ `lib/agentic/spawn-registry.mjs` | One spawn by id. |
+| `getSpawn` | function | ↩ `lib/agentic/spawn-registry.mjs` | One spawn by spawn id or background task id. |
+| `stopSpawn` | function | ↩ `lib/agentic/spawn-registry.mjs` | Stops one running spawn by spawn id or background task id without aborting its parent. |
 | `sumSpawnUsage` | function | ↩ `lib/agentic/spawn-registry.mjs` | Sums the numeric usage fields of every attempt. |
 | `spawnThreadId` | function | ↩ `lib/agentic/spawn-registry.mjs` | The deterministic thread id a durable child is stored under (D10). |
+| `CLIENT_VIEW_BASE` | const | ↩ `lib/support/utils.mjs` | A derived client view (`Object.create`) names the client whose identity-keyed state — spawn registry, circuit breakers — it shares. |
+| `baseClientOf` | function | ↩ `lib/support/utils.mjs` | The client a view chain bottoms out at. |
 | `continueSpawn` | function | ↩ `lib/agentic/task.mjs` | Continues a settled spawn's conversation with one more turn (SP3). |
 | `sendToSpawn` | function | ↩ `lib/agentic/task.mjs` | `client.send({id, prompt})` — the addressing form of `continueWith`. |
 | `forkSpawn` | function | ↩ `lib/agentic/task.mjs` | Branches a durable child's conversation (D10). |
@@ -3358,7 +3653,9 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `SchedulerErrorReason` | `{'already_started'\|'not_started'\|'stopped'\|'invalid_attempt'\|'invalid_identifier'\|'not_active'\|'bound_option'}` | `lib/core/errors.mjs` |
 | `SchedulerErrorOptions` | `{MerciErrorOptions & {reason?: SchedulerErrorReason}}` | `lib/core/errors.mjs` |
 | `BudgetExceededErrorOptions` | `{MerciErrorOptions & {maxTotalTokens?: number, maxBudgetUsd?: number, costUsd?: number, usage?: Record<string, number>}}` | `lib/core/errors.mjs` |
-| `GuardrailViolationErrorOptions` | `{MerciErrorOptions & {rule?: import('../agentic/guardrails.mjs').GuardrailRule\|null, phase?: 'input'\|'output'\|null}}` | `lib/core/errors.mjs` |
+| `GuardrailPhase` | `{'input'\|'output'\|'tool_input'\|'tool_output'}` | `lib/core/errors.mjs` |
+| `GuardrailRule` | `{Object}` | `lib/core/errors.mjs` |
+| `GuardrailViolationErrorOptions` | `{MerciErrorOptions & {rule?: GuardrailRule\|null, phase?: 'input'\|'output'\|null}}` | `lib/core/errors.mjs` |
 | `MaxTurnsExceededErrorOptions` | `{MerciErrorOptions & {maxTurns?: number, iterationsUsed?: number, partialOutput?: string\|null}}` | `lib/core/errors.mjs` |
 | `PolicyErrorOptions` | `{MerciErrorOptions & {reason?: string\|null, reasons?: string[], field?: string\|null, path?: string\|null, line?: number\|null, column?: number\|null}}` | `lib/core/errors.mjs` |
 | `AgentFileErrorOptions` | `{MerciErrorOptions & {reason?: string\|null, reasons?: string[], field?: string\|null, path?: string\|null, line?: number\|null, column?: number\|null, issues?: Array<{reason: string, field: string\|null, line: number\|null, column: number\|null}>}}` | `lib/core/errors.mjs` |
@@ -3388,7 +3685,6 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `MediaSource` | `{Object}` | `lib/messaging/messages.mjs` |
 | `CacheControl` | `{Object}` | `lib/messaging/messages.mjs` |
 | `MessageRow` | `{Object}` | `lib/messaging/messages.mjs` |
-| `JaiNormalizeOptions` | `{Object}` | `lib/messaging/messages.mjs` |
 | `OaiNormalizeOptions` | `{Object}` | `lib/messaging/messages.mjs` |
 | `MessageRow` | `{Record<string, unknown>}` | `lib/messaging/row-shape.mjs` |
 | `UnifiedSystemMessage` | `{Object}` | `lib/messaging/unified-message.mjs` |
@@ -3413,12 +3709,10 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `AdapterCore` | `{Object}` | `lib/backends/adapters/adapter-common.mjs` |
 | `AdapterContract` | `{Record<string, unknown> & AdapterCore}` | `lib/backends/adapters/adapter-common.mjs` |
 | `QuotaData` | `{Object}` | `lib/backends/adapters/adapter-common.mjs` |
+| `EmbedResult` | `{Array<number>\|Array<Array<number>\|null>\|null}` | `lib/backends/adapters/adapter-common.mjs` |
 | `GaiSession` | `{{ eventEmitter?: import('node:events').EventEmitter<Record<string, unknown[]>>\|null, provider?: string, _webSearch?: GaiWebSearch, _webScrape?: GaiWebScrape, _retryPolicy?: {shouldRetry: Function}\|null, _maxElapsedMs?: number }}` | `lib/backends/adapters/gai-adapter.mjs` |
 | `GaiWebSearch` | `{{ mode?: string, maxResults?: number, allowedDomains?: Array<string>, blockedDomains?: Array<string>, force?: boolean }}` | `lib/backends/adapters/gai-adapter.mjs` |
 | `GaiWebScrape` | `{{ mode?: string, allowedDomains?: Array<string>, force?: boolean }}` | `lib/backends/adapters/gai-adapter.mjs` |
-| `JaiSession` | `{{ sessionId?: string, _sessionRunCtx?: { runId?: string }, _headerTimeoutMs?: number, stream: (messages: Array<import('../../messaging/unified-message.mjs').MessageRow>, opts: Record<string, unknown>) => AsyncGenerator<Record<string, unknown>> }}` | `lib/backends/adapters/jai-adapter.mjs` |
-| `JaiRequest` | `{{ isLastIteration: boolean, runContext: unknown \| null }}` | `lib/backends/adapters/jai-adapter.mjs` |
-| `JaiToolCall` | `{{ id?: string, name?: string, arguments?: string\|Object, thoughtSignature?: string\|null }}` | `lib/backends/adapters/jai-adapter.mjs` |
 | `OaiSession` | `{{ opencodeSessionId?: string, sessionId?: string, _sessionRunCtx?: { runId?: string }, provider?: string, protocol?: string, responsesAssistantPartType?: string, eventEmitter?: import('node:events').EventEmitter<Record<string, unknown[]>>\|null, _webSearch?: OaiWebSearch, _webScrape?: OaiWebScrape }}` | `lib/backends/adapters/oai-adapter.mjs` |
 | `OaiWebSearch` | `{{ mode?: string, maxResults?: number, maxUses?: number, allowedDomains?: Array<string>, blockedDomains?: Array<string>, location?: Object\|null, force?: boolean }}` | `lib/backends/adapters/oai-adapter.mjs` |
 | `OaiWebScrape` | `{{ mode?: string, maxChars?: number, allowedDomains?: Array<string>, blockedDomains?: Array<string>, force?: boolean }}` | `lib/backends/adapters/oai-adapter.mjs` |
@@ -3429,22 +3723,6 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `GoogleAuthOptions` | `{Object}` | `lib/backends/gai.mjs` |
 | `GenaiOptions` | `{Object}` | `lib/backends/gai.mjs` |
 | `GaiClientOptions` | `{Object}` | `lib/backends/gai.mjs` |
-| `TaskHttpClient` | `{Object}` | `lib/backends/jai-vendor/api.mjs` |
-| `TaskStreamOptions` | `{Object}` | `lib/backends/jai-vendor/api.mjs` |
-| `TaskStreamEvent` | `{Object}` | `lib/backends/jai-vendor/api.mjs` |
-| `JaiProfileManager` | `{Object}` | `lib/backends/jai-vendor/chat-session.mjs` |
-| `ChatStreamOptions` | `{Object}` | `lib/backends/jai-vendor/chat-session.mjs` |
-| `MerciClientOptions` | `{Object}` | `lib/backends/jai-vendor/client.mjs` |
-| `HttpOptions` | `{Object}` | `lib/backends/jai-vendor/http-client.mjs` |
-| `FetchOptions` | `{Object}` | `lib/backends/jai-vendor/http-client.mjs` |
-| `JaiProfile` | `{Object}` | `lib/backends/jai-vendor/profiles.mjs` |
-| `ProfileHttpClient` | `{Object}` | `lib/backends/jai-vendor/profiles.mjs` |
-| `CachedJaiProfile` | `{JaiProfile & {params?: Set<string>}}` | `lib/backends/jai-vendor/profiles.mjs` |
-| `PendingToolCall` | `{Object}` | `lib/backends/jai-vendor/sse-parser.mjs` |
-| `SSEEvent` | `{Object}` | `lib/backends/jai-vendor/sse-parser.mjs` |
-| `SSELineParser` | `{Object}` | `lib/backends/jai-vendor/sse-parser.mjs` |
-| `LLMParamDef` | `{Object}` | `lib/backends/jai-vendor/types.mjs` |
-| `LLMParametersDef` | `{Object}` | `lib/backends/jai-vendor/types.mjs` |
 | `AaiPagePromise` | `{Promise<AaiPage> & AsyncIterable<Record<string, unknown>>}` | `lib/backends/transport/aai-client.mjs` |
 | `AaiTransportOptions` | `{Object}` | `lib/backends/transport/aai-client.mjs` |
 | `AaiCallOptions` | `{Object}` | `lib/backends/transport/aai-client.mjs` |
@@ -3465,6 +3743,8 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `OaiCallOptions` | `{Object}` | `lib/backends/transport/oai-client.mjs` |
 | `TransportOptions` | `{Object}` | `lib/backends/transport/options.mjs` |
 | `SseEvent` | `{Object}` | `lib/backends/transport/sse.mjs` |
+| `SseStreamSource` | `{ReadableStream<Uint8Array\|string> \| AsyncIterable<Uint8Array\|string>}` | `lib/backends/transport/sse.mjs` |
+| `SseTrace` | `{Object}` | `lib/backends/transport/sse.mjs` |
 | `SseState` | `{Object}` | `lib/backends/transport/sse.mjs` |
 | `LineScanner` | `{Object}` | `lib/backends/transport/sse.mjs` |
 | `SseJsonState` | `{{sawDone: boolean, sawAbort?: boolean, sawBytes?: boolean}}` | `lib/backends/transport/sse.mjs` |
@@ -3568,11 +3848,30 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `MerciAcpSession` | `{Object}` | `lib/agentic/acp-agent.mjs` |
 | `AcpSessionFactory` | `{(arg0: {sessionId: string, cwd: string, parentSessionId: string\|null}) => MerciAcpSession\|Promise<MerciAcpSession>}` | `lib/agentic/acp-agent.mjs` |
 | `AcpTurnContextHook` | `{(opts: AcpClientBridge) => (void\|(() => void))}` | `lib/agentic/acp-agent.mjs` |
+| `AcpClientTransport` | `{Object}` | `lib/agentic/acp-agent.mjs` |
+| `AcpRequestContext` | `{Object}` | `lib/agentic/acp-agent.mjs` |
+| `AcpStreamEvent` | `{Object}` | `lib/agentic/acp-agent.mjs` |
 | `AcpSessionState` | `{{id: string, aborts: Set<AbortController>, parent: string\|null, cwd: string, session: Promise<MerciAcpSession>\|null, tail: Promise<unknown>}}` | `lib/agentic/acp-agent.mjs` |
+| `AcpClientCapabilities` | `{{fs?: {readTextFile?: boolean, writeTextFile?: boolean}, terminal?: boolean, elicitation?: {form?: unknown}\|null}}` | `lib/agentic/acp-agent.mjs` |
 | `ObjectivePolicy` | `{Object}` | `lib/agentic/agent-context.mjs` |
 | `HandoffOptions` | `{Object}` | `lib/agentic/agent-context.mjs` |
 | `AgentContextJSON` | `{Object}` | `lib/agentic/agent-context.mjs` |
 | `MerciEnvelope` | `{Object}` | `lib/agentic/agent-context.mjs` |
+| `BudgetPool` | `{import('./budget-pool.mjs').BudgetPool}` | `lib/agentic/agentic-budget.mjs` |
+| `LoopOptions` | `{import('./agentic-core.mjs').LoopOptions}` | `lib/agentic/agentic-budget.mjs` |
+| `MessageRow` | `{import('./agentic-core.mjs').MessageRow}` | `lib/agentic/agentic-budget.mjs` |
+| `Session` | `{import('./agentic-core.mjs').Session}` | `lib/agentic/agentic-budget.mjs` |
+| `UsageState` | `{import('./agentic-core.mjs').UsageState}` | `lib/agentic/agentic-budget.mjs` |
+| `ProvenanceItem` | `{Object}` | `lib/agentic/agentic-budget.mjs` |
+| `UsageFrame` | `{Object}` | `lib/agentic/agentic-budget.mjs` |
+| `UsageSnapshotRecord` | `{Object}` | `lib/agentic/agentic-budget.mjs` |
+| `ProvenanceRunState` | `{Object}` | `lib/agentic/agentic-budget.mjs` |
+| `BudgetSession` | `{Session & { getSystemMessage?: () => string, _requestTools?: () => unknown, }}` | `lib/agentic/agentic-budget.mjs` |
+| `StepBudgetHandle` | `{Object}` | `lib/agentic/agentic-budget.mjs` |
+| `LoopBudgetController` | `{Object}` | `lib/agentic/agentic-budget.mjs` |
+| `MessageRow` | `{import('./agentic-core.mjs').MessageRow}` | `lib/agentic/agentic-compaction.mjs` |
+| `Session` | `{import('./agentic-core.mjs').Session}` | `lib/agentic/agentic-compaction.mjs` |
+| `ChatRow` | `{import('./chat-session.mjs').ChatRow}` | `lib/agentic/agentic-compaction.mjs` |
 | `DueStep` | `{Object}` | `lib/agentic/agentic-core.mjs` |
 | `StepOutcome` | `{Object}` | `lib/agentic/agentic-core.mjs` |
 | `StepStreamEvent` | `{Object}` | `lib/agentic/agentic-core.mjs` |
@@ -3581,6 +3880,19 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `Session` | `{Object}` | `lib/agentic/agentic-core.mjs` |
 | `UsageState` | `{Object}` | `lib/agentic/agentic-core.mjs` |
 | `LoopOptions` | `{Object}` | `lib/agentic/agentic-core.mjs` |
+| `LoopSession` | `{Session & { _jaiSpec?: unknown, _parameters?: unknown, _lastRunUsage?: import('./agentic-budget.mjs').UsageSnapshotRecord, _lastRunCitations?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunSources?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunTruncated?: boolean, _lastRunTruncatedBy?: string\|null, _lastRunContentFiltered?: boolean, _lastRunFallbackKind?: string\|null, withParameters?: (arg0: {params: (b: {reasoningEffort: (arg0: {v: string}) => unknown}) => unknown}) => unknown, getSystemMessage?: () => string, _requestTools?: () => unknown, _hooks?: import('../core/hooks.mjs').HookRegistry\|null, _toolTimeoutMs?: number\|null, _maxParallelTools?: number\|null, _permissionRules?: {mode?: 'default'\|'acceptEdits'\|'bypassPermissions'}\|null, }}` | `lib/agentic/agentic-core.mjs` |
+| `RunState` | `{UsageState & { steps: number, truncated: boolean, truncatedBy: 'length'\|'premature_end'\|null, contentFiltered: boolean, hadStreamError: boolean, exhausted: string\|null, citations: Array<import('./agentic-budget.mjs').ProvenanceItem>, sources: Array<import('./agentic-budget.mjs').ProvenanceItem>, _provenanceKeys: Set<string>, judgedOutputRows: Set<MessageRow>, }}` | `lib/agentic/agentic-core.mjs` |
+| `RunUsage` | `{UsageState & { estTokens: number, budgetNoticeEmitted: boolean, reasoningLowered: boolean, }}` | `lib/agentic/agentic-core.mjs` |
+| `StepFinalState` | `{Object}` | `lib/agentic/agentic-core.mjs` |
+| `Criterion` | `{import('./agentic-core.mjs').Criterion}` | `lib/agentic/agentic-step-utils.mjs` |
+| `DueStep` | `{import('./agentic-core.mjs').DueStep}` | `lib/agentic/agentic-step-utils.mjs` |
+| `MessageRow` | `{import('./agentic-core.mjs').MessageRow}` | `lib/agentic/agentic-step-utils.mjs` |
+| `Session` | `{import('./agentic-core.mjs').Session}` | `lib/agentic/agentic-step-utils.mjs` |
+| `StepOutcome` | `{import('./agentic-core.mjs').StepOutcome}` | `lib/agentic/agentic-step-utils.mjs` |
+| `StepStreamEvent` | `{import('./agentic-core.mjs').StepStreamEvent}` | `lib/agentic/agentic-step-utils.mjs` |
+| `GuardrailVerdict` | `{Object}` | `lib/agentic/agentic-step-utils.mjs` |
+| `GuardrailRunner` | `{Object}` | `lib/agentic/agentic-step-utils.mjs` |
+| `ExhaustedTurnInfo` | `{Object}` | `lib/agentic/agentic-step-utils.mjs` |
 | `AgentSpecLike` | `{Object}` | `lib/agentic/agents/apply.mjs` |
 | `AgentSessionLike` | `{Object}` | `lib/agentic/agents/apply.mjs` |
 | `AgentToolGroup` | `{Object}` | `lib/agentic/agents/catalog.mjs` |
@@ -3617,8 +3929,29 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `PoolUsage` | `{Object}` | `lib/agentic/budget-pool.mjs` |
 | `BudgetPool` | `{Object}` | `lib/agentic/budget-pool.mjs` |
 | `PoolUsageInput` | `{Object}` | `lib/agentic/budget-pool.mjs` |
+| `SessionBuilder` | `{import('./chat-session-builder.mjs').ChatSessionBuilder}` | `lib/agentic/chat-capabilities.mjs` |
+| `BuilderClient` | `{import('./chat-session-builder.mjs').BuilderClient}` | `lib/agentic/chat-capabilities.mjs` |
+| `MemoryClient` | `{import('./chat-session-builder.mjs').MemoryClient}` | `lib/agentic/chat-capabilities.mjs` |
+| `WebSearchOptions` | `{import('./chat-session-builder.mjs').WebSearchOptions}` | `lib/agentic/chat-capabilities.mjs` |
+| `WebCapConfig` | `{import('./chat-session-builder.mjs').WebCapConfig}` | `lib/agentic/chat-capabilities.mjs` |
+| `Tool` | `{import('../messaging/unified-parameter.mjs').Tool}` | `lib/agentic/chat-capabilities.mjs` |
+| `LoadableComponent` | `{import('../core/loadable.mjs').LoadableComponent}` | `lib/agentic/chat-capabilities.mjs` |
+| `WebCapComponent` | `{LoadableComponent & { config?: WebCapConfig, toWebSearchTool?: () => Tool\|Object\|null, toWebScrapeTool?: () => Tool\|Object\|null, toBrowserTool?: () => Tool\|Object\|null }}` | `lib/agentic/chat-capabilities.mjs` |
+| `WebScrapeOptions` | `{Object}` | `lib/agentic/chat-capabilities.mjs` |
+| `BrowserOptions` | `{Object}` | `lib/agentic/chat-capabilities.mjs` |
+| `KnowledgeOptions` | `{Object}` | `lib/agentic/chat-capabilities.mjs` |
+| `WorkspaceOptions` | `{Object}` | `lib/agentic/chat-capabilities.mjs` |
 | `SessionBuilder` | `{import('./chat-session-builder.mjs').ChatSessionBuilder}` | `lib/agentic/chat-inbox.mjs` |
 | `LoopOptions` | `{import('./agentic-core.mjs').LoopOptions}` | `lib/agentic/chat-inbox.mjs` |
+| `RunTokenSession` | `{SessionBuilder & { _runToken?: symbol\|null }}` | `lib/agentic/chat-inbox.mjs` |
+| `SessionInboxLeaseHandle` | `{Object}` | `lib/agentic/chat-inbox.mjs` |
+| `SessionBuilder` | `{import('./chat-session-builder.mjs').ChatSessionBuilder}` | `lib/agentic/chat-runtime.mjs` |
+| `LoopOptions` | `{import('./agentic-core.mjs').LoopOptions}` | `lib/agentic/chat-runtime.mjs` |
+| `RuntimeLoopOptions` | `{LoopOptions & {__seedLoadedHistory?: boolean}}` | `lib/agentic/chat-runtime.mjs` |
+| `MessageRow` | `{import('../messaging/unified-message.mjs').MessageRow}` | `lib/agentic/chat-runtime.mjs` |
+| `SessionInboxLeaseHandle` | `{import('./chat-inbox.mjs').SessionInboxLeaseHandle}` | `lib/agentic/chat-runtime.mjs` |
+| `LastRunSummary` | `{Object}` | `lib/agentic/chat-runtime.mjs` |
+| `LoadedCheckpoint` | `{Object}` | `lib/agentic/chat-runtime.mjs` |
 | `BuilderClient` | `{import('./task.mjs').TaskClient & {tasks?: Object}}` | `lib/agentic/chat-session-builder.mjs` |
 | `MemoryClient` | `{Object}` | `lib/agentic/chat-session-builder.mjs` |
 | `TelemetryExporter` | `{Object}` | `lib/agentic/chat-session-builder.mjs` |
@@ -3641,6 +3974,10 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `ToolResult` | `{Object}` | `lib/agentic/chat-session.mjs` |
 | `FirstEventResult` | `{Object}` | `lib/agentic/chat-session.mjs` |
 | `StepCallContext` | `{Object}` | `lib/agentic/chat-session.mjs` |
+| `SessionBuilder` | `{import('./chat-session-builder.mjs').ChatSessionBuilder}` | `lib/agentic/chat-tools-wire.mjs` |
+| `TelemetryExporter` | `{import('./chat-session-builder.mjs').TelemetryExporter}` | `lib/agentic/chat-tools-wire.mjs` |
+| `SystemMessageInput` | `{string\|null\|Array<{text: string, cache?: boolean}>\|{content?: string\|null\|Array<{text: string, cache?: boolean}>}}` | `lib/agentic/chat-tools-wire.mjs` |
+| `Tool` | `{import('../messaging/unified-parameter.mjs').Tool}` | `lib/agentic/chat-tools-wire.mjs` |
 | `LauncherSkill` | `{Object}` | `lib/agentic/cli/launcher.mjs` |
 | `LauncherStepEvent` | `{Object}` | `lib/agentic/cli/launcher.mjs` |
 | `LauncherSession` | `{Object}` | `lib/agentic/cli/launcher.mjs` |
@@ -3660,17 +3997,56 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `GateScore` | `{Object}` | `lib/agentic/decision-gate.mjs` |
 | `DecisionGate` | `{Object}` | `lib/agentic/decision-gate.mjs` |
 | `DecisionUsageSession` | `{{_decisionUsage?: {prompt_tokens: number, completion_tokens: number, total_tokens: number, estimated_tokens: number, cost_usd: number\|null}\|null, _decisionUsageGates?: WeakMap<object, import('./decision-gate.mjs').DecisionGate>}}` | `lib/agentic/decision-usage.mjs` |
+| `DiscussionSession` | `{import('./discussion-session.mjs').DiscussionSession}` | `lib/agentic/discussion-ledger.mjs` |
+| `DiscussionState` | `{import('./discussion-session.mjs').DiscussionState}` | `lib/agentic/discussion-ledger.mjs` |
+| `DiscussionAgent` | `{import('./discussion-session.mjs').DiscussionAgent}` | `lib/agentic/discussion-ledger.mjs` |
+| `LedgerEntry` | `{import('./discussion-session.mjs').LedgerEntry}` | `lib/agentic/discussion-ledger.mjs` |
+| `SummarizeOption` | `{import('./discussion-session.mjs').SummarizeOption}` | `lib/agentic/discussion-ledger.mjs` |
+| `TerminationOption` | `{import('./discussion-session.mjs').TerminationOption}` | `lib/agentic/discussion-ledger.mjs` |
+| `ChatRow` | `{import('./chat-session.mjs').ChatRow}` | `lib/agentic/discussion-ledger.mjs` |
+| `AgentContext` | `{import('./agent-context.mjs').AgentContext}` | `lib/agentic/discussion-ledger.mjs` |
+| `ParseResult` | `{import('../support/json.mjs').ParseResult}` | `lib/agentic/discussion-ledger.mjs` |
 | `DiscussionAgent` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `LedgerEntry` | `{Object}` | `lib/agentic/discussion-session.mjs` |
+| `SummarizeOption` | `{Function\|boolean\|{model?: string}\|null\|undefined}` | `lib/agentic/discussion-session.mjs` |
+| `TerminationOption` | `{string\|string[]\|((arg0: {ledger: Array<LedgerEntry>}) => boolean)\|null\|undefined}` | `lib/agentic/discussion-session.mjs` |
 | `TurnOptions` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `VerdictEntry` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `DiscussionTask` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `PlannedStep` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `PhaseOptions` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `ConcludeOptions` | `{Object}` | `lib/agentic/discussion-session.mjs` |
+| `DiscussArgs` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `DiscussionClient` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `GroupSession` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `DiscussionSessionOptions` | `{Object}` | `lib/agentic/discussion-session.mjs` |
+| `DiscussionState` | `{Object}` | `lib/agentic/discussion-session.mjs` |
+| `DiscussionContext` | `{Object}` | `lib/agentic/discussion-session.mjs` |
+| `DiscussionSession` | `{import('./discussion-session.mjs').DiscussionSession}` | `lib/agentic/discussion-tasks.mjs` |
+| `DiscussionState` | `{import('./discussion-session.mjs').DiscussionState}` | `lib/agentic/discussion-tasks.mjs` |
+| `DiscussionContext` | `{import('./discussion-session.mjs').DiscussionContext}` | `lib/agentic/discussion-tasks.mjs` |
+| `DiscussionAgent` | `{import('./discussion-session.mjs').DiscussionAgent}` | `lib/agentic/discussion-tasks.mjs` |
+| `DiscussionTask` | `{import('./discussion-session.mjs').DiscussionTask}` | `lib/agentic/discussion-tasks.mjs` |
+| `PlannedStep` | `{import('./discussion-session.mjs').PlannedStep}` | `lib/agentic/discussion-tasks.mjs` |
+| `LedgerEntry` | `{import('./discussion-session.mjs').LedgerEntry}` | `lib/agentic/discussion-tasks.mjs` |
+| `TaskSession` | `{import('./task.mjs').TaskSession}` | `lib/agentic/discussion-tasks.mjs` |
+| `TaskAgent` | `{import('./task.mjs').TaskAgent}` | `lib/agentic/discussion-tasks.mjs` |
+| `TaskRunOptions` | `{import('./task.mjs').TaskRunOptions}` | `lib/agentic/discussion-tasks.mjs` |
+| `DiscussionSession` | `{import('./discussion-session.mjs').DiscussionSession}` | `lib/agentic/discussion-turns.mjs` |
+| `DiscussionState` | `{import('./discussion-session.mjs').DiscussionState}` | `lib/agentic/discussion-turns.mjs` |
+| `DiscussionContext` | `{import('./discussion-session.mjs').DiscussionContext}` | `lib/agentic/discussion-turns.mjs` |
+| `DiscussionAgent` | `{import('./discussion-session.mjs').DiscussionAgent}` | `lib/agentic/discussion-turns.mjs` |
+| `DiscussionClient` | `{import('./discussion-session.mjs').DiscussionClient}` | `lib/agentic/discussion-turns.mjs` |
+| `GroupSession` | `{import('./discussion-session.mjs').GroupSession}` | `lib/agentic/discussion-turns.mjs` |
+| `LedgerEntry` | `{import('./discussion-session.mjs').LedgerEntry}` | `lib/agentic/discussion-turns.mjs` |
+| `TurnOptions` | `{import('./discussion-session.mjs').TurnOptions}` | `lib/agentic/discussion-turns.mjs` |
+| `VerdictEntry` | `{import('./discussion-session.mjs').VerdictEntry}` | `lib/agentic/discussion-turns.mjs` |
+| `DiscussPhaseOptions` | `{import('./discussion-session.mjs').PhaseOptions & {allowPass?: boolean}}` | `lib/agentic/discussion-turns.mjs` |
+| `ConcludeOptions` | `{import('./discussion-session.mjs').ConcludeOptions & {allowPass?: boolean, discuss?: DiscussPhaseOptions, plan?: {tasks?: Array<import('./discussion-session.mjs').DiscussionTask>, context?: Object, sequential?: boolean, allowPass?: boolean}}}` | `lib/agentic/discussion-turns.mjs` |
+| `SummarizeOption` | `{import('./discussion-session.mjs').SummarizeOption}` | `lib/agentic/discussion-turns.mjs` |
+| `AgentContext` | `{import('./agent-context.mjs').AgentContext}` | `lib/agentic/discussion-turns.mjs` |
+| `InternalTurnOptions` | `{TurnOptions & {onContext?: (ctx: AgentContext\|null\|undefined) => void, _schemaAttempt?: number}}` | `lib/agentic/discussion-turns.mjs` |
+| `AggregateOptions` | `{Object}` | `lib/agentic/discussion-turns.mjs` |
 | `EvalCase` | `{Object}` | `lib/agentic/evals.mjs` |
 | `EvalExpectations` | `{Object}` | `lib/agentic/evals.mjs` |
 | `EvalObservation` | `{Object}` | `lib/agentic/evals.mjs` |
@@ -3678,8 +4054,8 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `EvalScorer` | `{(arg0: {observation: EvalObservation, signal?: AbortSignal\|null}) => EvalVerdict\|Promise<EvalVerdict>}` | `lib/agentic/evals.mjs` |
 | `EvalResult` | `{Object}` | `lib/agentic/evals.mjs` |
 | `EvalSession` | `{Object}` | `lib/agentic/evals.mjs` |
-| `GuardrailRule` | `{Object}` | `lib/agentic/guardrails.mjs` |
-| `GuardrailPhase` | `{'input'\|'output'\|'tool_input'\|'tool_output'}` | `lib/agentic/guardrails.mjs` |
+| `GuardrailPhase` | `{import('../core/errors.mjs').GuardrailPhase}` | `lib/agentic/guardrails.mjs` |
+| `GuardrailRule` | `{import('../core/errors.mjs').GuardrailRule}` | `lib/agentic/guardrails.mjs` |
 | `GuardrailVerdict` | `{Object}` | `lib/agentic/guardrails.mjs` |
 | `Guardrails` | `{Object}` | `lib/agentic/guardrails.mjs` |
 | `InboxLease` | `{Object}` | `lib/agentic/inbox-store.mjs` |
@@ -3691,9 +4067,10 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `JournalEntry` | `{Object}` | `lib/agentic/journal.mjs` |
 | `KnowledgeSource` | `{Object}` | `lib/agentic/knowledge/build.mjs` |
 | `KnowledgeBuilder` | `{(arg: {sources: Array<{id: string, path?: string\|null, name: string, text: string}>, profile: import('./model.mjs').KnowledgeProfile, title: string, hierarchy?: {levels?: string[], levelKinds?: Record<number, string>}\|null}) => import('./model.mjs').KnowledgeGraph\|Promise<import('./model.mjs').KnowledgeGraph>}` | `lib/agentic/knowledge/cache.mjs` |
-| `SyncCorpusBase` | `{{dir?: string, paths?: Array<string>, sources?: Array<{id: string, path?: string\|null, name: string, text: string}>\|null, profile?: string\|object\|null, now?: Date, hierarchy?: {levels?: string[], levelKinds?: Record<number, string>}\|null}}` | `lib/agentic/knowledge/cache.mjs` |
+| `SyncCorpusBase` | `{{dir?: string, paths?: Array<string>, sources?: Array<{id: string, path?: string\|null, name: string, text: string}>\|null, profile?: string\|object\|null, now?: Date, hierarchy?: {levels?: string[], levelKinds?: Record<number, string>}\|null, scope?: string}}` | `lib/agentic/knowledge/cache.mjs` |
 | `SyncCorpusOptions` | `{(SyncCorpusBase & {build?: undefined, buildVersion?: number})\|(SyncCorpusBase & {build: KnowledgeBuilder, buildVersion: number})}` | `lib/agentic/knowledge/cache.mjs` |
 | `SourceFingerprint` | `{Object}` | `lib/agentic/knowledge/cache.mjs` |
+| `CorpusScopeRecord` | `{Object}` | `lib/agentic/knowledge/cache.mjs` |
 | `CorpusManifest` | `{Object}` | `lib/agentic/knowledge/cache.mjs` |
 | `KnowledgeGate` | `{Object}` | `lib/agentic/knowledge/component.mjs` |
 | `KnowledgeRowLike` | `{Object}` | `lib/agentic/knowledge/component.mjs` |
@@ -3701,14 +4078,31 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `HierarchyEntry` | `{Object}` | `lib/agentic/knowledge/hierarchy.mjs` |
 | `HierarchyTree` | `{Object}` | `lib/agentic/knowledge/hierarchy.mjs` |
 | `HierarchySortEntry` | `{Object}` | `lib/agentic/knowledge/hierarchy.mjs` |
+| `KnowledgeLintCode` | `{'contradiction'\|'orphan'\|'stale_claim'\|'unverified_low_confidence'\|'dangling_supersession'}` | `lib/agentic/knowledge/lint.mjs` |
+| `KnowledgeLintSeverity` | `{'error'\|'warning'}` | `lib/agentic/knowledge/lint.mjs` |
+| `KnowledgeLintFinding` | `{Object}` | `lib/agentic/knowledge/lint.mjs` |
+| `KnowledgeLintReport` | `{Object}` | `lib/agentic/knowledge/lint.mjs` |
 | `KnowledgeSourceRef` | `{Object}` | `lib/agentic/knowledge/model.mjs` |
 | `KnowledgeNode` | `{Object}` | `lib/agentic/knowledge/model.mjs` |
 | `KnowledgeEdge` | `{Object}` | `lib/agentic/knowledge/model.mjs` |
 | `KnowledgeSourceRecord` | `{Object}` | `lib/agentic/knowledge/model.mjs` |
+| `KnowledgeTombstone` | `{Object}` | `lib/agentic/knowledge/model.mjs` |
 | `KnowledgeGraph` | `{Object}` | `lib/agentic/knowledge/model.mjs` |
 | `KnowledgePatch` | `{Object}` | `lib/agentic/knowledge/model.mjs` |
 | `KnowledgeFinding` | `{Object}` | `lib/agentic/knowledge/model.mjs` |
+| `RelationConstraint` | `{{ domain?: readonly string[], range?: readonly string[], cardinality?: 'one' \| 'many' }}` | `lib/agentic/knowledge/model.mjs` |
+| `KindConstraint` | `{{ required?: readonly string[] }}` | `lib/agentic/knowledge/model.mjs` |
+| `ProfileConstraints` | `{{ relations?: Readonly<Record<string, RelationConstraint>>, kinds?: Readonly<Record<string, KindConstraint>> }}` | `lib/agentic/knowledge/model.mjs` |
 | `KnowledgeProfile` | `{Object}` | `lib/agentic/knowledge/model.mjs` |
+| `OkfVerification` | `{{by: string, at: string}}` | `lib/agentic/knowledge/okf.mjs` |
+| `OkfFrontmatter` | `{{type: string, title?: string, description?: string, tags?: string[], sources?: Array<Record<string, unknown>>, generated?: {by?: string, at?: string}, verified?: OkfVerification\|OkfVerification[], status?: string, stale_after?: string, superseded_by?: string, [key: string]: unknown}}` | `lib/agentic/knowledge/okf.mjs` |
+| `KnowledgePortComponentLike` | `{Object}` | `lib/agentic/knowledge/port.mjs` |
+| `KnowledgePortWriteBackOptions` | `{Object}` | `lib/agentic/knowledge/port.mjs` |
+| `KnowledgePortQueryArgs` | `{Object}` | `lib/agentic/knowledge/port.mjs` |
+| `KnowledgePortQueryResult` | `{Object}` | `lib/agentic/knowledge/port.mjs` |
+| `KnowledgeOutcomeInput` | `{Object}` | `lib/agentic/knowledge/port.mjs` |
+| `KnowledgeOutcomeResult` | `{Object}` | `lib/agentic/knowledge/port.mjs` |
+| `KnowledgePort` | `{((arg0?: {item?: {title?: string, description?: string\|null, labels?: string[]}\|null, runContext?: import('../../core/events.mjs').RunContext\|null}) => Promise<string\|null>) & { canWriteBack: boolean, query: (arg0?: KnowledgePortQueryArgs) => Promise<KnowledgePortQueryResult>, recordOutcome?: (arg0?: KnowledgeOutcomeInput) => Promise<KnowledgeOutcomeResult> }}` | `lib/agentic/knowledge/port.mjs` |
 | `DataProfile` | `{Object}` | `lib/agentic/knowledge/profile.mjs` |
 | `KindProposal` | `{Object}` | `lib/agentic/knowledge/profile.mjs` |
 | `RelationProposal` | `{Object}` | `lib/agentic/knowledge/profile.mjs` |
@@ -3716,6 +4110,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `RankedNode` | `{Object}` | `lib/agentic/knowledge/query.mjs` |
 | `KnowledgeScorer` | `{(arg: {graph: import('./model.mjs').KnowledgeGraph\|null\|undefined, nodes: import('./model.mjs').KnowledgeNode[], text: string, ids: string[], query: string[]}) => Map<string, number>}` | `lib/agentic/knowledge/query.mjs` |
 | `KnowledgeEdgeFilter` | `{(edge: import('./model.mjs').KnowledgeEdge) => boolean}` | `lib/agentic/knowledge/query.mjs` |
+| `GraphQueryIndex` | `{Object}` | `lib/agentic/knowledge/query.mjs` |
 | `ProgressSnapshot` | `{Object}` | `lib/agentic/loops/policy.mjs` |
 | `MemoryEngine` | `{Object}` | `lib/agentic/memory/component.mjs` |
 | `MemoryManagerLike` | `{Object}` | `lib/agentic/memory/component.mjs` |
@@ -3752,9 +4147,26 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `EvaluatorOptions` | `{Object}` | `lib/agentic/planning/evaluator.mjs` |
 | `RunContext` | `{import('../../core/events.mjs').RunContext}` | `lib/agentic/planning/executor-helpers.mjs` |
 | `WorkflowStep` | `{import('./executor.mjs').WorkflowStep}` | `lib/agentic/planning/executor-helpers.mjs` |
+| `WorkflowExecutor` | `{import('./executor.mjs').WorkflowExecutor}` | `lib/agentic/planning/executor-intake.mjs` |
+| `WorkflowStep` | `{import('./executor.mjs').WorkflowStep}` | `lib/agentic/planning/executor-intake.mjs` |
+| `WorkflowOutput` | `{import('./executor.mjs').WorkflowOutput}` | `lib/agentic/planning/executor-intake.mjs` |
+| `StepVerifyContract` | `{import('./executor.mjs').StepVerifyContract}` | `lib/agentic/planning/executor-intake.mjs` |
+| `RunContext` | `{import('../../core/events.mjs').RunContext}` | `lib/agentic/planning/executor-intake.mjs` |
+| `ChatRow` | `{import('../chat-session.mjs').ChatRow}` | `lib/agentic/planning/executor-intake.mjs` |
+| `WorkflowExecutor` | `{import('./executor.mjs').WorkflowExecutor}` | `lib/agentic/planning/executor-loop.mjs` |
+| `WorkflowStep` | `{import('./executor.mjs').WorkflowStep}` | `lib/agentic/planning/executor-loop.mjs` |
+| `WorkflowOutput` | `{import('./executor.mjs').WorkflowOutput}` | `lib/agentic/planning/executor-loop.mjs` |
+| `ExecutorPlanner` | `{import('./executor.mjs').ExecutorPlanner}` | `lib/agentic/planning/executor-loop.mjs` |
+| `StepEvaluator` | `{import('./executor.mjs').StepEvaluator}` | `lib/agentic/planning/executor-loop.mjs` |
+| `StepVerdict` | `{import('./executor.mjs').StepVerdict}` | `lib/agentic/planning/executor-loop.mjs` |
+| `DueStep` | `{import('../agentic-core.mjs').DueStep}` | `lib/agentic/planning/executor-loop.mjs` |
+| `StepOutcome` | `{import('../agentic-core.mjs').StepOutcome}` | `lib/agentic/planning/executor-loop.mjs` |
+| `UsageBinder` | `{(arg0: {instance: unknown, host: WorkflowExecutor}) => void}` | `lib/agentic/planning/executor-loop.mjs` |
+| `TokenRecorder` | `{(arg0: {host: WorkflowExecutor, tokens: number}) => void}` | `lib/agentic/planning/executor-loop.mjs` |
+| `WorkflowExecutor` | `{import('./executor.mjs').WorkflowExecutor}` | `lib/agentic/planning/executor-strategies.mjs` |
+| `WorkflowExecutorClass` | `{typeof import('./executor.mjs').WorkflowExecutor}` | `lib/agentic/planning/executor-strategies.mjs` |
 | `WorkflowStep` | `{import('./executor.mjs').WorkflowStep}` | `lib/agentic/planning/executor-strategies.mjs` |
 | `GroupSession` | `{import('./executor.mjs').GroupSession}` | `lib/agentic/planning/executor-strategies.mjs` |
-| `RunContext` | `{import('../../core/events.mjs').RunContext}` | `lib/agentic/planning/executor-strategies.mjs` |
 | `ExecutorClient` | `{Object}` | `lib/agentic/planning/executor.mjs` |
 | `PlanVerdict` | `{Object}` | `lib/agentic/planning/executor.mjs` |
 | `PlanEvaluator` | `{Object}` | `lib/agentic/planning/executor.mjs` |
@@ -3767,6 +4179,8 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `SessionGroup` | `{Object}` | `lib/agentic/planning/executor.mjs` |
 | `WorkflowStep` | `{Object}` | `lib/agentic/planning/executor.mjs` |
 | `WorkflowOutput` | `{Object}` | `lib/agentic/planning/executor.mjs` |
+| `WorkflowUsageReport` | `{{total_tokens?: number, prompt_tokens?: number, completion_tokens?: number}}` | `lib/agentic/planning/executor.mjs` |
+| `WorkflowUsageBinding` | `{{host: WorkflowExecutor, hostSink: ((usage: WorkflowUsageReport) => void)\|null}}` | `lib/agentic/planning/executor.mjs` |
 | `StateSchema` | `{{safeParse: Function}}` | `lib/agentic/planning/graph-utils.mjs` |
 | `LeafRecord` | `{Object}` | `lib/agentic/planning/graph-utils.mjs` |
 | `PlanPatchNode` | `{Partial<Omit<import('./executor.mjs').WorkflowStep, 'dependencies'>> & {dependencies?: string[]\|null}}` | `lib/agentic/planning/plan-patch.mjs` |
@@ -3800,6 +4214,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `WorkItem` | `{import('./normalize.mjs').WorkItem}` | `lib/agentic/scheduler/runner.mjs` |
 | `WorkflowStep` | `{import('../planning/executor.mjs').WorkflowStep}` | `lib/agentic/scheduler/runner.mjs` |
 | `RunnerTool` | `{import('../../messaging/unified-parameter.mjs').Tool\|string}` | `lib/agentic/scheduler/runner.mjs` |
+| `RunnerKnowledgePort` | `{Function & { recordOutcome?: (arg0?: import('../knowledge/port.mjs').KnowledgeOutcomeInput) => Promise<import('../knowledge/port.mjs').KnowledgeOutcomeResult> }}` | `lib/agentic/scheduler/runner.mjs` |
 | `RunnerStatus` | `{'completed'\|'failed'\|'canceled'}` | `lib/agentic/scheduler/runner.mjs` |
 | `RunnerResult` | `{Object}` | `lib/agentic/scheduler/runner.mjs` |
 | `RunnerStore` | `{Object}` | `lib/agentic/scheduler/runner.mjs` |
@@ -3809,6 +4224,22 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `NormalizedApproval` | `{Object}` | `lib/agentic/scheduler/runner.mjs` |
 | `RunnerPlan` | `{Object}` | `lib/agentic/scheduler/runner.mjs` |
 | `PoolUsageSnapshot` | `{Object}` | `lib/agentic/scheduler/runner.mjs` |
+| `RunContext` | `{import('../../core/events.mjs').RunContext}` | `lib/agentic/scheduler/scheduler-attempts.mjs` |
+| `AttemptRecord` | `{import('./attempt-store.mjs').AttemptRecord}` | `lib/agentic/scheduler/scheduler-attempts.mjs` |
+| `WorkItem` | `{import('./normalize.mjs').WorkItem}` | `lib/agentic/scheduler/scheduler-attempts.mjs` |
+| `ParkedEntry` | `{import('./scheduler.mjs').ParkedEntry}` | `lib/agentic/scheduler/scheduler-attempts.mjs` |
+| `SchedulerContext` | `{import('./scheduler.mjs').SchedulerContext}` | `lib/agentic/scheduler/scheduler-attempts.mjs` |
+| `SchedulerState` | `{import('./scheduler.mjs').SchedulerState}` | `lib/agentic/scheduler/scheduler-attempts.mjs` |
+| `WorkItem` | `{import('./normalize.mjs').WorkItem}` | `lib/agentic/scheduler/scheduler-settle.mjs` |
+| `NormalizedRunResult` | `{import('./retry.mjs').NormalizedRunResult}` | `lib/agentic/scheduler/scheduler-settle.mjs` |
+| `ParkedEntry` | `{import('./scheduler.mjs').ParkedEntry}` | `lib/agentic/scheduler/scheduler-settle.mjs` |
+| `RetryEntry` | `{import('./scheduler.mjs').RetryEntry}` | `lib/agentic/scheduler/scheduler-settle.mjs` |
+| `SchedulerContext` | `{import('./scheduler.mjs').SchedulerContext}` | `lib/agentic/scheduler/scheduler-settle.mjs` |
+| `SchedulerEntry` | `{import('./scheduler.mjs').SchedulerEntry}` | `lib/agentic/scheduler/scheduler-settle.mjs` |
+| `SchedulerState` | `{import('./scheduler.mjs').SchedulerState}` | `lib/agentic/scheduler/scheduler-settle.mjs` |
+| `WorkItem` | `{import('./normalize.mjs').WorkItem}` | `lib/agentic/scheduler/scheduler-tick.mjs` |
+| `SchedulerContext` | `{import('./scheduler.mjs').SchedulerContext}` | `lib/agentic/scheduler/scheduler-tick.mjs` |
+| `SchedulerState` | `{import('./scheduler.mjs').SchedulerState}` | `lib/agentic/scheduler/scheduler-tick.mjs` |
 | `WorkItem` | `{import('./normalize.mjs').WorkItem}` | `lib/agentic/scheduler/scheduler.mjs` |
 | `ClaimStore` | `{import('./claims.mjs').ClaimStore}` | `lib/agentic/scheduler/scheduler.mjs` |
 | `AttemptStore` | `{import('./attempt-store.mjs').AttemptStore}` | `lib/agentic/scheduler/scheduler.mjs` |
@@ -3825,6 +4256,8 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `RetryEntry` | `{Object}` | `lib/agentic/scheduler/scheduler.mjs` |
 | `ParkedEntry` | `{Object}` | `lib/agentic/scheduler/scheduler.mjs` |
 | `SchedulerOptions` | `{Object}` | `lib/agentic/scheduler/scheduler.mjs` |
+| `SchedulerState` | `{Object}` | `lib/agentic/scheduler/scheduler.mjs` |
+| `SchedulerContext` | `{Object}` | `lib/agentic/scheduler/scheduler.mjs` |
 | `ClaimState` | `{'unclaimed'\|'claimed'\|'running'\|'retry_queued'\|'parked'\|'released'}` | `lib/agentic/scheduler/state.mjs` |
 | `Totals` | `{Object}` | `lib/agentic/scheduler/state.mjs` |
 | `WorkItem` | `{import('./normalize.mjs').WorkItem}` | `lib/agentic/scheduler/state.mjs` |
@@ -3854,6 +4287,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `SpawnDelegation` | `{Object}` | `lib/agentic/spawn-registry.mjs` |
 | `SpawnRegistry` | `{Object}` | `lib/agentic/spawn-registry.mjs` |
 | `SpawnUsage` | `{Object}` | `lib/agentic/spawn-registry.mjs` |
+| `SpawnStatus` | `{'running'\|'done'\|'error'\|'aborted'}` | `lib/agentic/spawn-registry.mjs` |
 | `SpawnRecord` | `{Object}` | `lib/agentic/spawn-registry.mjs` |
 | `SpawnHandle` | `{Object}` | `lib/agentic/spawn-registry.mjs` |
 | `SMNode` | `{Object}` | `lib/agentic/state-machine/machine.mjs` |
@@ -3936,7 +4370,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | --- | --- | --- |
 | `RoleClient` | `{{role: string, client: unknown, provider: string, model: string, session?: Function, embed?: Function, ask?: Function}}` | `lib/index.mjs` |
 | `AgenticRuntime` | `{{roles: Record<string, RoleClient>, decision: RoleClient\|null, gate: import('./agentic/decision-gate.mjs').DecisionGate, gates: Record<string, import('./agentic/decision-gate.mjs').DecisionGate>, gateFor: (arg0: {seam?: string}) => import('./agentic/decision-gate.mjs').DecisionGate, sessionOptions: {decisionGate: import('./agentic/decision-gate.mjs').DecisionGate}, dag: {evaluatorOptions: {decisionGate: import('./agentic/decision-gate.mjs').DecisionGate}, executorOptions: {decisionGate: import('./agentic/decision-gate.mjs').DecisionGate}}, sm: {options: {decisionGate: import('./agentic/decision-gate.mjs').DecisionGate}}, discussion: {options: {decisionGate: import('./agentic/decision-gate.mjs').DecisionGate}}, guardrails: {decisionTest: Function}, memory: {reranker: Function\|null}, evals: {scorer: Function}}}` | `lib/index.mjs` |
-| `MerciClientInstance` | `{import('./backends/jai.mjs').MerciClient\|import('./backends/oai.mjs').MerciClient\|import('./backends/gai.mjs').MerciClient\|import('./backends/aai.mjs').MerciClient}` | `lib/index.mjs` |
+| `MerciClientInstance` | `{import('./backends/oai.mjs').MerciClient\|import('./backends/gai.mjs').MerciClient\|import('./backends/aai.mjs').MerciClient}` | `lib/index.mjs` |
 
 ## 7. Cross-area imports
 
@@ -3944,27 +4378,27 @@ Counts of relative import/re-export specifiers between top-level areas. This is 
 
 | From → To | Imports |
 | --- | --- |
-| `agentic → core` | 238 |
-| `agentic → support` | 98 |
-| `backends → core` | 53 |
-| `tools → core` | 41 |
-| `backends → support` | 40 |
+| `agentic → core` | 287 |
+| `agentic → support` | 127 |
+| `tools → core` | 44 |
 | `root → agentic` | 38 |
-| `agentic → messaging` | 29 |
-| `support → core` | 27 |
-| `tools → support` | 21 |
-| `backends → messaging` | 13 |
+| `agentic → messaging` | 32 |
+| `backends → core` | 32 |
+| `backends → support` | 32 |
+| `support → core` | 29 |
+| `tools → support` | 22 |
+| `backends → messaging` | 12 |
 | `root → core` | 10 |
-| `root → support` | 8 |
-| `agentic → tools` | 7 |
-| `backends → tools` | 6 |
+| `root → support` | 9 |
+| `agentic → tools` | 8 |
+| `messaging → support` | 7 |
 | `messaging → core` | 6 |
 | `tools → agentic` | 6 |
-| `backends → agentic` | 5 |
-| `messaging → support` | 5 |
+| `backends → agentic` | 3 |
 | `root → messaging` | 3 |
 | `root → backends` | 2 |
 | `agentic → backends` | 1 |
+| `tools → messaging` | 1 |
 
 ## 8. Regeneration
 

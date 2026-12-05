@@ -3,7 +3,7 @@
 
 /**
  * @file GUIDELINES.md conformance gate for `lib/**`.
- * @version 0.7.2
+ * @version 0.12.0
  *
  * Encodes each clause of GUIDELINES.md as a structural check over the AST:
  *   R1 destructured named args — no named function / method / constructor /
@@ -14,12 +14,15 @@
  *      `this.*(...)` delegation), and the builder exposes a terminal method.
  *   R3 event-driven — `emit` names come from the EVENTS registry, never bare
  *      string literals (except the Node `'error'` convention).
- *   R4 core/adapters separation — no forbidden cross-area import edges.
+ *   R4 core/adapters separation — no forbidden cross-area import edges
+ *      (including `backends/adapters → agentic`, `backends → tools`, and JSDoc `core → agentic`).
+ *   R5 acyclic module graph — Tarjan SCC check over static `lib/**`
+ *      import/re-export edges; zero static runtime cycles allowed.
  *
- * Run: `node scripts/check-guidelines.mjs [--json] [--all]`
+ * Run: `node scripts/check-guidelines.mjs [--json] [--all] [--root <dir>]`
  * Exit 1 when any non-allowlisted violation remains.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'acorn';
@@ -28,21 +31,23 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
 const EXCEPTIONS_FILE = join(HERE, 'guideline-exceptions.json');
 
-const argv = process.argv.slice(2);
-const asJson = argv.includes('--json');
-const scanAll = argv.includes('--all');
-const SCAN_ROOTS = scanAll ? ['lib', 'examples', 'apps', 'scripts'] : ['lib'];
-
-
 /** Areas that may only import from themselves and lower layers. */
 const FORBIDDEN_EDGES = new Set([
     'core → tools', 'core → agentic', 'core → backends', 'core → messaging', 'core → support',
     'support → agentic', 'support → backends', 'support → tools',
     'messaging → agentic', 'messaging → backends', 'messaging → tools',
+    'backends/adapters → agentic', 'backends → tools',
 ]);
 
+/** JSDoc `import('...')` edges forbidden across layers. */
+const FORBIDDEN_JSDOC_EDGES = new Set([
+    'core → agentic',
+]);
+
+const JSDOC_IMPORT_RE = /\bimport\s*\(\s*(['"])(\.[^'"]+)\1\s*\)/g;
+
 const toPosix = (p) => p.split(sep).join('/');
-const relRoot = (abs) => toPosix(relative(ROOT, abs));
+const relFrom = ({ root, abs }) => toPosix(relative(root, abs));
 
 function walk({ dir, out = [] } = {}) {
     if (!existsSync(dir)) return out;
@@ -114,17 +119,41 @@ function methodReturnsThis(method) {
 const FLUENT_METHOD = /^(with|add|register|use|as)[A-Z]/;
 const TERMINAL_METHOD = /^(build|execute|run|toResult|toJSON|start|close|complete|finalize|finish|step|drain|resolve)$/;
 
-function scanFile({ abs, violations } = {}) {
+/**
+ * Returns the candidate layer keys for a repo-relative path: top-level area
+ * (`core`, `backends`, ...) plus sub-area (`backends/adapters`) when inside `lib/`.
+ */
+function sourceAreas({ rel }) {
+    const parts = rel.split('/');
+    const area = parts[1] || 'root';
+    if (parts[0] === 'lib' && parts.length >= 4) return [area, `${parts[1]}/${parts[2]}`];
+    return [area];
+}
+
+/** Checks a relative import target against a forbidden-edge set. */
+function forbiddenEdgeFor({ root, rel, specifier, edgeSet }) {
+    const targetAbs = resolve(dirname(join(root, rel)), specifier);
+    const targetRel = relFrom({ root, abs: targetAbs });
+    if (!targetRel.startsWith('lib/')) return null;
+    const to = targetRel.split('/')[1] || targetRel;
+    for (const from of sourceAreas({ rel })) {
+        const edge = `${from} → ${to}`;
+        if (edgeSet.has(edge)) return { edge, to };
+    }
+    return null;
+}
+
+function scanFile({ root, abs, violations, staticGraph } = {}) {
     const src = readFileSync(abs, 'utf8');
+    const rel = relFrom({ root, abs });
+    const comments = [];
     let ast;
     try {
-        ast = parse(src, { ecmaVersion: 'latest', sourceType: 'module', allowHashBang: true, locations: true });
+        ast = parse(src, { ecmaVersion: 'latest', sourceType: 'module', allowHashBang: true, locations: true, onComment: comments });
     } catch (error) {
-        violations.push({ rule: 'PARSE', file: relRoot(abs), symbol: null, line: 0, detail: String(error && error.message) });
+        violations.push({ rule: 'PARSE', file: rel, symbol: null, line: error?.loc?.line ?? 0, detail: String(error && error.message) });
         return;
     }
-    const rel = relRoot(abs);
-    const area = rel.split('/')[1] || 'root';
 
     eachNode({
         node: ast,
@@ -181,18 +210,16 @@ function scanFile({ abs, violations } = {}) {
         }
     });
 
-    scanForImportEdges({ ast, area, rel, violations });
+    scanForImportEdges({ root, ast, rel, violations, staticGraph });
+    scanForJsdocImportEdges({ root, comments, rel, violations });
 
     eachNode({
         node: ast,
         cb: ({ node }) => {
             if (node.type === 'ImportExpression' && node.source && node.source.type === 'Literal' && String(node.source.value).startsWith('.')) {
-                const targetAbs = resolve(dirname(join(ROOT, rel)), String(node.source.value));
-                const targetRel = relRoot(targetAbs);
-                const to = targetRel.split('/')[1] || targetRel;
-                const edge = `${area} → ${to}`;
-                if (FORBIDDEN_EDGES.has(edge)) {
-                    violations.push({ rule: 'R4', file: rel, symbol: to, line: node.loc.start.line, detail: `forbidden dynamic import edge ${edge}` });
+                const hit = forbiddenEdgeFor({ root, rel, specifier: String(node.source.value), edgeSet: FORBIDDEN_EDGES });
+                if (hit) {
+                    violations.push({ rule: 'R4', file: rel, symbol: hit.to, line: node.loc.start.line, detail: `forbidden dynamic import edge ${hit.edge}` });
                 }
             }
             if (node.type !== 'CallExpression') return;
@@ -207,49 +234,152 @@ function scanFile({ abs, violations } = {}) {
     });
 }
 
-function scanForImportEdges({ ast, area, rel, violations } = {}) {
+function scanForImportEdges({ root, ast, rel, violations, staticGraph } = {}) {
+    const deps = [];
     for (const node of ast.body) {
         if (node.type !== 'ImportDeclaration' && node.type !== 'ExportNamedDeclaration' && node.type !== 'ExportAllDeclaration') continue;
         if (!node.source || !String(node.source.value).startsWith('.')) continue;
-        const targetAbs = resolve(dirname(join(ROOT, rel)), node.source.value);
-        const targetRel = relRoot(targetAbs);
-        const to = targetRel.split('/')[1] || targetRel;
-        const edge = `${area} → ${to}`;
-        if (FORBIDDEN_EDGES.has(edge)) {
-            violations.push({ rule: 'R4', file: rel, symbol: to, line: node.loc.start.line, detail: `forbidden import edge ${edge}` });
+        const specifier = String(node.source.value);
+        const targetAbs = resolve(dirname(join(root, rel)), specifier);
+        const targetRel = relFrom({ root, abs: targetAbs });
+        if (rel.startsWith('lib/') && targetRel.startsWith('lib/')) deps.push(targetRel);
+        const hit = forbiddenEdgeFor({ root, rel, specifier, edgeSet: FORBIDDEN_EDGES });
+        if (hit) {
+            violations.push({ rule: 'R4', file: rel, symbol: hit.to, line: node.loc.start.line, detail: `forbidden import edge ${hit.edge}` });
+        }
+    }
+    if (rel.startsWith('lib/')) staticGraph.set(rel, deps);
+}
+
+function scanForJsdocImportEdges({ root, comments, rel, violations } = {}) {
+    if (!rel.startsWith('lib/')) return;
+    for (const comment of comments) {
+        if (comment.type !== 'Block' || !comment.value.startsWith('*')) continue;
+        JSDOC_IMPORT_RE.lastIndex = 0;
+        let match;
+        while ((match = JSDOC_IMPORT_RE.exec(comment.value)) !== null) {
+            const hit = forbiddenEdgeFor({ root, rel, specifier: match[2], edgeSet: FORBIDDEN_JSDOC_EDGES });
+            if (!hit) continue;
+            const lineOffset = comment.value.slice(0, match.index).split('\n').length - 1;
+            const line = (comment.loc?.start?.line ?? 0) + lineOffset;
+            violations.push({ rule: 'R4', file: rel, symbol: hit.to, line, detail: `forbidden JSDoc import edge ${hit.edge}` });
         }
     }
 }
 
-function loadAllowlist() {
-    if (!existsSync(EXCEPTIONS_FILE)) return [];
+/**
+ * Tarjan's strongly connected components algorithm over a directed adjacency map.
+ * Returns every SCC with >=2 nodes or a self-loop, deterministically sorted.
+ * @param {{graph: Map<string, Array<string>>}} arg0
+ * @returns {Array<Array<string>>}
+ */
+export function findImportCycles({ graph }) {
+    let nextIndex = 0;
+    const indices = new Map();
+    const lowlink = new Map();
+    const onStack = new Set();
+    const stack = [];
+    const cycles = [];
+
+    const strongConnect = (v) => {
+        indices.set(v, nextIndex);
+        lowlink.set(v, nextIndex);
+        nextIndex += 1;
+        stack.push(v);
+        onStack.add(v);
+
+        for (const w of graph.get(v) || []) {
+            if (!graph.has(w)) continue;
+            if (!indices.has(w)) {
+                strongConnect(w);
+                lowlink.set(v, Math.min(lowlink.get(v), lowlink.get(w)));
+            } else if (onStack.has(w)) {
+                lowlink.set(v, Math.min(lowlink.get(v), indices.get(w)));
+            }
+        }
+
+        if (lowlink.get(v) === indices.get(v)) {
+            const component = [];
+            let w;
+            do {
+                w = stack.pop();
+                onStack.delete(w);
+                component.push(w);
+            } while (w !== v);
+            const hasSelfLoop = component.length === 1 && (graph.get(v) || []).includes(v);
+            if (component.length > 1 || hasSelfLoop) {
+                component.sort();
+                cycles.push(component);
+            }
+        }
+    };
+
+    for (const v of [...graph.keys()].sort()) {
+        if (!indices.has(v)) strongConnect(v);
+    }
+    cycles.sort((a, b) => a[0].localeCompare(b[0]));
+    return cycles;
+}
+
+function loadAllowlist({ file = EXCEPTIONS_FILE } = {}) {
+    if (!existsSync(file)) return [];
     try {
-        const parsed = JSON.parse(readFileSync(EXCEPTIONS_FILE, 'utf8'));
+        const parsed = JSON.parse(readFileSync(file, 'utf8'));
         return Array.isArray(parsed.exceptions) ? parsed.exceptions : [];
     } catch {
         return [];
     }
 }
 
-function main() {
-    const files = SCAN_ROOTS.flatMap((r) => walk({ dir: join(ROOT, r) }));
+/**
+ * Runs the guidelines gate over `scanRoots` under `root` and returns the full report.
+ * @param {{root?: string, scanRoots?: Array<string>, allowlist?: Array<{rule: string, file: string, symbol: string}>}} [arg0]
+ */
+export function analyzeGuidelines({ root = ROOT, scanRoots = ['lib'], allowlist = [] } = {}) {
+    const files = scanRoots.flatMap((r) => walk({ dir: join(root, r) })).sort();
     const violations = [];
-    for (const abs of files) scanFile({ abs, violations });
+    const staticGraph = new Map();
+    for (const abs of files) scanFile({ root, abs, violations, staticGraph });
 
-    const allowed = new Set(loadAllowlist().map((e) => `${e.rule}|${e.file}|${e.symbol}`));
+    for (const cycle of findImportCycles({ graph: staticGraph })) {
+        violations.push({
+            rule: 'R5',
+            file: cycle[0],
+            symbol: cycle.join(' <-> '),
+            line: 1,
+            detail: `static import cycle: ${[...cycle, cycle[0]].join(' -> ')}`
+        });
+    }
+
+    const allowed = new Set(allowlist.map((e) => `${e.rule}|${e.file}|${e.symbol}`));
     const remaining = violations.filter((v) => !allowed.has(`${v.rule}|${v.file}|${v.symbol}`));
     const byRule = remaining.reduce((acc, v) => { acc[v.rule] = (acc[v.rule] || 0) + 1; return acc; }, {});
+    return { roots: scanRoots, files: files.length, counts: byRule, total: remaining.length, violations: remaining };
+}
+
+function main() {
+    const argv = process.argv.slice(2);
+    const asJson = argv.includes('--json');
+    const scanAll = argv.includes('--all');
+    const rootIdx = argv.indexOf('--root');
+    const root = rootIdx !== -1 && argv[rootIdx + 1] ? resolve(argv[rootIdx + 1]) : ROOT;
+    const scanRoots = scanAll ? ['lib', 'examples', 'apps', 'scripts'] : ['lib'];
+    const allowlist = root === ROOT ? loadAllowlist() : [];
+
+    const report = analyzeGuidelines({ root, scanRoots, allowlist });
+    const { files, counts: byRule, total, violations: remaining } = report;
 
     if (asJson) {
-        process.stdout.write(JSON.stringify({ roots: SCAN_ROOTS, files: files.length, counts: byRule, total: remaining.length, violations: remaining }, null, 2) + '\n');
+        process.stdout.write(JSON.stringify(report, null, 2) + '\n');
     } else {
-        process.stdout.write(`guidelines gate — ${files.length} files, ${remaining.length} violation(s)${Object.keys(byRule).length ? ' ' + JSON.stringify(byRule) : ''}\n`);
+        process.stdout.write(`guidelines gate — ${files} files, ${total} violation(s)${Object.keys(byRule).length ? ' ' + JSON.stringify(byRule) : ''}\n`);
         for (const v of remaining.slice(0, 200)) {
             process.stdout.write(`  [${v.rule}] ${v.file}:${v.line} ${v.symbol}${v.detail ? ' — ' + v.detail : ''}\n`);
         }
         if (remaining.length > 200) process.stdout.write(`  … ${remaining.length - 200} more\n`);
     }
-    process.exit(remaining.length ? 1 : 0);
+    process.exit(total ? 1 : 0);
 }
 
-main();
+const canonical = (p) => { try { return realpathSync(resolve(p)); } catch { return resolve(p); } };
+if (process.argv[1] && canonical(process.argv[1]) === canonical(fileURLToPath(import.meta.url))) main();
