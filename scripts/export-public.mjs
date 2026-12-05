@@ -80,12 +80,12 @@ const git = ({ args = [], index, input } = {}) =>
     });
 
 /**
- * @param {{ args?: string[] }} [options]
+ * @param {{ args?: string[], index?: string }} [options]
  * @returns {string | null}
  */
-const gitOrNull = ({ args = [] } = {}) => {
+const gitOrNull = ({ args = [], index } = {}) => {
     try {
-        return git({ args }).trim();
+        return git({ args, index }).trim();
     } catch {
         return null;
     }
