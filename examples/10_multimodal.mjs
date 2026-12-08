@@ -6,11 +6,17 @@
  *       shapes `fixtures/image.png` into the backend's wire form (Gemini parts /
  *       Anthropic blocks / OpenAI content parts / JAI media part); one streamed step.
  *   2 — INGEST      : `ingestDocument({ client, model, path, backend })` runs one
- *       vision step and returns the document as Markdown.
- *   3 — PDF GUARD   : `PDF_MEDIA_PROVIDERS` decides whether an inline PDF is legal;
- *       a non-PDF backend refuses with a typed `ConfigurationError` (never sent).
+ *       vision step and returns the document as Markdown. A PDF-capable backend
+ *       ingests `fixtures/document.pdf` (real headings); an image-only backend,
+ *       or a model that rejects the PDF, uses `fixtures/image.png`.
+ *   3 — PDF GUARD   : `PDF_MEDIA_PROVIDERS` decides whether an inline PDF is legal.
+ *       On a PDF-capable backend the PDF must reach the wire as a media part
+ *       (asserted locally, before any request); a non-PDF backend refuses with a
+ *       typed `ConfigurationError` (never sent).
  *   4 — STRUCTURED  : the Markdown feeds a schema-constrained run via
  *       `.withParameters({ params: (b) => b.asJsonSchema({ config: { name, schema } }) })`.
+ *       The outline must match the Markdown it was given — the heading lines and
+ *       whether that Markdown refers to an image — not just satisfy the schema.
  *
  * Public API: `createUnifiedMediaMessages`, `ingestDocument`, `PDF_MEDIA_PROVIDERS`,
  * `ProviderType`, `ConfigurationError`, `.withParameters({ params })`.
@@ -32,6 +38,7 @@ import { extractAndParseJson } from 'merci-sdk/json';
 import { resolveExample, reportUsage, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
 
 const IMAGE_PATH = fileURLToPath(new URL('./fixtures/image.png', import.meta.url));
+const PDF_PATH = fileURLToPath(new URL('./fixtures/document.pdf', import.meta.url));
 const VISION_PROMPT = 'Describe this image in two sentences. Mention any visible text.';
 
 /**
@@ -102,16 +109,36 @@ async function main() {
 
     // ── 2 · document → Markdown ──────────────────────────────────────────────
     log.section({ t: '2 · ingestDocument → Markdown' });
-    const markdown = await ingestDocument({ client, model: defaultModel, path: IMAGE_PATH, provider });
+    // The provider gates the PDF wire form; a model inside a capable provider may
+    // still refuse it, so the demo falls back to the image fixture.
+    const pdfCapable = PDF_MEDIA_PROVIDERS.has(provider);
+    let documentPath = pdfCapable ? PDF_PATH : IMAGE_PATH;
+    log.option({ name: 'document', value: `${documentPath} (${(await stat(documentPath)).size} bytes)`, source: pdfCapable ? 'PDF-capable backend → fixtures/document.pdf' : 'image-only backend → fixtures/image.png' });
+    let markdown = '';
+    try {
+        markdown = await ingestDocument({ client, model: defaultModel, path: documentPath, provider });
+    } catch (err) {
+        if (!pdfCapable || err instanceof ConfigurationError) throw err;
+        log.warn({ m: `PDF ingest failed (${/** @type {any} */ (err)?.message ?? err}) — retrying with the image fixture.` });
+        documentPath = IMAGE_PATH;
+        markdown = await ingestDocument({ client, model: defaultModel, path: documentPath, provider });
+    }
     log.info({ m: `markdown (${markdown.length} chars): ${log.truncate({ text: markdown, n: 400 })}` });
     check({ name: 'ingestDocument returned Markdown', passed: markdown.trim().length > 0, detail: `${markdown.trim().length} chars` });
+    if (documentPath === PDF_PATH) {
+        const headingLines = markdown.split('\n').filter((line) => /^#{1,6}\s+\S/.test(line)).length;
+        check({ name: 'the ingested PDF kept its heading structure', passed: headingLines >= 2, detail: `${headingLines} heading line(s)` });
+    }
 
     // ── 3 · PDF guard: only PDF-capable backends accept an inline document ───
     log.section({ t: '3 · PDF_MEDIA_PROVIDERS guard' });
-    const pdfCapable = PDF_MEDIA_PROVIDERS.has(provider);
     log.option({ name: 'pdf-capable', value: pdfCapable, source: `PDF_MEDIA_PROVIDERS.has('${provider}') = {${[...PDF_MEDIA_PROVIDERS].join(', ')}}` });
     if (pdfCapable) {
-        log.info({ m: 'This backend inlines application/pdf as a media part — the guard does not fire (no PDF fixture ships).' });
+        // The positive half of the guard, checked locally before any request:
+        // the PDF must be shaped as a media part and never as an image.
+        const pdfMessages = await createUnifiedMediaMessages({ provider, prompt: 'Convert this document to Markdown.', imagePath: PDF_PATH });
+        const wire = JSON.stringify(pdfMessages);
+        check({ name: 'a PDF reaches the wire as a media part', passed: wire.includes('application/pdf') && !wire.includes('image/'), detail: describeMedia({ messages: pdfMessages }).join(', ') });
     } else {
         const dir = await mkdtemp(join(tmpdir(), 'merci-ingest-'));
         const pdfPath = join(dir, 'sample.pdf');
@@ -142,6 +169,24 @@ async function main() {
     });
     const parsed = extractAndParseJson({ input: raw, schema });
     check({ name: 'schema-constrained run produced valid JSON', passed: parsed.success, detail: parsed.success ? JSON.stringify(parsed.data) : String(parsed.error) });
+    // The schema proves the shape; this proves the extraction is about the
+    // Markdown it was given. Expected values come from that Markdown, not from
+    // the fixture, so the image fallback is judged on its own input.
+    const headingTitles = markdown.split('\n')
+        .map((line) => line.match(/^#{1,6}\s+(.+?)\s*$/)?.[1])
+        .filter((title) => typeof title === 'string');
+    const markdownMentionsImage = /!\[[^\]]*\]\([^)]*\)|<img\b/i.test(markdown);
+    const outline = /** @type {any} */ (parsed.success ? parsed.data : null);
+    const matchesSource = !!outline
+        && JSON.stringify(outline.headings) === JSON.stringify(headingTitles)
+        && outline.mentions_image === markdownMentionsImage;
+    check({
+        name: 'the outline matches the Markdown it was given',
+        passed: matchesSource,
+        detail: outline
+            ? `headings=${JSON.stringify(outline.headings)} (expected ${JSON.stringify(headingTitles)}), mentions_image=${outline.mentions_image} (expected ${markdownMentionsImage})`
+            : 'no JSON to compare',
+    });
     log.assistant({ m: JSON.stringify(parsed.data ?? {}) });
     warnEmptyAnswer({ answer: raw, label: 'the outline run' });
 

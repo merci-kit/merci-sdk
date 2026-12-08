@@ -31,7 +31,7 @@
  * Run: `node examples/12_knowledge_graph.mjs`
  * Needs: `PROVIDER` plus its credentials in `secret.env`.
  *
- * @version 0.27.0
+ * @version 0.28.0
  */
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -279,7 +279,9 @@ async function main() {
     });
     if (!decisionWire || typeof decisions?.ask !== 'function') {
         log.event({ type: 'live gate skipped', payload: { provider, reason: 'no decision wire on this provider' } });
-        check({ name: 'D: the decision wire is available', ok: false, detail: `SKIP: ${provider} has no decision wire` });
+        // A skip is recorded as a pass with a SKIP detail (the same convention
+        // as example 09), so a capability the provider lacks is not a failure.
+        check({ name: 'D: the decision wire is available', ok: true, detail: `SKIP: ${provider} has no decision wire` });
     } else {
         const gateGraph = buildGraph({ sources: [{ id: 'S1', name: 'supply.md', text: CONTRACT }], title: 'Supply agreement' });
         /** @param {any} edge */
@@ -329,7 +331,9 @@ async function main() {
     log.user({ m: QUESTION });
     const answer = String(await readSession.run({ initialInput: QUESTION, options: { ...defaultDisplay(), maxIterations: 8, maxConsecutiveEmpty: 4 } }));
     warnEmptyAnswer({ answer, label: 'the graph read' });
-    check({ name: 'F: the answer names a graph node', ok: /\[[A-Za-z0-9._:-]+\]/.test(answer), detail: log.truncate({ text: answer, n: 150 }) });
+    // One id or a comma-separated citation list: `[I1]` and `[I1, S1-p-12-r3]`
+    // both name graph nodes.
+    check({ name: 'F: the answer names a graph node', ok: /\[[A-Za-z0-9._:-]+(?:\s*,\s*[A-Za-z0-9._:-]+)*\]/.test(answer), detail: log.truncate({ text: answer, n: 150 }) });
     check({ name: 'F: the answer states the condition', ok: /late|payment|overdue/i.test(answer), detail: log.truncate({ text: answer, n: 150 }) });
     check({ name: 'F: the answer denies the alternative-work duty', ok: /\b(no|not|does not|doesn't|no such)\b/i.test(answer) && /alternative/i.test(answer), detail: log.truncate({ text: answer, n: 150 }) });
 

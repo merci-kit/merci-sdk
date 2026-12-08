@@ -44,6 +44,7 @@ A profile may carry:
 | `systemPrompt` | the **role template** (see §4) |
 | `tools` / `toolNames` | the role's belt (tool objects) and host-set allowlist layers |
 | `execute` | a **code agent**: host code instead of a model run |
+| `handoffLocked` | `true` fixes `handoff` to the profile's value; a model's `args.handoff` is ignored and a `TASK_HANDOFF_LOCKED` warning is emitted |
 | `maxIterations`, `maxDepth`, `timeoutMs`, `maxElapsedMs`, `retryPolicy`, `circuitBreaker`, `fallbackModel`, `hedgeAfterMs`, `approval`, `budget`, `handoff`, `transfer` | per-role bounds and behaviour |
 
 The roster is **live**: it is read from the registry at call time, so a profile
@@ -73,6 +74,7 @@ withAgentDelegation({ client,
   transports: 'any',    // per-spawn `provider`
   system: 'any',        // per-spawn `system` (an adaptation, §4)
   tools: 'inherit',     // per-spawn `tools` (an allowlist narrowing)
+  handoff: 'fixed',     // hide `handoff` from the schema (default 'any', for compatibility)
   maxDepth: 2,          // how deep the tree may nest (default 1)
   maxSpawns: 128,       // how many spawns one tree may open (default 128)
 });
@@ -84,6 +86,10 @@ forced argument (the model hallucinating `model` when `models: 'fixed'`) is
 refused with a `ConfigurationError` — the boundary fails closed. The same is true
 of the roster: an array is the whole menu, and an unknown `subagent_type` is an
 error that lists what *is* registered.
+
+`handoff` is the one dimension that defaults to `'any'`, so existing hosts keep
+working; pass `handoff: 'fixed'` to remove it from the schema and refuse a forced
+one. Across transports the narrower side wins.
 
 `maxDepth` and `maxSpawns` are **not** per-spawn dimensions: the model cannot ask
 for more room, only the host grants it.
@@ -197,6 +203,30 @@ policy for *how* real rows are selected and rendered. The child's brief is the
 `prompt` plus whatever `context`, `outputFormat` and `constraints` the model wrote,
 plus the global objective the `goal` mode allows.
 
+### Lead-only objectives
+
+An objective is **authority**: a child told "Authoritative: deliver what this
+objective asks" will obey it. A lead's operational brief ("call `task` twice,
+then write the memo") must therefore never reach a specialist. Keep it lead-only:
+
+```js
+session.withObjective({ ctx: brief, options: { inherit: false } });
+```
+
+With `inherit: false` the lead still sees and restates its objective, but **no
+child hop inherits it** — the task tool, `runStep`, every DAG strategy, the state
+machine, discussion turns, and the `_merci` envelope sent to MCP/A2A peers (which
+keeps only `refs`). A hop inherits again only when the **host** opts it in with an
+explicit `handoff.goal: 'full' | 'moderated'` (on the profile, node or agent); a
+model's `args.handoff.goal` cannot escalate it and emits `OBJECTIVE_INHERIT_BLOCKED`.
+
+An inherited objective is linted deterministically (`lintObjective`): it warns
+`OBJECTIVE_LINT_LONG` (over `MERCI_LIMIT_OBJECTIVE_LINT_MAX_CHARS`),
+`OBJECTIVE_LINT_TOOL_REF` (names `` `task` ``, `task(...)`, `subagent_type` or a
+backticked tool/profile name) and `OBJECTIVE_LINT_RATIO` (dwarfs the brief, past
+`MERCI_LIMIT_OBJECTIVE_LINT_RATIO_MIN_CHARS`), each once per objective version,
+as `client:warning`. `options: { lint: false }` silences it.
+
 ## 8. Durability — opt-in, per tree
 
 A spawn is **in memory by default**; nothing is written. Attach a `SessionStore`
@@ -229,7 +259,7 @@ await resumed.loadCheckpoint();
 | which profiles exist and what each can do | which `subagent_type` from the roster |
 | `maxDepth`, `maxSpawns`, the budget | `model`, `provider`, `system`, `tools` — each only when granted |
 | the parent's tools, permissions, guardrails, hooks | the brief: `prompt`, `objective`, `context`, `outputFormat`, `constraints` |
-| whether children persist, and where | `background`, `description`, and `handoff` (it overrides the profile's default) |
+| whether children persist, and where | `background`, `description`, and `handoff` (overrides the profile's default unless the profile sets `handoffLocked` or the envelope sets `handoff: 'fixed'`) |
 | what a profile's `execute` does (host code, host authority) | nothing inside a code agent's own logic |
 
 What the boundary guarantees:
@@ -241,9 +271,29 @@ What the boundary guarantees:
 - **Every delegation is recorded** — id, parent, lineage, status, usage — and a
   background result is delivered as an event, not silently dropped.
 - **A code agent runs host code**, not model output. Its `execute` is called with
-  `{ prompt, signal }`; it is not given a session, a tool belt or a vendor client
-  as arguments. (It is a method on the profile, so `this` is the profile object —
+  `{ prompt, input, signal, session, client, budgetPool, parentMessages }`.
+  `prompt` is the framed brief; `input` is the same delegation as a frozen,
+  tag-free object (`parentGoal`, `directive`, `subtaskObjective`, `brief`,
+  `context`, `outputFormat`, `constraints`, `history`, `handoff`) — read it instead
+  of parsing tags. (It is a method on the profile, so `this` is the profile object —
   the profile is host code either way.)
+
+### Provenance, framing and locking
+
+- **Provenance.** Every `task:*` event and spawn record carries `origin`: `'model'`
+  when the model called the tool, `'host'` for a direct call, or a host label
+  (`createTaskTool({ session, origin: 'host-fallback' })`, `context.origin`,
+  `runTaskChild({ origin })`). A continuation (`continueSpawn`, `sendToSpawn`,
+  `handle.continueWith`) labels its own turn's events and never rewrites the
+  spawn's `origin`.
+- **Framing contract.** `OBJECTIVE_TAG`, `OBJECTIVE_AUTHORITY_NOTE`, `DIRECTIVE_TAG`
+  and `PARENT_HISTORY_TAG_PREFIX` are exported; `stripParentFraming({ prompt })`
+  removes the parent goal/directive block and the parent-history block from a
+  string-only bridge (best effort: prefer `input` and `handoffLocked`).
+  `shouldInheritGoal({ ctx, handoff })` is the one inheritance decision.
+- **Per-key locking.** `createKeyedLock()` serializes a read-check-create on one
+  key inside one process (`lock.run({ key, fn, signal })`); `withFileLock({ path, fn })`
+  serializes across processes on a local filesystem.
 
 ## 10. Steering a running turn
 

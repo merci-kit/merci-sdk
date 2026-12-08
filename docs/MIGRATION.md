@@ -903,6 +903,12 @@ Two behaviour notes for anyone who wired the primitives by hand:
 **No existing call is removed or changed in meaning.** A consumer that does not
 use the coordination layer has nothing to edit.
 
+## 0.28.0 — Delegation interop hardening
+
+No action needed. `0.28.0` is additive: every public export, option, event and
+limit constant is kept. Objective inheritance and the handoff schema are opt-in
+(`handoff` still defaults to `'any'`); spawn events gain an `origin` field.
+
 ## 0.27.0 — Durability and silent-failure remediation
 
 No action needed. `0.27.0` keeps every public export, option, event, and limit

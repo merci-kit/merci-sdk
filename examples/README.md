@@ -114,7 +114,8 @@ GEMINI_API_KEY=...            # whichever provider you pick
 
 Interactive examples (02, 14, 16) prompt on stdin but **fall back cleanly when
 stdin is closed** — CI and piped runs never hang.
-`examples/fixtures/skills/` powers 14; `examples/fixtures/image.png` feeds 10.
+`examples/fixtures/skills/` powers 14; `examples/fixtures/image.png` and
+`examples/fixtures/document.pdf` feed 10.
 
 ## Coverage: the curated must-demonstrate gate
 

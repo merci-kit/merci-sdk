@@ -7,6 +7,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-08
+
+### Added
+
+- **Delegation interop hardening.** `ObjectivePolicy` gains `inherit` (default
+  `true`); `shouldInheritGoal` gates the lead objective and directive on every
+  child hop, including MCP and A2A envelopes, so a lead's operational brief
+  stays lead-only. Agent profiles gain `handoffLocked`, and
+  `withAgentDelegation({ handoff: 'fixed' | 'any' })` removes `handoff` from the
+  spawn schema; a forced handoff is ignored and a `TASK_HANDOFF_LOCKED` warning
+  is emitted. Across transports the narrower side wins.
+- **Structured code-agent input.** A code agent receives a frozen structured
+  `input` next to the unchanged prompt.
+- **Objective lint.** `lintObjective` and two new limits
+  (`objective_lint_max_chars`, `objective_lint_ratio_min_chars`) emit
+  `OBJECTIVE_LINT_LONG` and `OBJECTIVE_LINT_RATIO` client warnings when an
+  inherited objective dwarfs the delegation brief.
+- **Spawn provenance.** `origin` (`'model'`, `'host'`, or a host label) is
+  carried on `SpawnRecord` and `SpawnHandle` and on every `task:*` event.
+- **More root re-exports.** `lintObjective`, `shouldInheritGoal`,
+  `stripParentFraming`, the framing tag constants, `createKeyedLock` and
+  `withFileLock`.
+
+### Fixed
+
+- **Knowledge saves with an explicit graph.** A `KnowledgeComponent` built with
+  an explicit graph refused every patch once `graph.json` existed.
+  `_assertStoreFresh` now also accepts a store that holds exactly the in-memory
+  graph; a stale copy or a racing writer is still refused.
+
+### Changed
+
+- **Examples.** 12 records a provider without a decision wire as `SKIP` instead
+  of a failure and accepts comma-separated citation lists; 10 ingests a real
+  PDF fixture on PDF-capable backends, with an image fallback.
+
+### Compatibility
+
+- Additive: no public export removed, no new required option, no event or limit
+  constant renamed. `handoff` is the one delegation dimension that defaults to
+  `'any'`, so existing hosts keep working.
+
 ## [0.27.0] - 2026-12-05
 
 ### Added
@@ -2593,7 +2635,8 @@ therefore starts here.
 - The tool output cap bounds a result of any shape, so a runaway tool cannot
   push an unbounded payload into the model's context.
 
-[Unreleased]: https://github.com/merci-kit/merci-sdk/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/merci-kit/merci-sdk/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.28.0
 [0.27.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.27.0
 [0.26.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.26.0
 [0.25.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.25.0

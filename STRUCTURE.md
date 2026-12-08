@@ -1,14 +1,14 @@
 <!-- GENERATED FILE — do not edit by hand. Run `pnpm build:structure` to regenerate. -->
 
-# Merci SDK v0.27.0 — Library Structure & Symbols
+# Merci SDK v0.28.0 — Library Structure & Symbols
 
 > Structural reference: the `lib/` file tree and the symbols each module exports.
 > Generated from the current source by `scripts/build-structure.mjs`.
 
-- **Version:** 0.27.0
+- **Version:** 0.28.0
 - **Files:** 249 `.mjs`
-- **Exports:** 1278 declared, 514 re-exported
-- **Types:** 705 `@typedef`s
+- **Exports:** 1285 declared, 523 re-exported
+- **Types:** 707 `@typedef`s
 
 `Kind` is one of `class`, `error class`, `function`, `const`, `default`, `barrel` or a resolved `re-export`. `↩` marks a symbol re-exported from another module.
 
@@ -332,10 +332,10 @@ lib/
 | `core` | 35 | 217 | 4 | 31 | Foundation: constant tables, typed errors, events, prompt text, loadable component base |
 | `messaging` | 6 | 40 | 14 | 26 | Unified message model, factories and per-backend history normalizers |
 | `backends` | 24 | 67 | 1 | 45 | Provider clients (OAI, GAI, AAI) and their protocol adapters |
-| `support` | 23 | 110 | 1 | 37 | Cross-cutting utilities: retry, timeouts, JSON, logger, limits |
+| `support` | 23 | 111 | 1 | 37 | Cross-cutting utilities: retry, timeouts, JSON, logger, limits |
 | `tools` | 13 | 52 | 37 | 41 | Tool system: execution, MCP client/server, A2A, shell, skills, context tools |
-| `agentic` | 147 | 787 | 246 | 522 | Orchestration: sessions, loops, planning, memory, state machine, web components |
-| `root` | 1 | 5 | 211 | 3 | Public barrel that defines the package entry surface (lib/index.mjs) |
+| `agentic` | 147 | 793 | 246 | 524 | Orchestration: sessions, loops, planning, memory, state machine, web components |
+| `root` | 1 | 5 | 220 | 3 | Public barrel that defines the package entry surface (lib/index.mjs) |
 
 ## 4. Symbols by area
 
@@ -1114,6 +1114,7 @@ lib/
 | --- | --- | --- | --- |
 | `createLimiter` | function | `function createLimiter({ maxConcurrent = LIMITS.limiter_max_concurrent, minDelayMs = LIMITS.limiter_min_delay_ms, shouldDelay = null } = {})` | Creates a limiter. |
 | `runBatch` | function | `async function runBatch({ items, worker, maxConcurrent = LIMITS.limiter_max_concurrent, minDelayMs = LIMITS.limiter_min_delay_ms, retryPolicy = null, signal, stopOnError = false, maxTotalTokens = null, usageOf = null })` | per-item retry, returning an index-aligned array of settled outcomes in INPUT order (independent of completion order): `[{status:'fulfilled', value} \| {status:'rejected', reason}]`. |
+| `createKeyedLock` | function | `function createKeyedLock()` | Creates an in-process per-key async lock (mutex). |
 
 #### `lib/support/logger.mjs` — Pretty console logger — the SDK's single logging vocabulary.
 
@@ -1435,14 +1436,18 @@ lib/
 | `OBJECTIVE_TAG` | const | `const OBJECTIVE_TAG = '[Global Objective]'` |  |
 | `OBJECTIVE_AUTHORITY_NOTE` | const | `const OBJECTIVE_AUTHORITY_NOTE = 'Authoritative: deliver what this objective asks; do not sub …` | Fixed suffix appended to the objective part of the model-visible block. |
 | `HANDOFF_MODERATED_MARKER` | const | `const HANDOFF_MODERATED_MARKER = '[Handoff: context compacted; goal carried in full]'` | Handoff marker appended after the full goal block when goal:'moderated'. |
+| `DIRECTIVE_TAG` | const | `const DIRECTIVE_TAG = '[Directive]'` | Header of the directive part of the model-visible context block. |
+| `PARENT_HISTORY_TAG_PREFIX` | const | `const PARENT_HISTORY_TAG_PREFIX = '[Parent conversation'` | Prefix of the parent-history block the task tool appends to a child prompt. |
 | `HANDOFF_GOAL_MODES` | const | `const HANDOFF_GOAL_MODES = ['clean', 'full', 'moderated']` | Valid `goal` modes for a handoff. |
 | `HANDOFF_CONTEXT_MODES` | const | `const HANDOFF_CONTEXT_MODES = ['clean', 'full', 'moderated', 'fork']` | Valid `context` modes for a handoff. |
 | `objectiveBlock` | function | `function objectiveBlock({ ctx, label = 'Global Objective' })` |  |
 | `normalizeHandoff` | function | `function normalizeHandoff({ handoff = null } = {})` | Free combination: goal and context vary independently; tools defaults to inherit. |
+| `shouldInheritGoal` | function | `function shouldInheritGoal({ ctx, handoff = null })` | Whether a child hop should inherit the parent's objective/directive. |
 | `resolveHandoffTools` | function | `function resolveHandoffTools({ handoff, fallback })` | empties, `'inherit'`/undefined keeps the fallback. |
 | `goalBlockForHandoff` | function | `function goalBlockForHandoff({ ctx, handoff = null, label = 'Global Objective' })` | block when full, the exact full block + marker when moderated. |
 | `merciEnvelope` | function | `function merciEnvelope({ ctx })` | `{ objective, directive, refs }`, nulls omitted. |
 | `contextFromMerciEnvelope` | function | `function contextFromMerciEnvelope({ env })` | through). |
+| `stripParentFraming` | function | `function stripParentFraming({ prompt })` | Strips the SDK's parent framing from a delegated prompt: the leading `[Global Objective]` / `[Directive]` block and the trailing parent-history block. |
 
 #### `lib/agentic/agentic-budget.mjs` — Usage accounting, token/USD budget enforcement, pool admission control, and blocked-output transcript trimming …
 
@@ -2329,6 +2334,8 @@ lib/
 | `objectiveProgressDigest` | function | `function objectiveProgressDigest({ messages = [] } = {})` | intake on the first pass, the work after it) plus the last assistant text. |
 | `runObjectivePass` | function | `async function runObjectivePass({ p })` | runs it before building a step prompt). |
 | `restateObjective` | function | `async function restateObjective({ client, model, objective, progress = '', signal = null, sessionId = null, pool = null })` | One bounded restatement call. |
+| `lintObjective` | function | `function lintObjective({ objective, toolNames = [], profileNames = [], brief = null, maxChars = LIMITS.objective_lint_max_chars, ratioMinChars = LIMITS.objective_lint_ratio_min_chars })` | Deterministic check that an INHERITED objective reads like a goal, not a lead-only operational brief: too long, naming tools/profiles (exact symbols only, so it is language-agnostic), or dwarfing the delegation brief. |
+| `emitObjectiveLintWarnings` | function | `function emitObjectiveLintWarnings({ session, brief = null, profileNames = null, runContext = null })` | Lints the session's inheritable objective and warns once per (context, objective version, code): `sdkWarn` + `client:warning`. |
 
 #### `lib/agentic/operator/http.mjs` — Mountable HTTP handler for the operator API.
 
@@ -2878,7 +2885,7 @@ lib/
 | --- | --- | --- | --- |
 | `setSpawnContinuation` | function | `function setSpawnContinuation({ fn })` | Registers the continuation implementation (task.mjs owns the step engine, so the registry does not import it and create a cycle). |
 | `getSpawnRegistry` | function | `function getSpawnRegistry(arg0 = {})` | The registry for a client (created once). |
-| `openSpawn` | function | `function openSpawn({ registry, parent = null, agent = 'custom', model = null, provider = null, prefix = 'sub' })` | Opens a spawn record. |
+| `openSpawn` | function | `function openSpawn({ registry, parent = null, agent = 'custom', model = null, provider = null, prefix = 'sub', origin = 'host' })` | Opens a spawn record. |
 | `treeSpawnCount` | function | `function treeSpawnCount({ session = null } = {})` | How many spawns this session's tree has already opened. |
 | `adoptSpawnIdentity` | function | `function adoptSpawnIdentity({ session, record })` | Stamps a child session with its spawn identity, so a nested spawn knows its parent and the lineage grows instead of restarting. |
 | `sumSpawnUsage` | function | `function sumSpawnUsage(list)` | Sums the numeric usage fields of every attempt. |
@@ -2951,14 +2958,14 @@ _No exports._
 | `renderSubagentRoster` | function | `function renderSubagentRoster({ agents, withDescriptions = false })` | Renders the live delegation roster for the `task` tool description (`withDescriptions`) and for the unknown-subagent error (names only). |
 | `resolveAgentClient` | function | `function resolveAgentClient({ parent, agent, fallbackRegistry = null })` | Resolves the client that should execute an agent/profile on. |
 | `withTaskAgents` | function | `function withTaskAgents({ client, agents = [], options = {} })` | duplicate name wins) and returns the client for chaining. |
-| `withAgentDelegation` | function | `function withAgentDelegation({ client, agents = undefined, models = undefined, transports = undefined, system = undefined, tools = undefined, maxDepth = undefined, maxSpawns = undefined } = /** @type {any} */ ({}))` | Declares the host's delegation envelope (D1a). |
+| `withAgentDelegation` | function | `function withAgentDelegation({ client, agents = undefined, models = undefined, transports = undefined, system = undefined, tools = undefined, handoff = undefined, maxDepth = undefined, maxSpawns = undefined } = /** @type {any} */ ({}))` | Declares the host's delegation envelope (D1a). |
 | `normalizeDelegationEnvelope` | function | `function normalizeDelegationEnvelope({ client = null, envelope = null, session = null } = {})` | Resolves the effective envelope: the host's declaration over the restrictive defaults. |
 | `resolveDelegationMaxDepth` | function | `function resolveDelegationMaxDepth({ profile = null, session = null, envelope = null } = {})` | The one depth cap both the advertisement (`_canDelegate`) and the call use, so a tool that is offered always runs. |
-| `createTaskTool` | function | `function createTaskTool({ session })` | on. |
+| `createTaskTool` | function | `function createTaskTool({ session, origin = undefined })` | on. |
 | `forkSpawn` | function | `async function forkSpawn({ client = null, id = null, newThreadId, overwrite = false, store = null, threadId = null } = /** @type {any} */ ({}))` | Branches a durable child's conversation (D10). |
-| `continueSpawn` | function | `async function continueSpawn({ client, id, prompt = '', signal })` | Continues a settled spawn's conversation with one more turn (SP3). |
-| `sendToSpawn` | function | `function sendToSpawn({ client, id, prompt, signal })` | `client.send({id, prompt})` — the addressing form of `continueWith`. |
-| `runTaskChild` | function | `function runTaskChild({ session, profile, args, signal, eventEmitter, stepRun = null, guardOutput = null, onChildEvent = null, runOptions = {} })` | Runs one delegation attempt for a profile against a parent session-like. |
+| `continueSpawn` | function | `async function continueSpawn({ client, id, prompt = '', signal, origin = undefined })` | Continues a settled spawn's conversation with one more turn (SP3). |
+| `sendToSpawn` | function | `function sendToSpawn({ client, id, prompt, signal, origin = undefined })` | `client.send({id, prompt})` — the addressing form of `continueWith`. |
+| `runTaskChild` | function | `function runTaskChild({ session, profile, args, signal, eventEmitter, stepRun = null, guardOutput = null, onChildEvent = null, runOptions = {}, origin = undefined })` | Runs one delegation attempt for a profile against a parent session-like. |
 | `runDelegationLadder` | function | `async function runDelegationLadder({ profile, breaker, provider = undefined, signal, eventEmitter, stepRun = null, eventMeta = {}, attempt })` |  |
 
 #### `lib/agentic/thread-ids.mjs` — The one thread-id rule shared by the scheduler, the workspace, the engine runner, and spawns.
@@ -3262,6 +3269,7 @@ _No exports._
 | `DiscussionSession` | class | ↩ `lib/agentic/discussion-session.mjs` | A multi-agent debate group: agents converse on a shared ledger, optionally judged/aggregated into a conclusion. |
 | `StateMachine` | class | ↩ `lib/agentic/state-machine/index.mjs` | A node graph machine with conditional transitions. |
 | `foldContext` | function | ↩ `lib/agentic/context-fold.mjs` | Folds a row array at `cut`: keeps the tail and replaces the prefix with a summary row, or with an explicit loss marker when there is no usable summary. |
+| `lintObjective` | function | ↩ `lib/agentic/objective.mjs` | Deterministic check that an INHERITED objective reads like a goal, not a lead-only operational brief: too long, naming tools/profiles (exact symbols only, so it is language-agnostic), or dwarfing the delegation brief. |
 | `AgentContext` | class | ↩ `lib/agentic/agent-context.mjs` | The context envelope threaded through agentic runs. |
 | `normalizeHandoff` | function | ↩ `lib/agentic/agent-context.mjs` | Free combination: goal and context vary independently; tools defaults to inherit. |
 | `goalBlockForHandoff` | function | ↩ `lib/agentic/agent-context.mjs` | block when full, the exact full block + marker when moderated. |
@@ -3270,9 +3278,17 @@ _No exports._
 | `HANDOFF_MODERATED_MARKER` | const | ↩ `lib/agentic/agent-context.mjs` | Handoff marker appended after the full goal block when goal:'moderated'. |
 | `HANDOFF_GOAL_MODES` | const | ↩ `lib/agentic/agent-context.mjs` | Valid `goal` modes for a handoff. |
 | `HANDOFF_CONTEXT_MODES` | const | ↩ `lib/agentic/agent-context.mjs` | Valid `context` modes for a handoff. |
+| `OBJECTIVE_TAG` | const | ↩ `lib/agentic/agent-context.mjs` |  |
+| `OBJECTIVE_AUTHORITY_NOTE` | const | ↩ `lib/agentic/agent-context.mjs` | Fixed suffix appended to the objective part of the model-visible block. |
+| `DIRECTIVE_TAG` | const | ↩ `lib/agentic/agent-context.mjs` | Header of the directive part of the model-visible context block. |
+| `PARENT_HISTORY_TAG_PREFIX` | const | ↩ `lib/agentic/agent-context.mjs` | Prefix of the parent-history block the task tool appends to a child prompt. |
+| `shouldInheritGoal` | function | ↩ `lib/agentic/agent-context.mjs` | Whether a child hop should inherit the parent's objective/directive. |
+| `stripParentFraming` | function | ↩ `lib/agentic/agent-context.mjs` | Strips the SDK's parent framing from a delegated prompt: the leading `[Global Objective]` / `[Directive]` block and the trailing parent-history block. |
 | `InactivityTimeoutPolicy` | class | ↩ `lib/support/stream-timeout.mjs` | Sliding-window inactivity timeout. |
 | `createLimiter` | function | ↩ `lib/support/limiter.mjs` | Creates a limiter. |
 | `runBatch` | function | ↩ `lib/support/limiter.mjs` | per-item retry, returning an index-aligned array of settled outcomes in INPUT order (independent of completion order): `[{status:'fulfilled', value} \| {status:'rejected', reason}]`. |
+| `createKeyedLock` | function | ↩ `lib/support/limiter.mjs` | Creates an in-process per-key async lock (mutex). |
+| `withFileLock` | function | ↩ `lib/support/file-lock.mjs` | Runs `fn` while holding `<path>.lock` exclusively. |
 | `EventEmitterApiObserver` | class | ↩ `lib/support/api-observer.mjs` | The default ApiObserver: emits `api_request` and `api_response` on the session's `EventEmitter` and re-throws / re-emits the error via the `error` event. |
 | `CompositeApiObserver` | class | ↩ `lib/support/api-observer.mjs` | Fans one API-call notification out to several observers. |
 | `createOtlpExporter` | function | ↩ `lib/support/otel-exporter.mjs` | Creates an OTLP/HTTP JSON exporter for the SDK event stream. |
@@ -3485,6 +3501,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `DiscussionSession` | class | ↩ `lib/agentic/discussion-session.mjs` | A multi-agent debate group: agents converse on a shared ledger, optionally judged/aggregated into a conclusion. |
 | `StateMachine` | class | ↩ `lib/agentic/state-machine/index.mjs` | A node graph machine with conditional transitions. |
 | `foldContext` | function | ↩ `lib/agentic/context-fold.mjs` | Folds a row array at `cut`: keeps the tail and replaces the prefix with a summary row, or with an explicit loss marker when there is no usable summary. |
+| `lintObjective` | function | ↩ `lib/agentic/objective.mjs` | Deterministic check that an INHERITED objective reads like a goal, not a lead-only operational brief: too long, naming tools/profiles (exact symbols only, so it is language-agnostic), or dwarfing the delegation brief. |
 | `AgentContext` | class | ↩ `lib/agentic/agent-context.mjs` | The context envelope threaded through agentic runs. |
 | `normalizeHandoff` | function | ↩ `lib/agentic/agent-context.mjs` | Free combination: goal and context vary independently; tools defaults to inherit. |
 | `goalBlockForHandoff` | function | ↩ `lib/agentic/agent-context.mjs` | block when full, the exact full block + marker when moderated. |
@@ -3493,9 +3510,17 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `HANDOFF_MODERATED_MARKER` | const | ↩ `lib/agentic/agent-context.mjs` | Handoff marker appended after the full goal block when goal:'moderated'. |
 | `HANDOFF_GOAL_MODES` | const | ↩ `lib/agentic/agent-context.mjs` | Valid `goal` modes for a handoff. |
 | `HANDOFF_CONTEXT_MODES` | const | ↩ `lib/agentic/agent-context.mjs` | Valid `context` modes for a handoff. |
+| `OBJECTIVE_TAG` | const | ↩ `lib/agentic/agent-context.mjs` |  |
+| `OBJECTIVE_AUTHORITY_NOTE` | const | ↩ `lib/agentic/agent-context.mjs` | Fixed suffix appended to the objective part of the model-visible block. |
+| `DIRECTIVE_TAG` | const | ↩ `lib/agentic/agent-context.mjs` | Header of the directive part of the model-visible context block. |
+| `PARENT_HISTORY_TAG_PREFIX` | const | ↩ `lib/agentic/agent-context.mjs` | Prefix of the parent-history block the task tool appends to a child prompt. |
+| `shouldInheritGoal` | function | ↩ `lib/agentic/agent-context.mjs` | Whether a child hop should inherit the parent's objective/directive. |
+| `stripParentFraming` | function | ↩ `lib/agentic/agent-context.mjs` | Strips the SDK's parent framing from a delegated prompt: the leading `[Global Objective]` / `[Directive]` block and the trailing parent-history block. |
 | `InactivityTimeoutPolicy` | class | ↩ `lib/support/stream-timeout.mjs` | Sliding-window inactivity timeout. |
 | `createLimiter` | function | ↩ `lib/support/limiter.mjs` | Creates a limiter. |
 | `runBatch` | function | ↩ `lib/support/limiter.mjs` | per-item retry, returning an index-aligned array of settled outcomes in INPUT order (independent of completion order): `[{status:'fulfilled', value} \| {status:'rejected', reason}]`. |
+| `createKeyedLock` | function | ↩ `lib/support/limiter.mjs` | Creates an in-process per-key async lock (mutex). |
+| `withFileLock` | function | ↩ `lib/support/file-lock.mjs` | Runs `fn` while holding `<path>.lock` exclusively. |
 | `EventEmitterApiObserver` | class | ↩ `lib/support/api-observer.mjs` | The default ApiObserver: emits `api_request` and `api_response` on the session's `EventEmitter` and re-throws / re-emits the error via the `error` event. |
 | `CompositeApiObserver` | class | ↩ `lib/support/api-observer.mjs` | Fans one API-call notification out to several observers. |
 | `createOtlpExporter` | function | ↩ `lib/support/otel-exporter.mjs` | Creates an OTLP/HTTP JSON exporter for the SDK event stream. |
@@ -3880,7 +3905,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `Session` | `{Object}` | `lib/agentic/agentic-core.mjs` |
 | `UsageState` | `{Object}` | `lib/agentic/agentic-core.mjs` |
 | `LoopOptions` | `{Object}` | `lib/agentic/agentic-core.mjs` |
-| `LoopSession` | `{Session & { _jaiSpec?: unknown, _parameters?: unknown, _lastRunUsage?: import('./agentic-budget.mjs').UsageSnapshotRecord, _lastRunCitations?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunSources?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunTruncated?: boolean, _lastRunTruncatedBy?: string\|null, _lastRunContentFiltered?: boolean, _lastRunFallbackKind?: string\|null, withParameters?: (arg0: {params: (b: {reasoningEffort: (arg0: {v: string}) => unknown}) => unknown}) => unknown, getSystemMessage?: () => string, _requestTools?: () => unknown, _hooks?: import('../core/hooks.mjs').HookRegistry\|null, _toolTimeoutMs?: number\|null, _maxParallelTools?: number\|null, _permissionRules?: {mode?: 'default'\|'acceptEdits'\|'bypassPermissions'}\|null, }}` | `lib/agentic/agentic-core.mjs` |
+| `LoopSession` | `{Session & { _jaiSpec?: unknown, _parameters?: unknown, _lastRunUsage?: import('./agentic-budget.mjs').UsageSnapshotRecord, _lastRunCitations?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunSources?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunTruncated?: boolean, _lastRunTruncatedBy?: string\|null, _lastRunContentFiltered?: boolean, _lastRunFallbackKind?: string\|null, withParameters?: (arg0: {params: (b: {reasoningEffort: (arg0: {v: string}) => unknown}) => unknown}) => unknown, getSystemMessage?: () => string, _requestTools?: () => unknown, _hooks?: import('../core/hooks.mjs').HookRegistry\|null, _apiObserver?: import('../support/api-observer.mjs').ApiObserver\|null, _toolTimeoutMs?: number\|null, _maxParallelTools?: number\|null, _permissionRules?: {mode?: 'default'\|'acceptEdits'\|'bypassPermissions'}\|null, }}` | `lib/agentic/agentic-core.mjs` |
 | `RunState` | `{UsageState & { steps: number, truncated: boolean, truncatedBy: 'length'\|'premature_end'\|null, contentFiltered: boolean, hadStreamError: boolean, exhausted: string\|null, citations: Array<import('./agentic-budget.mjs').ProvenanceItem>, sources: Array<import('./agentic-budget.mjs').ProvenanceItem>, _provenanceKeys: Set<string>, judgedOutputRows: Set<MessageRow>, }}` | `lib/agentic/agentic-core.mjs` |
 | `RunUsage` | `{UsageState & { estTokens: number, budgetNoticeEmitted: boolean, reasoningLowered: boolean, }}` | `lib/agentic/agentic-core.mjs` |
 | `StepFinalState` | `{Object}` | `lib/agentic/agentic-core.mjs` |
@@ -4127,6 +4152,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `ObjectivePolicy` | `{Object}` | `lib/agentic/objective.mjs` |
 | `ObjectiveOutcome` | `{Object}` | `lib/agentic/objective.mjs` |
 | `ObjectivePassInput` | `{Object}` | `lib/agentic/objective.mjs` |
+| `ObjectiveLintFinding` | `{Object}` | `lib/agentic/objective.mjs` |
 | `MatchedRoute` | `{Object}` | `lib/agentic/operator/http.mjs` |
 | `SchedulerProjection` | `{Object}` | `lib/agentic/operator/view.mjs` |
 | `PolicyProjection` | `{Object}` | `lib/agentic/operator/view.mjs` |
@@ -4281,7 +4307,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `SessionClientLike` | `{Object}` | `lib/agentic/session-policy.mjs` |
 | `SessionCheckpoint` | `{Object}` | `lib/agentic/sessions.mjs` |
 | `SessionStore` | `{Object}` | `lib/agentic/sessions.mjs` |
-| `SpawnContinuation` | `{(arg0: {record: SpawnRecord, prompt: string, signal?: AbortSignal\|null}) => Promise<Object>}` | `lib/agentic/spawn-registry.mjs` |
+| `SpawnContinuation` | `{(arg0: {record: SpawnRecord, prompt: string, signal?: AbortSignal\|null, origin?: string}) => Promise<Object>}` | `lib/agentic/spawn-registry.mjs` |
 | `SpawnTree` | `{Object}` | `lib/agentic/spawn-registry.mjs` |
 | `SpawnSession` | `{Object}` | `lib/agentic/spawn-registry.mjs` |
 | `SpawnDelegation` | `{Object}` | `lib/agentic/spawn-registry.mjs` |
@@ -4302,6 +4328,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `TaskRunOptions` | `{Object}` | `lib/agentic/task.mjs` |
 | `TaskSessionStore` | `{Object}` | `lib/agentic/task.mjs` |
 | `TaskAgent` | `{Object}` | `lib/agentic/task.mjs` |
+| `CodeAgentInput` | `{Object}` | `lib/agentic/task.mjs` |
 | `DelegationMode` | `{'fixed'\|'any'}` | `lib/agentic/task.mjs` |
 | `AgentRosterMode` | `{'roster'\|'any'}` | `lib/agentic/task.mjs` |
 | `DelegationEnvelope` | `{Object}` | `lib/agentic/task.mjs` |
@@ -4378,10 +4405,10 @@ Counts of relative import/re-export specifiers between top-level areas. This is 
 
 | From → To | Imports |
 | --- | --- |
-| `agentic → core` | 287 |
+| `agentic → core` | 288 |
 | `agentic → support` | 127 |
 | `tools → core` | 44 |
-| `root → agentic` | 38 |
+| `root → agentic` | 39 |
 | `agentic → messaging` | 32 |
 | `backends → core` | 32 |
 | `backends → support` | 32 |
@@ -4389,7 +4416,7 @@ Counts of relative import/re-export specifiers between top-level areas. This is 
 | `tools → support` | 22 |
 | `backends → messaging` | 12 |
 | `root → core` | 10 |
-| `root → support` | 9 |
+| `root → support` | 10 |
 | `agentic → tools` | 8 |
 | `messaging → support` | 7 |
 | `messaging → core` | 6 |

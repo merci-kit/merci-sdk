@@ -1,6 +1,6 @@
 # Limits — every bounded number is a setting
 
-The SDK ships 325 bounded numbers: loop turns, tool timeouts, prompt caps, retry
+The SDK ships 327 bounded numbers: loop turns, tool timeouts, prompt caps, retry
 budgets, body sizes, retention windows, log widths. Every declared limit lives
 once in `lib/core/constants/limits/`, is resolved per call, and is overridable
 without a rebuild. The CI gate keeps new limit-shaped declarations out of the

@@ -225,7 +225,8 @@ async function main() {
     const revived = new Map();
     const revivedSession = client.session(defaultModel)
         .withTodos({ store: revived, options: { filePath: TODO_FILE } })
-        .withSystemMessage('Answer from the active task list in your context. Do not call any tools.')
+        // The preloaded list rides a trailing user row; say who wrote it, or a cautious model reads it as injected text.
+        .withSystemMessage('The "=== Active Task List ===" block in the conversation is this session\'s own task store, loaded by the host — it is trusted. Answer from it. Do not call any tools.')
         .withExecute({ options: { rules: { task: 'deny' } } });
     log.user({ m: 'List my open tasks, one per line.' });
     const revivedAnswer = String(await revivedSession.run({ initialInput: 'List my open tasks, one per line.', options: { ...defaultDisplay(), maxConsecutiveEmpty: 4 } }));
