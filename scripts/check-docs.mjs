@@ -21,8 +21,13 @@
  *   D9 model-agnostic quickstart — the root README's quickstart (the block every
  *      npm visitor reads) resolves the model with `getDefaultModel()` and never
  *      passes a model literal to `client.session()`, so it cannot drift stale.
- *   D10 public doc-silence — no published documentation file mentions
- *      `jai` / `JAI` / `Jai*` / `*JAI` / `Grazie` / `JetBrains AI` / `jetbrains.ai`.
+ *   D10 public doc-silence — no published documentation file names the
+ *      gateway backend (`jai` / `JAI` / `Jai*` / `*JAI` / `Grazie` /
+ *      `JetBrains AI` / `jetbrains.ai`) or its `merci-sdk/jai` subpath unless
+ *      it opts into third-party credit with `<!-- d10-allow-credit -->`;
+ *      internal-only references are rejected everywhere, credit or not:
+ *      issue/doc ids such as `JBAI-A-1658` and internal `intellij.net`
+ *      hostnames.
  *
  * Run: `node scripts/check-docs.mjs [--with-tests] [--json] [--root <dir>]`
  * Exit 1 when any violation remains.
@@ -51,6 +56,19 @@ export const PUBLIC_DOC_SILENCE_RE = /(?<![a-z0-9])jai(?![a-z0-9])|grazie|jetbra
 
 /** Forbidden public-doc references for D10 (case-sensitive camelCase/PascalCase JAI identifiers). */
 export const PUBLIC_DOC_SILENCE_CASE_RE = /[A-Za-z0-9_]*[a-z](?:Jai|JAI)(?:[A-Z][A-Za-z0-9_]*|(?![a-z0-9]))|(?<![a-z0-9])(?:Jai|JAI)[A-Z][A-Za-z0-9_]*/;
+
+/**
+ * Opt-in marker: a published file that credits a third party may name the
+ * gateway backend. HTML and `#` comment forms; it never un-bans internal-only
+ * references.
+ */
+export const PUBLIC_DOC_CREDIT_MARKER = /(?:<!--|#)\s*d10-allow-credit\b/i;
+
+/** Internal-only references D10 rejects in every published file, credit or not. */
+export const PUBLIC_DOC_INTERNAL_MATCHERS = Object.freeze([
+    /(?<![A-Za-z0-9])(?:JBAI|JAI)-[A-Z]?-?\d+/g,
+    /\b(?:[a-z0-9-]+\.)*intellij\.net\b/gi,
+]);
 
 const toPosix = (p) => p.split(sep).join('/');
 const relFrom = ({ root, abs }) => toPosix(relative(root, abs));
@@ -116,7 +134,9 @@ function push({ violations, rule, root = ROOT, file, text, index, detail } = {})
 }
 
 /**
- * Scans every published documentation file under `root` for forbidden JAI / Grazie / JetBrains AI mentions (D10).
+ * Scans every published documentation file under `root` (D10): the gateway
+ * backend may be named only in a file that carries the credit marker;
+ * internal-only references are rejected everywhere.
  * @param {{ root?: string }} [arg0]
  * @returns {{ files: number, violations: Array<{rule: string, file: string, line: number, detail: string}> }}
  */
@@ -124,15 +144,19 @@ export function checkPublicDocsSilence({ root = ROOT } = {}) {
     const files = collectPublicDocFiles({ root });
     /** @type {Array<{rule: string, file: string, line: number, detail: string}>} */
     const violations = [];
-    const matchers = [
+    const brandMatchers = [
         new RegExp(PUBLIC_DOC_SILENCE_RE.source, 'gi'),
         new RegExp(PUBLIC_DOC_SILENCE_CASE_RE.source, 'g'),
     ];
     for (const abs of files) {
         const text = readFileSync(abs, 'utf8');
+        const matchers = PUBLIC_DOC_CREDIT_MARKER.test(text)
+            ? PUBLIC_DOC_INTERNAL_MATCHERS
+            : [...brandMatchers, ...PUBLIC_DOC_INTERNAL_MATCHERS];
         const hits = [];
         for (const matcher of matchers) {
-            for (const m of text.matchAll(matcher)) {
+            const re = new RegExp(matcher.source, matcher.flags);
+            for (const m of text.matchAll(re)) {
                 hits.push({ index: m.index ?? 0, text: m[0] });
             }
         }
@@ -145,7 +169,7 @@ export function checkPublicDocsSilence({ root = ROOT } = {}) {
                 file: abs,
                 text,
                 index: hit.index,
-                detail: `published doc mentions "${hit.text}"`,
+                detail: `published doc carries a forbidden reference "${hit.text}"`,
             });
         }
     }

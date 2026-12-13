@@ -1,8 +1,8 @@
 # Protocols
 
 The SDK speaks three agent protocols. Runnable proofs:
-`examples/24_mcp_client.mjs` (+ `10_mcp_server.mjs`), `examples/25_mcp_server_http.mjs`,
-`examples/26_a2a.mjs` (+ `25_a2a_server.mjs`),
+`examples/24_mcp_client.mjs` (+ `24_mcp_server.mjs`), `examples/25_mcp_server_http.mjs`,
+`examples/26_a2a.mjs` (+ `26_a2a_server.mjs`),
 `examples/27_acp_agent.mjs`.
 
 ## MCP — Model Context Protocol (`merci-sdk/tools`)

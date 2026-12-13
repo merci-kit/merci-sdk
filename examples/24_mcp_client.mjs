@@ -54,8 +54,13 @@ const ELICIT_CITY = 'Prague';
  * @returns {any}
  */
 function parseResult({ input, label }) {
+    const text = typeof input === 'string' ? input : JSON.stringify(input);
+    // `loadMcpTools` fences every remote result as untrusted data (so a model
+    // never reads it as instructions). A direct, non-model caller unwraps the
+    // fence before parsing the payload inside it.
+    const fenced = text.match(/^\s*<untrusted_[a-z0-9_]+>\n?([\s\S]*?)\n?<\/untrusted_[a-z0-9_]+>\s*$/i);
     const parsed = guardedParse({
-        input: typeof input === 'string' ? input : JSON.stringify(input),
+        input: fenced ? fenced[1] : text,
         options: { heal: false },
     });
     if (!parsed.success) throw new Error(`${label}: invalid JSON result (${parsed.error})`);
@@ -117,6 +122,10 @@ async function main() {
             onSampling,
             onElicit,
             roots: [{ uri: ROOT_URI, name: 'workspace' }],
+            // The server is this example's own loopback child, so the demo
+            // trusts its tools explicitly; a real host keeps the fail-closed
+            // default and supplies an approval handler.
+            trustToolApprovals: true,
         },
     });
     try {

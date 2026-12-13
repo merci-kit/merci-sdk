@@ -279,6 +279,17 @@ disappears. `runner.budget` accepts the coordination spelling `maxTotalUsd` and
 passes it to the engine as `maxBudgetUsd`. A host preflight can be composed
 after `start()` with `scheduler.applyConfig({ options: { preflight } })`.
 
+**Loop controls.** `agent.max_turns` is passed into the runner as
+`maxIterations` at construction, for the agentic and DAG engines. The same
+`{ criteria, judge, maxRetries }` contract runs on agentic and DAG attempts
+(`runner: { contract }`); `discussion` refuses it because its own judge is the
+gate. `runner: { planEvaluator, planEvaluateEvery }` drives the plan-level
+`continue`/`replan`/`done`/`abort` gate, and its `plan:*` events reach the
+operator ring without a custom prefix. An attempt that repeats the previous
+result reports `progress: false`, so a continuation parks as `no_progress`
+instead of spending the rest of its budget. `merci.engine.model` never changes
+the host model; a different value emits a `model_ignored` warning.
+
 **Who owns an injected policy.** Pass `policy` when the host already owns the
 `WorkflowPolicy` — its file, its watcher, its emitter, its lifecycle — and wants
 the facade to consume it. The rule is one line: *the facade never ends a

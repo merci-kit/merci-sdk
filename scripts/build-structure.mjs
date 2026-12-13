@@ -78,8 +78,8 @@ const PUBLIC_SUMMARY_OVERRIDES = {
 const isHiddenPath = (abs) => HIDDEN_PUBLIC_PATH_RE.test(relFromRoot(abs));
 
 const sanitizePublicRole = (role) => role
-    .replace(/\s*\/\s*JAI\b/gi, '')
-    .replace(/,\s*Google,\s*and\s+JAI\b/gi, ', and Google');
+    .replace(/\s*\/\s*JetBrains\b/gi, '')
+    .replace(/,\s*Google,\s*and\s+JetBrains\b/gi, ', and Google');
 
 function sanitizePublicSymbol(s) {
     if (Object.hasOwn(PUBLIC_SUMMARY_OVERRIDES, s.name)) {

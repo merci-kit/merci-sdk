@@ -14,9 +14,9 @@ agent runtime: MCP / A2A / ACP, durable human-in-the-loop gates, an
 execution journal, DAG planning, state machines, multi-agent discussion, memory, and a
 285-event observability spine — with zero runtime orchestration dependencies.
 
-Three API standards (`oai`, `aai`, `gai`) cover seven providers:
+Four API standards (`oai`, `aai`, `gai`, `jetbrains`) cover eight providers:
 `openai`, `openrouter`, `opencode`, `local`, `anthropic`, `google_genai`,
-`vertex`.
+`vertex`, `jetbrains`.
 
 ```bash
 npm install merci-sdk
@@ -81,7 +81,7 @@ under `test/examples/`.
 
 | Area | Capability |
 | --- | --- |
-| **Providers** | Three standards (`oai`, `aai`, `gai`) over seven providers: OpenAI (Chat Completions **and** Responses), Anthropic Messages, Google GenAI / Vertex, OpenRouter, OpenCode, any local OpenAI-compatible server |
+| **Providers** | Four standards (`oai`, `aai`, `gai`, `jetbrains`) over eight providers: OpenAI (Chat Completions **and** Responses), Anthropic Messages, Google GenAI / Vertex, JetBrains, OpenRouter, OpenCode, any local OpenAI-compatible server |
 | **Agent runtime** | Tool loop with per-step budgets and compaction, hedging, fallback-model ladder, per-agent transport routing, streaming events |
 | **Orchestration** | DAG planner + executor + evaluator (with replan), `StateMachine`, multi-agent `DiscussionSession`, plan/execute stages, subagent delegation |
 | **Control** | Durable HITL approval gates (persisted in the checkpoint), tool allow/deny tiers, execution journal with at-most-once side effects, shell sandboxing by default |
@@ -137,7 +137,14 @@ Conventions for generated and contributed code live in
 
 ---
 
-## License and commercial services
+### Third-party notices
+
+Third-party attributions live in
+[`THIRD-PARTY-NOTICES.md`](https://github.com/merci-kit/merci-sdk/blob/main/THIRD-PARTY-NOTICES.md).
+
+---
+
+# License and commercial services
 
 The TypeScript/JavaScript SDK in this repository is released under
 [Apache-2.0](https://github.com/merci-kit/merci-sdk/blob/main/LICENSE). The

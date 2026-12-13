@@ -174,7 +174,13 @@ async function main() {
                     return {
                         objective: `Answer for ${item.identifier}`,
                         context: {},
-                        steps: [{ id: 'answer', title: 'Answer', systemPrompt: 'One short line.', userPromptTemplate: `Reply with exactly ORCH-${item.identifier}` }],
+                        steps: [{
+                            id: 'answer',
+                            title: 'Answer',
+                            systemPrompt: 'One short line.',
+                            userPromptTemplate: `Reply with exactly ORCH-${item.identifier}`,
+                            handoff: { tools: 'none' },
+                        }],
                     };
                 },
             },
@@ -305,7 +311,10 @@ async function main() {
         const hostHandler = createOperatorHttpHandler({
             getSnapshot: () => /** @type {any} */ (system).scheduler.snapshot(),
             getPolicySnapshot: () => /** @type {any} */ (system).policy.snapshot(),
-            recentEvents: ({ limit }) => optInRing?.list({ limit: limit ?? 50 }) ?? [],
+            recentEvents: ({ identifier, limit }) => optInRing?.list({
+                identifier: typeof identifier === 'string' ? identifier : null,
+                limit: limit ?? 50
+            }) ?? [],
         });
         hostServer = createServer((req, res) => { void hostHandler(req, res); });
         await new Promise((resolve) => { hostServer?.listen(0, '127.0.0.1', () => resolve(undefined)); });

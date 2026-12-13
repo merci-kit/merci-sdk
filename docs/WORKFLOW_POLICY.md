@@ -119,8 +119,9 @@ The file uses snake_case. The resolved config uses camelCase. Unknown keys
 inside a known section produce an `unknown_key` warning and are ignored; unknown
 top-level sections are ignored (an extension point), except `codex`, which gets
 one warning because a Symphony user may expect it to work. An unknown child of
-`merci` other than the three known sections is ignored silently. A `merci.*`
-section that is not a map is `invalid_config:merci` (or
+`merci` is `unknown_key:merci.<child>` and is ignored: a typo such as
+`merci.schedular.max_total_usd` would otherwise drop the limit silently. A
+`merci.*` section that is not a map is `invalid_config:merci` (or
 `invalid_config:merci.workspace`).
 
 ### `tracker` — optional section; no adapter is built
@@ -170,7 +171,7 @@ flattened into `config.workspace`.
 | File key | Type | Default | Meaning |
 |---|---|---|---|
 | `agent.max_concurrent_agents` | integer ≥ 1 | `1` | Maps to `concurrency.global`. |
-| `agent.max_turns` | integer ≥ 1 | `20` | Exposed as `config.agent.maxTurns`; **not consumed** by the scheduler mapping. |
+| `agent.max_turns` | integer ≥ 1 | `5` | The one tool-loop turn cap. Passed to the engine runner as `maxIterations` at construction (agentic and DAG engines; a state machine keeps its per-node `maxIterations`). Falls back to the SDK's `max_iterations`. |
 | `agent.max_retry_backoff_ms` | integer ≥ 0 | `300000` | Maps to `retry.maxMs`. A value below `merci.scheduler.retry_base_ms` is refused at load with `invalid_config:scheduler.retry_base_ms`. |
 | `agent.max_concurrent_agents_by_state` | map state → positive integer | `{}` | Keys trimmed and lowercased; an invalid entry is dropped with `invalid_by_state:<state>`; maps to `concurrency.byLane`. |
 
@@ -223,7 +224,7 @@ Config defaults, and where they deviate from Symphony:
 |---|---|---|
 | `agent.maxConcurrentAgents` | `1` | SDK-safe. Symphony defaults to 10; concurrency above 1 also requires a workspace manager or `allowSharedWorkspace: true`. |
 | `tracker.activeStates` / `terminalStates` | `[]` | No tracker adapters here, so no adapter defaults; the host supplies them. Both empty warns `no_active_states`. |
-| `agent.maxTurns` | `20` | Accepted and exposed, but no layer consumes it: turns inside one session are not re-dispatches. |
+| `agent.maxTurns` | `5` | Same default as the SDK's `max_iterations`; passed to the engine runner as the tool-loop turn cap at construction. |
 | `scheduler.retryBaseMs` | `10_000` | The scheduler's own base delay (Symphony has no equivalent field). |
 | `polling.intervalMs` | `30_000` | Symphony and `SCHEDULER_DEFAULTS`. |
 | `workspace.root` | `<tmpdir>/merci-workspaces` | Workspace layer. |
@@ -291,13 +292,19 @@ ident    := [A-Za-z_][A-Za-z0-9_-]*
   space, tab, CR, and LF only.
 - **`raw`** emits its content literally up to the first `{% endraw %}`; raw does
   not nest, and a missing close is an error.
-- **Only `issue.*` and `attempt`** are resolvable roots. A path with another root
-  parses, then fails at render.
+- **Only `issue.*`, `attempt` and `last_failure`** are resolvable roots. A path
+  with another root parses, then fails at render.
 - **Strict variables.** A path that is **absent** is
   `template_render_error:<path>`. A **leaf** that is present with `null` or
   `undefined` renders as `''`; an **intermediate** `null` or non-object
   (`issue.metadata.source` when `metadata` is null) is a render error. This
   distinction is the point: a typo fails, a legitimately empty field does not.
+- **`last_failure` is always injected** — `null` on a first attempt and on the
+  attempt after a success, otherwise `{ failure_class, error_code, error_name,
+  attempt, at }` from the previous failed attempt. It carries the scheduler's
+  taxonomy and codes only: the raw provider or tool message is never persisted
+  or rendered. Use `{% if last_failure %}` to branch and
+  `{{ last_failure.error_code }}` to name the failure.
 - **`attempt` is always injected** (`null` when omitted), so `{% if attempt %}`
   is a defined path. Through `createPolicyRenderer()` the scheduler's dispatch
   and kind become the contract's retry index: `null` on the first dispatch, `1`
@@ -332,7 +339,7 @@ strict dialect.
 
 | | policy prompt (`renderPromptTemplate`) | DAG `interpolateTemplate` |
 |---|---|---|
-| Syntax | `{{ issue.identifier }}`, `{% if attempt %}` | `{{step.output}}`, `{{context.key}}` |
+| Syntax | `{{ issue.identifier }}`, `{% if attempt %}`, `{{ last_failure.error_code }}` | `{{step.output}}`, `{{context.key}}` |
 | Unknown variable | `template_render_error` | warns and substitutes `[UNRESOLVED: …]` |
 | Missing reference | fails the attempt | renders a visible marker |
 | Data source | the `issue` view and `attempt` | step outputs and the DAG context |
@@ -432,7 +439,7 @@ Two details matter in practice:
 | Health, `preflight()`, `snapshot()` | live immediately | `lastError` is cleared or set by the reload |
 | Scheduler settings — states, labels, poll cadence, stall timeout, concurrency, retry, continuation, limits | live **only if the host applies them** | the host subscribes to `workflow_policy:reloaded` and calls `scheduler.applyConfig()`; the policy never imports the scheduler |
 | `workspace.root`, `strategy`, `repo_root`, `base_ref`, `branch_prefix`, and the four hooks | next `WorkspaceManager` / next process | the workspace layer is construction-bound and has no `applyConfig` |
-| `merci.engine.kind` / `merci.engine.model` | visible in `getConfig()` on reload | the engine runner is constructed once; rebuilding it is a host action |
+| `merci.engine.kind` / `merci.engine.model` / `agent.max_turns` | visible in `getConfig()` on reload | the engine runner is constructed once; rebuilding it is a host action |
 
 The scheduler itself never reads `WORKFLOW.md`. The policy never constructs a
 scheduler, a workspace manager, or a runner.
@@ -508,7 +515,7 @@ spread. After it, they would override the file's `tracker.active_states` and
 be ignored.
 
 `createPolicyRenderer({ policy })` returns the engine runner's
-`({ item, attempt, continuation }) => string` callback. It maps a scheduler
+`({ item, attempt, continuation, lastFailure }) => string` callback. It maps a scheduler
 `WorkItem` to a Symphony-compatible issue view, carrying both spellings where
 the runtime uses camelCase and a Symphony prompt expects snake_case
 (`created_at`/`createdAt`, `blocked_by`/`blockedBy`, `branch_name`,
@@ -517,8 +524,9 @@ scheduler's dispatch ordinal and kind to the contract's retry index: `null` on
 the first dispatch, `attempt - 1` for a failure retry (`1` on the first retry),
 and `attempt` for a continuation (`1`, since it re-runs as dispatch 1). So
 `{% if attempt %}` is false only on a first run, and `{{ attempt }}` renders the
-retry number. `WorkflowPolicy.renderPrompt()` passes `attempt` through
-unchanged.
+retry number. `lastFailure` (the scheduler's previous-attempt taxonomy) becomes
+the snake_case `last_failure` root or `null`. `WorkflowPolicy.renderPrompt()`
+passes both through unchanged.
 
 | Engine | Where the rendered prompt goes |
 |---|---|
@@ -618,7 +626,8 @@ The policy is not a sandbox and does not claim to be one.
   file fails `start()`; nothing is durable.
 - **Workspace settings and hooks are not live.** A reload exposes them, but a
   running manager keeps its construction-bound root, strategy, refs, and hooks.
-- **`agent.max_turns` is exposed, not consumed.** No layer reads it.
+- **`agent.max_turns` is read once, at construction.** The engine runner gets it as
+  `maxIterations`; a reload changes `getConfig()` but not a running runner.
 - **`fs.watch` is best effort.** A failure is not healed in place; `watch` stays
   `'failed'`. Use `watch: false` and a host `reload()` where the filesystem is
   unreliable.

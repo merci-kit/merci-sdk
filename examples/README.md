@@ -108,8 +108,8 @@ Copy `secret.env.example` to `secret.env` at the repo root and fill in one provi
 ```ini
 PROVIDER=google_genai
 GEMINI_API_KEY=...            # whichever provider you pick
-# openrouter | openai | local | google_genai | vertex | anthropic | opencode
-# three standards (oai, aai, gai) over these seven providers
+# openrouter | openai | local | google_genai | vertex | anthropic | opencode | jetbrains
+# four standards (oai, aai, gai, jetbrains) over these eight providers
 ```
 
 Interactive examples (02, 14, 16) prompt on stdin but **fall back cleanly when

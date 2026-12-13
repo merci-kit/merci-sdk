@@ -247,9 +247,9 @@ export function wireClient({ client }) {
 
 /**
  * token total; total_tokens is the SUM of prompt+completion (the old copy
- * never updated it and printed 0). Backends that report quota credits
- * instead of tokens (JAI) fold the LAST {updated, spent} payload into
- * `credits` so reportUsage can display what the backend actually reports.
+ * never updated it and printed 0). The LAST quota payload ({updated, spent})
+ * is also folded into `credits`, which the credit-reporting branch of
+ * reportUsage displays instead of the token totals.
  * @param {{client: Record<string, any>}} arg0 - the initialized SDK client (session is monkey-patched).
  * @returns {{ prompt_tokens: number, completion_tokens: number, total_tokens: number, credits: Record<string, any>|null }} the accumulated totals.
  */
@@ -308,7 +308,7 @@ export function deltaUsage({ u, base }) {
  */
 export function reportUsage({ provider, usage, base = null }) {
     const u =  (usage);
-    if (provider === ProviderType.JAI) {
+    if (provider === ProviderType.JETBRAINS) {
         if (u?.credits) log.credits({ u: u.credits });
         else log.event({ type: 'usage', payload: 'no credits reported by backend' });
         return;

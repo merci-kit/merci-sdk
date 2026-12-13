@@ -12,7 +12,8 @@
  * contains exactly the published surface:
  *
  *   - `lib/` (runtime), `dist/types/` (generated declarations),
- *     `skills/` (agent skill), `README.md`, `LICENSE`, `TRADEMARK.md`, `package.json`
+ *     `skills/` (agent skill), `README.md`, `LICENSE`, `THIRD-PARTY-NOTICES.md`,
+ *     `TRADEMARK.md`, `package.json`
  *   - no test/, examples/, apps/, docs/, scripts/, .dev-team/ or secret files
  *   - a `types` entry that exists on disk
  *   - no `bin` entry (a demo binary must not land in a consumer's PATH)
@@ -30,7 +31,7 @@ const ROOT = resolve(HERE, '..');
 const NPM = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
 /** Top-level paths the tarball is allowed to contain. */
-const ALLOWED_TOPLEVEL = new Set(['lib', 'dist', 'skills', 'README.md', 'LICENSE', 'TRADEMARK.md', 'secret.env.example', 'package.json']);
+const ALLOWED_TOPLEVEL = new Set(['lib', 'dist', 'skills', 'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'TRADEMARK.md', 'secret.env.example', 'package.json']);
 
 /** @type {string[]} */
 const violations = [];

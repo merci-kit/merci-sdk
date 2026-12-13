@@ -209,7 +209,7 @@ const INSECURE_PATTERNS = [
     { id: 'noopener', pattern: /window\.open\s*\(/, severity: 'low', label: 'window.open without noopener' },
     {
         id: 'hardcoded_secret', severity: 'critical', label: 'hardcoded credential',
-        // ponytail: a key name echoed as its value (`JAI_TOKEN = 'JAI_TOKEN'`)
+        // ponytail: a key name echoed as its value (`API_TOKEN = 'API_TOKEN'`)
         pattern: /(?:^|[^A-Za-z0-9_])(api[_-]?key|secret|password|token)\s*[:=]\s*(['"])(.{8,})\2/i,
         /** @param {{line: *, m: *}} arg0 */
         reject: ({ line, m }) => {
@@ -325,7 +325,7 @@ export function createApplyPatchTool({ dir = SCRATCH_DIR } = {}) {
 export function createResolveParameterTool() {
     return {
         name: 'resolve_parameter',
-        description: 'Resolves a configuration parameter from the environment (process.env) or a KEY=value dotenv file in the repo root. Returns the real value or an explicit miss. WARNING: this is a demo tool — resolving a credential key (JAI_TOKEN etc.) will return the secret value into the conversation; callers must not resolve secrets.',
+        description: 'Resolves a configuration parameter from the environment (process.env) or a KEY=value dotenv file in the repo root. Returns the real value or an explicit miss. WARNING: this is a demo tool — resolving a credential key (API_TOKEN etc.) will return the secret value into the conversation; callers must not resolve secrets.',
         parameters: { type: 'object', properties: { param_name: { type: 'string' } }, required: ['param_name'] },
         /** @param {{args?: *}} arg0 */
         execute: async ({ args: { param_name } = {} }) => {

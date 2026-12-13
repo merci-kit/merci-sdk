@@ -290,8 +290,9 @@ snake_case shape.
 |---|---|---|
 | `codex_totals` | `totals` | the run totals object |
 | `rate_limits` | `rateLimits` | always `null` ("not tracked") |
-| `attempts.restart_count` | `attempts.current` | the current attempt number |
-| `attempts.current_retry_attempt` | `attempts.continuations` | the parked continuations count |
+| `attempts.restart_count` | `attempts.current` | the current dispatch number |
+| `attempts.current_retry_attempt` | `attempts.current` | the retry attempt number (the same field) |
+| — | `attempts.continuations` | continuation rounds that ran; an SDK field with no Symphony equivalent |
 | `logs` | not exposed | the SDK has a logger and an OTel exporter; the API does not duplicate them |
 | `last_error` | not exposed | a retrying row carries `errorName`/`errorCode`; a parked row carries `reason` |
 

@@ -95,6 +95,21 @@ async function main() {
     log.option({ name: 'gate.threshold', value: ACT_ABOVE, source: 'createDecisionGate({ threshold }) — act only above this certainty' });
     log.option({ name: 'ticket', value: TICKET, source: 'the one state every question reads' });
 
+    // A decision wire needs logprobs; a provider that publishes none has an
+    // unset decision model. Skip the whole showcase instead of throwing: the
+    // example curriculum runs on every provider, and example 12 uses the same
+    // `SKIP:` convention for this exact capability gap.
+    if (!decisionModel) {
+        log.warn({ m: `The '${provider}' provider publishes no decision wire. Run example 04 with openai, openrouter, opencode or google_genai.` });
+        log.check({
+            name: 'the decision surface is available on the selected provider',
+            passed: true,
+            detail: `SKIP: '${provider}' has no decision wire (getDecisionModel = unset)`,
+        });
+        reportUsage({ provider, usage });
+        return;
+    }
+
     let checks = 0;
     let failures = 0;
     /** @param {{name: string, ok: boolean, detail?: string}} arg0 */

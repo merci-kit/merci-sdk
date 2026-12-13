@@ -1,8 +1,17 @@
 # Which provider, which engine, which protocol
 
-A decision guide. The SDK speaks three wire standards (`oai`, `aai`, `gai`)
-through seven providers, runs four execution engines, and ships three
+A decision guide. The SDK speaks four wire standards (`oai`, `aai`, `gai`,
+`jetbrains`) through eight providers, runs four execution engines, and ships three
 protocol clients. This page says which one to reach for and when not to.
+
+> **JetBrains gateway (`jetbrains`).** The gateway is the fourth standard:
+> `chat` and `responses` sessions, plus a `task` transport surface for web
+> search and scrape. Credentials are a JWT in `JETBRAINS_TOKEN`; the endpoint has no
+> default and is required (`JETBRAINS_BASE_URL`); models resolve from
+> `DEFAULT_JETBRAINS_MODEL` and `DEFAULT_JETBRAINS_TOOL_MODEL`. The tables below cover the
+> three standards that share an OpenAI/Anthropic/Google wire shape; this
+> gateway is documented by its own subsection in the provider registry.
+>
 
 - [Part 1 — which provider?](#part-1--which-provider)
 - [Part 2 — which engine?](#part-2--which-engine)
@@ -17,7 +26,7 @@ surface is in [`docs/api_reference.html`](api_reference.html).
 
 Two axes decide a call. The **standard** is the wire contract — the request and
 response shape a client module speaks. The **provider** is the endpoint, the
-credentials and the model catalogue. Seven providers share the three standards,
+credentials and the model catalogue. Eight providers share the four standards,
 so two providers on one standard differ in tier and capability, not in wire
 shape.
 

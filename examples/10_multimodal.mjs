@@ -4,7 +4,8 @@
  *
  *   1 — VISION      : `createUnifiedMediaMessages({ backend, prompt, imagePath })`
  *       shapes `fixtures/image.png` into the backend's wire form (Gemini parts /
- *       Anthropic blocks / OpenAI content parts / JAI media part); one streamed step.
+ *       Anthropic blocks / OpenAI content parts / a backend-native media turn);
+ *       one streamed step.
  *   2 — INGEST      : `ingestDocument({ client, model, path, backend })` runs one
  *       vision step and returns the document as Markdown. A PDF-capable backend
  *       ingests `fixtures/document.pdf` (real headings); an image-only backend,
@@ -86,7 +87,7 @@ async function main() {
     log.section({ t: '1 · createUnifiedMediaMessages → stream the answer' });
     const messages = await createUnifiedMediaMessages({ provider, prompt: VISION_PROMPT, imagePath: IMAGE_PATH });
     log.event({ type: 'media message(s)', payload: describeMedia({ messages }) });
-    const expectedMessages = provider === ProviderType.JAI ? 2 : 1;
+    const expectedMessages = provider === ProviderType.JETBRAINS ? 2 : 1;
     check({ name: 'backend-shaped media turn', passed: messages.length === expectedMessages, detail: `${messages.length} message(s), expected ${expectedMessages}` });
 
     let visionAnswer = '';
@@ -171,20 +172,32 @@ async function main() {
     check({ name: 'schema-constrained run produced valid JSON', passed: parsed.success, detail: parsed.success ? JSON.stringify(parsed.data) : String(parsed.error) });
     // The schema proves the shape; this proves the extraction is about the
     // Markdown it was given. Expected values come from that Markdown, not from
-    // the fixture, so the image fallback is judged on its own input.
+    // the fixture, so the image fallback is judged on its own input. The image
+    // fallback yields a title but no ATX heading, so an exact list compare is
+    // wrong there: require every real heading to appear and reject a heading
+    // the document does not contain.
     const headingTitles = markdown.split('\n')
         .map((line) => line.match(/^#{1,6}\s+(.+?)\s*$/)?.[1])
         .filter((title) => typeof title === 'string');
     const markdownMentionsImage = /!\[[^\]]*\]\([^)]*\)|<img\b/i.test(markdown);
     const outline = /** @type {any} */ (parsed.success ? parsed.data : null);
+    const outlineHeadings = Array.isArray(outline?.headings) ? outline.headings.map((/** @type {unknown} */ title) => String(title)) : [];
+    const source = markdown.toLowerCase();
+    const sourceLines = new Set(source.split('\n').map((line) => line.trim()).filter(Boolean));
+    const coversSourceHeadings = headingTitles.every((/** @type {string} */ title) => outlineHeadings.some((/** @type {string} */ item) => item.toLowerCase() === title.toLowerCase()));
+    const noInventedHeadings = outlineHeadings.every((/** @type {string} */ title) => {
+        const normalized = title.toLowerCase().trim();
+        return normalized.length > 0 && (sourceLines.has(normalized) || headingTitles.some((/** @type {string} */ item) => item.toLowerCase() === normalized));
+    });
     const matchesSource = !!outline
-        && JSON.stringify(outline.headings) === JSON.stringify(headingTitles)
+        && coversSourceHeadings
+        && noInventedHeadings
         && outline.mentions_image === markdownMentionsImage;
     check({
         name: 'the outline matches the Markdown it was given',
         passed: matchesSource,
         detail: outline
-            ? `headings=${JSON.stringify(outline.headings)} (expected ${JSON.stringify(headingTitles)}), mentions_image=${outline.mentions_image} (expected ${markdownMentionsImage})`
+            ? `headings=${JSON.stringify(outline.headings)} (source ${JSON.stringify(headingTitles)}), mentions_image=${outline.mentions_image} (expected ${markdownMentionsImage})`
             : 'no JSON to compare',
     });
     log.assistant({ m: JSON.stringify(parsed.data ?? {}) });

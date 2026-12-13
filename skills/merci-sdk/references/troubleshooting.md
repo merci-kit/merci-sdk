@@ -1,21 +1,40 @@
+<!-- d10-allow-credit: documents the JetBrains AI Platform provider. -->
 # Troubleshooting
 
 Read the typed error first — it names the fix. The family
 (`lib/core/errors.mjs`): `MerciError`, `BackendError`, `ConfigurationError`,
 `MemoryError`, `AbortedError`, `BudgetExceededError`, `MaxTurnsExceededError`,
 `OrchestrationError`, `OrchestrationExhaustedError`, `OrchestrationFailedError`,
-`GraphError`, `VerificationError`, `GuardrailViolationError`
+`GraphError`, `VerificationError`, `GuardrailViolationError`, `PolicyError`
+(workflow contract), `AgentFileError` (agent YAML), `WorkspaceError`,
+`WorkSourceError`, `SchedulerError`, `AbstractMethodError`
 (`isAbortError`, `wrapError` helpers).
 
 ## Startup (`ConfigurationError`)
 
 | Symptom | Cause → fix |
 | --- | --- |
-| `No provider selected. Set PROVIDER in secret.env (BACKEND was renamed to PROVIDER in 0.20).` | `PROVIDER` missing/empty → set it (`openai`, `anthropic`, `google_genai`, `vertex`, `openrouter`, `opencode`, `local`). |
+| `No provider selected. Set PROVIDER in secret.env (BACKEND was renamed to PROVIDER in 0.20).` | `PROVIDER` missing/empty → set it (`openai`, `anthropic`, `google_genai`, `vertex`, `openrouter`, `opencode`, `local`, `jetbrains`). |
 | `Unknown provider: "X"` | typo or unsupported value → use a `ProviderType` value. |
 | `Unsupported provider: X` | `initializeClient` got a value no client implements → same fix. |
+| `JetBrains endpoint is not configured` | `jetbrains` has no default URL → set `JETBRAINS_BASE_URL` or pass `options.endpoint` (`JETBRAINS_TOKEN` is the bearer token). |
 | Missing-token error per provider | `loadCredentials({ provider })` found nothing → check `secret.env` names (see `providers.md`). |
 | Cross-provider delegation throws | a profile names a `provider` with no registered transport → register via `withTaskAgents({ options: { clients, resolveClient } })` or pass an explicit `client`. Failing loudly is the design. |
+
+## Platform (`PolicyError`, `AgentFileError`, `WorkspaceError`, `WorkSourceError`, `SchedulerError`)
+
+- `PolicyError` from `WorkflowPolicy.start()` / `createOrchestration()` means
+  the file never loaded (boot is strict) — fix the YAML or the template
+  variable it names; `WORKFLOW_POLICY_REASONS` carries the reason. A live break
+  after a successful boot keeps the last known good prompt.
+- `AgentFileError` from `loadAgentFile()` names the field and the reason
+  (`AGENT_FILE_REASONS`); a declared script outside the allowed root is refused
+  by design, not a path bug.
+- `WorkspaceError` on `remove()` means the worktree is dirty — commit, discard,
+  or pass `force`. A workspace path outside the configured root is refused.
+- `WorkSourceError` / `SchedulerError` come from a source row or a scheduler
+  transition the item cannot satisfy; `normalizeWorkItem()` shows which field
+  failed.
 
 ## Plans (`ConfigurationError` at install, `GraphError` at runtime)
 

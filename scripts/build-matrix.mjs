@@ -16,7 +16,7 @@ const BACKENDS_BY_CAPABILITY = {
 };
 
 
-const HIDDEN_PUBLIC_PROVIDERS = new Set(['jai']);
+const HIDDEN_PUBLIC_PROVIDERS = new Set(['jetbrains']);
 
 /**
  * Builds the capability matrix rows from the live code sets.

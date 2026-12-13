@@ -1,7 +1,7 @@
 ---
 name: merci-sdk
 description: Build AI agents with the Merci SDK npm package — multi-provider chat sessions (OpenAI, Anthropic, Google, OpenRouter, OpenCode, local), streaming tool loop, DAG workflows, state machines, subagent delegation, MCP/A2A/ACP protocols, memory, and policy guardrails. Use when the user asks to use, integrate, install, or write code with merci-sdk.
-version: 0.28.0
+version: 0.29.0
 ---
 
 # Merci SDK
@@ -54,14 +54,18 @@ the SDK's built-in `fetch` connector — no vendor SDK is required.
 2. **History is yours (stateless resend).** The app owns the message array.
    Every `step()` returns immutable rows (`finalState.messages`) — carry them
    into the next turn. No server-side conversation to rely on.
-3. **Two model tiers.** Orchestrators and judges run on the default model;
-   cheap subagents run on the tool model. Resolve both per provider, never
-   hardcode ids. See `references/providers.md`.
+3. **Tiers, not hardcoded ids.** `getDefaultModel` (orchestrators, judges),
+   `getToolModel` (cheap tier; an agent file's `model: tool`),
+   `getEmbeddingModel`, `getDecisionModel` (the discriminative tier; empty on
+   providers with no decision wire). `createRoleClients` splits the
+   generative/embedding/decision roles across providers. Delegated children use
+   the profile's own model. See `references/providers.md`.
 4. **Named args + fluent builders.** SDK functions take a single
    destructured object (`{ ... } = {}`) — except a few fluent value-setters
    such as `withSystemMessage(content)`. Session configuration chains
    (`client.session(model).withX(...).withY(...)`) and each `with*` returns
-   the session. Terminal calls are `step()` / `run()`.
+   the session. Terminal calls are `step()` / `run()`. The full `with*` surface
+   is tabulated in `references/platform.md`.
 5. **Events come from the registry.** Listen via `EVENTS.*`, never bare
    string literals. Observe runs with `attachEventLogger` or export with
    `createOtlpExporter()` + `CompositeApiObserver`.
@@ -77,6 +81,12 @@ the SDK's built-in `fetch` connector — no vendor SDK is required.
 | Delegate to a named subagent | `withTaskAgents` / `withAgentDelegation` (`task` tool) | `examples/15_delegation.mjs` |
 | Durable approve-then-run | plan/execute stages (`AGENT_PLAN`, `AGENT_EXECUTE`) | `examples/16_plan_and_execute.mjs` |
 | Talk to the outside world | MCP / A2A / ACP | `references/protocols.md` |
+| Unattended queue over many items | `WorkScheduler` (`merci-sdk/scheduler`) | `examples/30_scheduler.mjs` |
+| One work item in its own directory or worktree | `WorkspaceManager` (`merci-sdk/workspace`) | `examples/28_workspace_isolation.mjs` |
+| Repo-owned prompt + runtime contract | `WorkflowPolicy` (`merci-sdk/workflow-policy`) | `examples/29_workflow_contract.mjs` |
+| Policy + scheduler + workspace + operator in one call | `createOrchestration` (`merci-sdk/orchestration`) | `examples/31_orchestration.mjs` |
+| Typed knowledge, wiki, OKF exchange | `withKnowledge()` (`merci-sdk/knowledge`) | `examples/12_knowledge_graph.mjs`, `examples/13_knowledge_corpus.mjs` |
+| Agent defined in `*.agent.yaml` | `merci-sdk/agents` | `examples/32_agent_files.mjs` |
 
 Template refs (`{{step_id.output}}`) must name the step's own transitive
 dependencies — a sibling/descendant/self reference is a plan-time error.
@@ -108,6 +118,8 @@ Cross-step context uses the opt-in `transfer` policy (`stringify` default,
 - `references/orchestration.md` — loop, DAG, state machine, discussion,
   spawning, memory, checkpoints, transfer/handoff.
 - `references/protocols.md` — MCP client/server, A2A v1.0, ACP v1.
+- `references/platform.md` — knowledge graph, agent files, workspaces,
+  scheduler, workflow contract, operator, orchestration root, limits.
 - `references/safety.md` — permissions, guardrails, budgets, journal,
   sandboxing, network guards.
 - `references/troubleshooting.md` — error taxonomy and common fixes.

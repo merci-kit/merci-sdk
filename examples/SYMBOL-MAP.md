@@ -30,7 +30,7 @@
 | 18 | `18_state_machine.mjs` | State machine: a node verify gate + a contract completion gate. | live | `StateMachine`, `initializeClient`, `loadCredentials`, `log`, `run`, `save` |
 | 19 | `19_discussion.mjs` | A decision group: task DAG → debate → judge → conclude. | live | `DiscussionSession`, `addAgent`, `conclude`, `discuss`, `getAgents`, `getLedger`, `initializeClient`, `judge`, `loadCredentials`, `log`, `map`, `on`, `runTasks` |
 | 20 | `20_durability.mjs` | A crash mid-run, resumed exactly once. | live | `CHECKPOINT_KIND`, `ConfigurationError`, `ExecutionJournal`, `JOURNAL_STATUS`, `LocalFileSessionStore`, `begin`, `createUserMessage`, `defaultDisplay`, `entries`, `executeTools`, `find`, `forkCheckpoint`, `initializeClient`, `load`, `loadCheckpoint`, `loadCredentials`, `log`, `restoreCheckpoint`, `run`, `saveCheckpoint`, `toolJournalKey`, `withExecutionJournal`, `withSessionStore`, `withSystemMessage`, `withTools` |
-| 21 | `21_observability.mjs` | Observability: correlation, custom observers, typed errors, abort. | live | `AbortedError`, `BackendError`, `EVENTS`, `EventEmitterApiObserver`, `MerciEventEmitter`, `PHASES`, `ProviderType`, `RunContext`, `STOP`, `createHooks`, `emit`, `enterPhase`, `initializeClient`, `isAbortError`, `loadCredentials`, `log`, `on`, `onError`, `onRequest`, `onResponse`, `onRetry`, `run`, `setRunContext`, `stampEvent`, `stampStreamEvent`, `withApiObserver`, `withSystemMessage`, `wrap`, `wrapError` |
+| 21 | `21_observability.mjs` | Observability: correlation, custom observers, typed errors, abort. | live | `AbortedError`, `BackendError`, `EVENTS`, `EventEmitterApiObserver`, `MerciEventEmitter`, `PHASES`, `RunContext`, `STOP`, `createHooks`, `emit`, `enterPhase`, `initializeClient`, `isAbortError`, `loadCredentials`, `log`, `on`, `onError`, `onRequest`, `onResponse`, `onRetry`, `run`, `setRunContext`, `stampEvent`, `stampStreamEvent`, `withApiObserver`, `withSystemMessage`, `wrap`, `wrapError` |
 | 22 | `22_telemetry.mjs` | Telemetry: the same run, as an OTLP envelope on disk. | live | `CompositeApiObserver`, `EVENTS`, `EventEmitterApiObserver`, `createOtlpExporter`, `initializeClient`, `loadCredentials`, `log`, `otelAttribute`, `run`, `withApiObserver`, `withSystemMessage`, `withTelemetry` |
 | 23 | `23_evals.mjs` | Evals: ship a prompt only if it scores. | live | `EVAL_SCORERS`, `FailureClass`, `RetryLedger`, `canRetry`, `claimReplan`, `classifyFailure`, `compareProgress`, `createCassette`, `createLlmJudge`, `createScoredJudge`, `failureFingerprint`, `get`, `initializeClient`, `loadCredentials`, `log`, `record`, `runEvals`, `stateFingerprint`, `withCassette`, `withSystemMessage` |
 | 24 | `24_mcp_client.mjs` | MCP: a stdio server's tools inside a live session. | live | `McpClient`, `defaultDisplay`, `executeTool`, `getPrompt`, `guardedParse`, `initializeClient`, `listPrompts`, `listResources`, `loadCredentials`, `loadMcpTools`, `log`, `readResource`, `run`, `stop`, `withSystemMessage`, `withTools` |
@@ -322,7 +322,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `promptCacheKey` | `02_conversation.mjs` |
 | `proposeOntology` | `13_knowledge_corpus.mjs` |
 | `providerDescriptorFor` | `12_knowledge_graph.mjs` |
-| `ProviderType` | `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `21_observability.mjs` |
+| `ProviderType` | `09_memory_and_todos.mjs`, `10_multimodal.mjs` |
 | `queryGraph` | `12_knowledge_graph.mjs` |
 | `rankNodes` | `12_knowledge_graph.mjs` |
 | `readDecisionAnswer` | `04_judgment.mjs` |

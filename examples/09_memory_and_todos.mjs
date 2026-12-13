@@ -12,8 +12,8 @@
  *       default) registers only the `load_memory`/`save_memory` tools — the
  *       model must pull the fact; `EVENTS.MEMORY.INJECTED` never fires. When
  *       the backend has `client.embed`, the recall also embeds + persists the
- *       fact under `getEmbeddingModel({ provider })` (JAI uses the model-less
- *       embedding service, sized by `getEmbeddingDimensions`); that is asserted,
+ *       fact under `getEmbeddingModel({ provider })` (a fixed server-side
+ *       embedding model is sized by `getEmbeddingDimensions`); that is asserted,
  *       so a silently dead embedding path fails loudly.
  *   C — preload recall : `withMemory({ options: { preload: true } })` injects
  *       the relevant facts into the step context (`memory:injected`) with no
@@ -23,13 +23,11 @@
  *
  * Public API: `LocalFileMemoryProvider`, `EVENTS`, `.withMemory`, `.withTodos`.
  *
- * NOTE (JAI backend): Google models there are subject to the platform's
- * built-in content moderation. A blocked response closes the stream with
- * `ContinuousSSEException.PrematureEnd` (docs JBAI-A-1658), which can make the
- * lazy-recall check (B) flaky. The SDK retries and lowers the reasoning effort
- * for the memory path; B additionally retries once in a fresh session and, if
- * the provider still moderates, is recorded as SKIP (never a false fail). For a
- * hard pass use a non-Google model on JAI (e.g. anthropic-claude-4-5-haiku).
+ * NOTE (provider moderation): some providers may end a turn without a final
+ * answer (content moderation or a length limit), which can make the
+ * lazy-recall check (B) flaky. B retries once in a fresh session and, if the
+ * provider still cuts the turn short, is recorded as SKIP (never a false
+ * fail). For a hard pass try a different model family.
  *
  * Run: `node examples/09_memory_and_todos.mjs`
  * Needs: `PROVIDER` + provider credentials in `secret.env`.
@@ -148,10 +146,10 @@ async function main() {
     let lazyAnswer = await runLazyRecall();
     let lazyIncomplete = providerIncomplete(lazyAnswer);
     if (lazyIncomplete) {
-        // JAI Google models intermittently close the synthesis stream (PrematureEnd, JBAI-A-1658)
-        // or return a partial answer marked as a length limit. A fresh session often clears it —
+        // Some providers intermittently cut the turn short (moderation or a
+        // length limit) or return a partial answer. A fresh session often clears it —
         // retry once, then SKIP rather than report a false product failure.
-        log.event({ type: 'lazy recall retry', payload: { reason: 'provider incomplete response (JBAI-A-1658)' } });
+        log.event({ type: 'lazy recall retry', payload: { reason: 'provider incomplete response' } });
         lazyAnswer = await runLazyRecall();
         lazyIncomplete = providerIncomplete(lazyAnswer);
     }
@@ -162,7 +160,7 @@ async function main() {
         name: 'B: the answer recalls the persisted fact',
         ok: lazyIncomplete || /blue-orbit/i.test(lazyAnswer),
         detail: lazyIncomplete
-            ? 'SKIP: JAI provider moderation/truncation stopped the synthesis (JBAI-A-1658) — set a non-Google DEFAULT_JAI_MODEL for a hard check'
+            ? `SKIP: provider moderation/truncation stopped the synthesis — set DEFAULT_${String(provider).toUpperCase()}_MODEL to a different model for a hard check`
             : log.truncate({ text: lazyAnswer, n: 120 }),
     });
     if (vectorTierActive) {
@@ -191,7 +189,7 @@ async function main() {
     let preloadAnswer = await runPreloadRecall();
     let preloadIncomplete = providerIncomplete(preloadAnswer);
     if (preloadIncomplete) {
-        log.event({ type: 'preload recall retry', payload: { reason: 'provider incomplete response (JBAI-A-1658)' } });
+        log.event({ type: 'preload recall retry', payload: { reason: 'provider incomplete response' } });
         preloadAnswer = await runPreloadRecall();
         preloadIncomplete = providerIncomplete(preloadAnswer);
     }
@@ -201,7 +199,7 @@ async function main() {
         name: 'C: the answer recalls the persisted fact',
         ok: preloadIncomplete || /blue-orbit/i.test(preloadAnswer),
         detail: preloadIncomplete
-            ? 'SKIP: JAI provider moderation/truncation stopped the synthesis (JBAI-A-1658) — set a non-Google DEFAULT_JAI_MODEL for a hard check'
+            ? `SKIP: provider moderation/truncation stopped the synthesis — set DEFAULT_${String(provider).toUpperCase()}_MODEL to a different model for a hard check`
             : log.truncate({ text: preloadAnswer, n: 120 }),
     });
 

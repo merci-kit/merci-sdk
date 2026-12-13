@@ -70,7 +70,10 @@ async function main() {
         const agentUrl = `http://127.0.0.1:${child.port}`;
         log.info({ m: `child announced ${agentUrl}` });
 
-        const tools = /** @type {Array<any>} */ (await loadA2ATool({ agentUrl }));
+        const tools = /** @type {Array<any>} */ (await loadA2ATool({ agentUrl, requiresApproval: false }));
+        // The peer is the example's own loopback child, so the demo trusts it
+        // explicitly; a real host keeps the fail-closed default (`true`) and
+        // supplies an approval handler for the model's calls.
         log.list({ title: 'advertised skills', items: tools.map((t) => `${t.name} — ${t.description}`) });
         const lookup = tools.find((t) => t.name === 'ticket_lookup');
         check({ name: 'agent card materialized the advertised tool', ok: Boolean(lookup), detail: tools.map((t) => t.name).join(', ') || '(none)' });

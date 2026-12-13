@@ -4,10 +4,11 @@ Four engines, one model: a step runs, produces rows, hands context onward.
 Pick by task shape (table in `SKILL.md`). Runnable proofs:
 `examples/07_agent_loop.mjs` (loop), `examples/17_dag_workflow.mjs` (DAG),
 `examples/18_state_machine.mjs` (machine), `examples/19_discussion.mjs`
-(discussion), `examples/15_delegation.mjs` + `examples/15_delegation.mjs`
-(spawning), `examples/16_plan_and_execute.mjs` (durable approval),
-`examples/15_delegation.mjs` (transfer), `examples/20_durability.mjs`
-(checkpoints, journal, fork), `examples/09_memory_and_todos.mjs` (memory, todos).
+(discussion), `examples/15_delegation.mjs` (delegation, transfer, spawning),
+`examples/16_plan_and_execute.mjs` (durable approval),
+`examples/20_durability.mjs` (checkpoints, journal, fork),
+`examples/09_memory_and_todos.mjs` (memory, todos),
+`examples/32_agent_files.mjs` (agent files as subagent profiles).
 
 ## Agentic loop
 
@@ -44,7 +45,13 @@ a streamed input, one turn per chunk.
 - Evaluator: `planEvaluator` answers `continue` | `replan` (patch ops: `add`,
   `remove`, `rewire`, `replace`, `split`, `expand`) | `done` | `abort`;
   capped by `maxPlanReplans`, journaled as `plan:patched`. Completed nodes
-  cannot be removed by a patch.
+  cannot be removed by a patch. `PlanEvaluator` (from `merci-sdk/planning`)
+  is the shipped implementation; the runner forwards `planEvaluator` and
+  `planEvaluateEvery` to the executor.
+- Verification: a `contract` (`{ criteria, judge, maxRetries }`) gates DAG and
+  agentic attempts; `discussion` uses its own judge instead. A runner that
+  repeats an attempt's result reports `progress: false`, which parks the
+  continuation as `no_progress`.
 - Context processors: `withContextProcessor({ name, order, process })`
   inserts an ordered hook into step-message preparation.
 

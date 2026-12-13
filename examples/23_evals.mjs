@@ -130,10 +130,21 @@ async function main() {
         detail: log.truncate({ text: String(failed.verdicts[0]?.evidence), n: 110 }),
     });
     check({
-        name: 'A: each case was observed — tokens, latency and tool calls',
-        ok: recorded.results.every((r) => (r.observation.usage?.total_tokens ?? 0) > 0 && r.observation.durationMs > 0)
+        name: 'A: each case was observed — usage, latency and tool calls',
+        ok: recorded.results.every((r) => r.observation.usage != null && r.observation.durationMs > 0)
+            && recorded.results.every((r) => {
+                const usage = /** @type {any} */ (r.observation.usage ?? {});
+                // Some gateways report only account credits, not token counts;
+                // an observed usage frame is the contract, a zero token count
+                // with reported credits is still an observation.
+                return (usage.total_tokens ?? 0) > 0 || usage.credits != null;
+            })
             && recorded.results.every((r) => Array.isArray(r.observation.toolCalls) && r.observation.toolCalls.length === 0),
-        detail: recorded.results.map((r) => `${r.name}:${r.observation.usage?.total_tokens ?? 0}tok/${r.observation.durationMs}ms`).join(' '),
+        detail: recorded.results.map((r) => {
+            const usage = /** @type {any} */ (r.observation.usage ?? {});
+            const measured = (usage.total_tokens ?? 0) > 0 ? `${usage.total_tokens}tok` : `credits=${usage.credits?.spent?.amount ?? '?'}`;
+            return `${r.name}:${measured}/${r.observation.durationMs}ms`;
+        }).join(' '),
     });
     const silentSuite = await runEvals({
         cases: [CASES[0]],

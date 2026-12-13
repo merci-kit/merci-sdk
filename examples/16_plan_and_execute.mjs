@@ -40,7 +40,7 @@ import { createContextTools } from 'merci-sdk/tools';
 import { readlineSafe, reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
 
 const PLAN_GOAL = 'Plan how to write a short operator runbook (markdown, at most 3 sections) for restarting the billing service. Record the plan as tasks and call plan_exit when finalized.';
-const EXECUTE_GOAL = 'Write the approved runbook to the file "runbook.md" using the write_file tool, then confirm the path.';
+const EXECUTE_GOAL = 'Write the approved runbook to the file "runbook.md" using the write_file tool now, then confirm the path. The plan is already recorded as todos — do not spend turns adding or updating tasks.';
 const THREAD_ID = 'example-15-plan';
 
 /** A real writer confined to the workspace: the SDK calls `execute({ args })`. */

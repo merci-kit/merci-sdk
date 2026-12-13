@@ -1,3 +1,4 @@
+<!-- d10-allow-credit: the migration guide names the previous gateway spelling it migrates away from. -->
 # Migration guide
 
 This guide covers the move to `0.7.2` — **the first published release of the
@@ -902,6 +903,36 @@ Two behaviour notes for anyone who wired the primitives by hand:
 
 **No existing call is removed or changed in meaning.** A consumer that does not
 use the coordination layer has nothing to edit.
+
+## 0.29.0 — The gateway is `jetbrains`
+
+Breaking. The gateway standard and provider are renamed from `jai` to
+`jetbrains`, and the old spellings are no longer read.
+
+| Before | After |
+| --- | --- |
+| `ProviderType.JAI` | `ProviderType.JETBRAINS` |
+| `StandardType.JAI` | `StandardType.JETBRAINS` |
+| `PROVIDER=jai` | `PROVIDER=jetbrains` |
+| `JAI_TOKEN` | `JETBRAINS_TOKEN` |
+| `JAI_BASE_URL` | `JETBRAINS_BASE_URL` |
+| `DEFAULT_JAI_MODEL` | `DEFAULT_JETBRAINS_MODEL` |
+| `DEFAULT_JAI_TOOL_MODEL` | `DEFAULT_JETBRAINS_TOOL_MODEL` |
+| `DEFAULT_JAI_EMBEDDING_DIMENSIONS` | `DEFAULT_JETBRAINS_EMBEDDING_DIMENSIONS` |
+| `JAI_HEADER_TIMEOUT_MS` | `JETBRAINS_HEADER_TIMEOUT_MS` |
+| `JAI_CONNECT_TIMEOUT_MS` | `JETBRAINS_CONNECT_TIMEOUT_MS` |
+| `JAI_TOKEN_REFRESH_SKEW_MS` | `JETBRAINS_TOKEN_REFRESH_SKEW_MS` |
+
+`import ... from 'merci-sdk/jai'` keeps working, and the source files under
+`lib/backends/jai*` keep their names.
+
+The gateway no longer advertises PDF media. A `document`/`file` part is sent as
+an image on that provider, so a PDF reaches a gateway model only where the model
+accepts images.
+
+Also in `0.29.0`: completion contracts (`withContract`), lossless tool spill,
+scheduler progress fingerprints and `lastFailure`, and twelve unused limit keys
+removed. No other public export, option, event or limit constant is removed.
 
 ## 0.28.0 — Delegation interop hardening
 

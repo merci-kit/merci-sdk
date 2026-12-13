@@ -1,14 +1,14 @@
 <!-- GENERATED FILE — do not edit by hand. Run `pnpm build:structure` to regenerate. -->
 
-# Merci SDK v0.28.0 — Library Structure & Symbols
+# Merci SDK v0.29.0 — Library Structure & Symbols
 
 > Structural reference: the `lib/` file tree and the symbols each module exports.
 > Generated from the current source by `scripts/build-structure.mjs`.
 
-- **Version:** 0.28.0
-- **Files:** 249 `.mjs`
-- **Exports:** 1285 declared, 523 re-exported
-- **Types:** 707 `@typedef`s
+- **Version:** 0.29.0
+- **Files:** 250 `.mjs`
+- **Exports:** 1288 declared, 524 re-exported
+- **Types:** 709 `@typedef`s
 
 `Kind` is one of `class`, `error class`, `function`, `const`, `default`, `barrel` or a resolved `re-export`. `↩` marks a symbol re-exported from another module.
 
@@ -141,6 +141,7 @@ lib/
 │   │   ├── executor.mjs — WorkflowExecutor — DAG step execution + evaluator replan + HITL gates.
 │   │   ├── graph-utils.mjs — DAG graph utilities — sort, interpolation, leaf output.
 │   │   ├── index.mjs — DAG workflow planning public exports.
+│   │   ├── plan-evaluator.mjs — PlanEvaluator — the plan-level plan → evaluate → replan gate.
 │   │   ├── plan-patch.mjs — Plan patches — a replan edits the plan instead of replacing it.
 │   │   ├── plan.mjs — Plan — the guiding artifact both executors project onto.
 │   │   ├── planner-utils.mjs — The session surface these helpers drive: configure it, then run one turn.
@@ -210,12 +211,12 @@ lib/
 │       ├── paths.mjs — Workspace path containment: the root resolver and the guards that keep every workspace path inside it.
 │       └── toolbox.mjs — Bind the built-in context, shell, and artifact tools to one workspace.
 ├── backends/ — Provider clients and public backend entrypoints
-│   ├── aai.mjs — Merci SDK 0.7.2 AAI (Anthropic AI)
+│   ├── aai.mjs — Merci SDK 0.7.2 AAI (Anthropic AI) Anthropic endpoint logic inspired by @anthropic-ai/sdk (Apache-2.0): https: …
 │   ├── adapters/ — Per-provider wire adapters shared by the backend clients
-│   │   ├── aai-adapter.mjs — AAI (Anthropic) backend adapter.
-│   │   ├── adapter-common.mjs — Shared helpers for the backend adapters (OAI / GAI / AAI).
-│   │   ├── gai-adapter.mjs — GAI (Google GenAI) backend adapter.
-│   │   └── oai-adapter.mjs — OAI (OpenAI-compatible) backend adapter.
+│   │   ├── aai-adapter.mjs — AAI (Anthropic) backend adapter. Anthropic endpoint logic inspired by @anthropic-ai/sdk (Apache-2.0): https:// …
+│   │   ├── adapter-common.mjs — Shared helpers for the backend adapters (one per wire standard).
+│   │   ├── gai-adapter.mjs — GAI (Google GenAI) backend adapter. Google GenAI endpoint logic inspired by @google/genai (Apache-2.0): https: …
+│   │   └── oai-adapter.mjs — OAI (OpenAI-compatible) backend adapter. OpenAI endpoint logic inspired by the openai npm package (Apache-2.0) …
 │   ├── decisions/
 │   │   ├── adapters/
 │   │   │   ├── decisions-common.mjs — Shared helpers for the decision wire adapters.
@@ -224,9 +225,9 @@ lib/
 │   │   │   └── openai.mjs — OpenAI Decisions wire adapter — `POST /v1/decisions`.
 │   │   ├── client.mjs — createDecisionsClient — the stateless judgment surface.
 │   │   └── index.mjs — Public surface of the decision (System One) client.
-│   ├── gai.mjs — Merci SDK 0.7.2 GAI (Google GenAI)
+│   ├── gai.mjs — Merci SDK 0.7.2 GAI (Google GenAI) Google GenAI endpoint logic inspired by @google/genai (Apache-2.0): https:/ …
 │   ├── media.mjs — Backend media-message factory — per-backend image/PDF user turns.
-│   ├── oai.mjs — Merci SDK 0.7.2 OAI
+│   ├── oai.mjs — Merci SDK 0.7.2 OAI OpenAI endpoint logic inspired by the openai npm package (Apache-2.0): https://www.npmjs.c …
 │   └── transport/
 │       ├── aai-client.mjs — Anthropic wire client rebuilt on the native fetch transport.
 │       ├── abort.mjs — Abort classification shared by the native OAI transport.
@@ -236,7 +237,7 @@ lib/
 │       ├── http.mjs — Native fetch transport for the shared fetch/SSE layer the OAI, Anthropic and Google connectors use.
 │       ├── oai-client.mjs — OAI wire client rebuilt on the native fetch transport.
 │       ├── options.mjs — The `transportOptions` validator every native connector shares.
-│       ├── sse.mjs — Shared server-sent-event line and frame reader for OAI, Anthropic, and Google transports.
+│       ├── sse.mjs — Shared server-sent-event line and frame reader shared by every backend transport.
 │       └── stream.mjs — Streaming helpers shared by the transport clients.
 ├── core/ — Foundation: constants, errors, events, prompts, loadable base
 │   ├── builtin-brand.mjs — The built-in tool tier is forged-proof against the DATA: SDK tool factories
@@ -329,12 +330,12 @@ lib/
 
 | Area | Files | Declared | Re-exported | Types | Responsibility |
 | --- | --- | --- | --- | --- | --- |
-| `core` | 35 | 217 | 4 | 31 | Foundation: constant tables, typed errors, events, prompt text, loadable component base |
+| `core` | 35 | 219 | 4 | 31 | Foundation: constant tables, typed errors, events, prompt text, loadable component base |
 | `messaging` | 6 | 40 | 14 | 26 | Unified message model, factories and per-backend history normalizers |
 | `backends` | 24 | 67 | 1 | 45 | Provider clients (OAI, GAI, AAI) and their protocol adapters |
 | `support` | 23 | 111 | 1 | 37 | Cross-cutting utilities: retry, timeouts, JSON, logger, limits |
 | `tools` | 13 | 52 | 37 | 41 | Tool system: execution, MCP client/server, A2A, shell, skills, context tools |
-| `agentic` | 147 | 793 | 246 | 524 | Orchestration: sessions, loops, planning, memory, state machine, web components |
+| `agentic` | 148 | 794 | 247 | 526 | Orchestration: sessions, loops, planning, memory, state machine, web components |
 | `root` | 1 | 5 | 220 | 3 | Public barrel that defines the package entry surface (lib/index.mjs) |
 
 ## 4. Symbols by area
@@ -486,7 +487,7 @@ lib/
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `TRUNCATION_MARKER` | const | `const TRUNCATION_MARKER = '…[truncated]'` | Appended to text the `max_error_message_chars` cap cut, so a cut diagnostic is never mistaken for the vendor's whole words. |
-| `TRANSPORT_LIMITS` | const | `const TRANSPORT_LIMITS = Object.freeze({ … })` |  |
+| `TRANSPORT_LIMITS` | const | `const TRANSPORT_LIMITS = Object.freeze({ jetbrains_header_timeout_ms: defineLimit({ e …` |  |
 
 #### `lib/core/constants/memory.mjs` — Memory-subsystem constants.
 
@@ -556,8 +557,8 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `ProviderType` | const | `const ProviderType = Object.freeze({ … })` | Every concrete provider the SDK can target. |
-| `PROVIDERS` | const | `const PROVIDERS = Object.freeze({ … })` | Descriptors keyed by ProviderType value. |
+| `ProviderType` | const | `const ProviderType = Object.freeze({ JETBRAINS: 'jetbrains', OPENROUTER: 'openrou …` | Every concrete provider the SDK can target. |
+| `PROVIDERS` | const | `const PROVIDERS = Object.freeze({ [ProviderType.JETBRAINS]: { id: ProviderType …` | Descriptors keyed by ProviderType value. |
 | `providerDescriptorFor` | function | `function providerDescriptorFor({ provider } = {})` |  |
 | `standardFor` | function | `function standardFor({ provider } = {})` |  |
 | `providersForStandard` | function | `function providersForStandard({ standard } = {})` |  |
@@ -589,7 +590,7 @@ lib/
 | `DEFAULT_ANTHROPIC_URL` | const | `const DEFAULT_ANTHROPIC_URL = 'https://api.anthropic.com'` | Default Anthropic base URL (the Messages API lives at `/v1/messages` under it). |
 | `DEFAULT_OPENCODE_URL` | const | `const DEFAULT_OPENCODE_URL = 'https://opencode.ai/zen/go/v1'` | Default opencode backend base URL. |
 | `ENV_FILE_RELATIVE_PATH` | const | `const ENV_FILE_RELATIVE_PATH = '../../secret.env'` | Path of the secret env file, relative to the config loader. |
-| `EnvKey` | const | `const EnvKey = { … }` | Canonical environment-variable names for every backend and its default model and tool-tier model. |
+| `EnvKey` | const | `const EnvKey = { JETBRAINS_TOKEN: 'JETBRAINS_TOKEN', OPENROUTER_API_KEY: 'O …` | Canonical environment-variable names for every backend and its default model and tool-tier model. |
 
 #### `lib/core/constants/shell-tool-lists.mjs` — Shell-tool command allow/block lists and truncation suffixes.
 
@@ -606,7 +607,7 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `StandardType` | const | `const StandardType = Object.freeze({ … })` | Every wire standard the SDK speaks. |
+| `StandardType` | const | `const StandardType = Object.freeze({ OAI: 'oai', AAI: 'aai', GAI: 'gai', JETBRAIN …` | Every wire standard the SDK speaks. |
 | `STANDARDS` | const | `const STANDARDS = Object.freeze({ [StandardType.OAI]: { id: StandardType.OAI, …` | Descriptors keyed by StandardType value. |
 | `standardDescriptorFor` | function | `function standardDescriptorFor({ standard } = {})` |  |
 
@@ -736,10 +737,12 @@ lib/
 | `getDagWorkflowPlanSchema` | function | `function getDagWorkflowPlanSchema()` | Zod schema for the initial DAG plan (min 2 steps). |
 | `getDagWorkflowReplanSchema` | function | `function getDagWorkflowReplanSchema()` | Replan schema — the plan schema with the step floor relaxed to one. |
 | `getDagWorkflowEvalSchema` | function | `function getDagWorkflowEvalSchema()` | Zod schema for per-step verification output (replan decision). |
+| `getDagPlanEvalSchema` | function | `function getDagPlanEvalSchema()` | Zod schema for the plan-level evaluator (PL2b). |
+| `DAG_PLAN_EVAL_PROMPT` | function | `const DAG_PLAN_EVAL_PROMPT = ({ plan, progress, objective = null, context = null }) => => …` | Builds the plan-level evaluator prompt: the whole plan, where the run is, and the objective. |
 | `DAG_WORKFLOW_PLAN_PROMPT` | function | `const DAG_WORKFLOW_PLAN_PROMPT = ({ objective, toolsList }) => => …` | Builds the initial plan-decomposition prompt. |
 | `escapeUntrustedFence` | function | `const escapeUntrustedFence = ({ value }) => => …` | Escapes closing `<untrusted_*>` fence tags inside untrusted prompt interpolations. |
 | `wrapUntrusted` | function | `const wrapUntrusted = ({ tag, content }) => { … }` | Wraps untrusted text inside an `<untrusted_*>` XML fence after escaping any embedded closing fence tags so attacker content cannot break out. |
-| `DAG_WORKFLOW_EVAL_PROMPT` | function | `const DAG_WORKFLOW_EVAL_PROMPT = ({ stepId, output, context, objective = null }) => => …` | Builds the per-step verification prompt. |
+| `DAG_WORKFLOW_EVAL_PROMPT` | function | `const DAG_WORKFLOW_EVAL_PROMPT = ({ stepId, output, context, objective = null, successCriteria = [] }) => => …` | Builds the per-step verification prompt. |
 | `DAG_WORKFLOW_REPLAN_PROMPT` | function | `const DAG_WORKFLOW_REPLAN_PROMPT = ({ objective, failedStepId, failureReason, currentOutputs }) => => …` | Builds the self-healing replan prompt for a failed or drifted execution. |
 
 #### `lib/core/prompts/memory.mjs` — Cognitive memory prompts (distillation + per-step memory block).
@@ -843,21 +846,21 @@ lib/
 
 ### 4.3 `backends` — Provider clients (OAI, GAI, AAI) and their protocol adapters
 
-#### `lib/backends/aai.mjs` — Merci SDK 0.7.2 AAI (Anthropic AI)
+#### `lib/backends/aai.mjs` — Merci SDK 0.7.2 AAI (Anthropic AI) Anthropic endpoint logic inspired by @anthropic-ai/sdk (Apache-2.0): https: …
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `ChatSession` | class | `class ChatSession extends BaseChatSession` | Manages a chat session with an Anthropic LLM. |
 | `MerciClient` | class | `class MerciClient extends EventEmitter` | Main Merci SDK client for Anthropic. |
 
-#### `lib/backends/adapters/aai-adapter.mjs` — AAI (Anthropic) backend adapter.
+#### `lib/backends/adapters/aai-adapter.mjs` — AAI (Anthropic) backend adapter. Anthropic endpoint logic inspired by @anthropic-ai/sdk (Apache-2.0): https:// …
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `aaiCitation` | function | `function aaiCitation({ citation })` | Maps an Anthropic citation onto the unified citation shape (`{ uri, title, text }`). |
 | `aaiAdapter` | const | `const aaiAdapter = { vendorName: 'AAI', /** * Builds the Anthropic messages req …` | AAI backend adapter — implements the shared adapter contract for the agentic loop: request building, vendor stream execution, stream consumption, and tool-call extraction / formatting. |
 
-#### `lib/backends/adapters/adapter-common.mjs` — Shared helpers for the backend adapters (OAI / GAI / AAI).
+#### `lib/backends/adapters/adapter-common.mjs` — Shared helpers for the backend adapters (one per wire standard).
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
@@ -874,14 +877,14 @@ lib/
 | `warnSession` | function | `function warnSession({ session, provider, standard, model, parameter, message })` | Emits a session parameter-warning, defaulting the provider to the adapter's own when the session carries none. |
 | `embedWithLifecycle` | function | `async function embedWithLifecycle({ emitter = null, provider, model, input, signal = null, retryPolicy = null, extraPayload = null, execute, isUnsupported = null, })` | Runs an embedding operation with unified lifecycle telemetry (`EMBED_START` / `EMBED_FINISH` / `EMBED_ERROR`), optional retry policy, all-zero vector warning, and unsupported-status soft-fail (returning `null`). |
 
-#### `lib/backends/adapters/gai-adapter.mjs` — GAI (Google GenAI) backend adapter.
+#### `lib/backends/adapters/gai-adapter.mjs` — GAI (Google GenAI) backend adapter. Google GenAI endpoint logic inspired by @google/genai (Apache-2.0): https: …
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `groundingCitations` | function | `function groundingCitations({ grounding })` | Maps Gemini's `groundingMetadata` onto the unified citation shape (`{ uri, title, text }`). |
 | `gaiAdapter` | const | `const gaiAdapter = { vendorName: 'GAI', /** * Builds the Gemini generateContent …` | GAI backend adapter — implements the shared adapter contract for the agentic loop: request building, vendor stream execution, stream consumption, and tool-call extraction / formatting. |
 
-#### `lib/backends/adapters/oai-adapter.mjs` — OAI (OpenAI-compatible) backend adapter.
+#### `lib/backends/adapters/oai-adapter.mjs` — OAI (OpenAI-compatible) backend adapter. OpenAI endpoint logic inspired by the openai npm package (Apache-2.0) …
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
@@ -929,7 +932,7 @@ lib/
 | --- | --- | --- | --- |
 | `createDecisionsClient` | function | ↩ `lib/backends/decisions/client.mjs` | Creates the decision client for one provider. |
 
-#### `lib/backends/gai.mjs` — Merci SDK 0.7.2 GAI (Google GenAI)
+#### `lib/backends/gai.mjs` — Merci SDK 0.7.2 GAI (Google GenAI) Google GenAI endpoint logic inspired by @google/genai (Apache-2.0): https:/ …
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
@@ -942,7 +945,7 @@ lib/
 | --- | --- | --- | --- |
 | `createUnifiedMediaMessages` | function | `async function createUnifiedMediaMessages({ provider, prompt, imagePath })` | Creates a user turn carrying an image or PDF plus a prompt, per-backend shaped (GAI/AAI/OAI embed base64 data — a PDF becomes an Anthropic `document` block / an OpenAI `file` part). |
 
-#### `lib/backends/oai.mjs` — Merci SDK 0.7.2 OAI
+#### `lib/backends/oai.mjs` — Merci SDK 0.7.2 OAI OpenAI endpoint logic inspired by the openai npm package (Apache-2.0): https://www.npmjs.c …
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
@@ -1012,7 +1015,7 @@ lib/
 | --- | --- | --- | --- |
 | `readTransportOptions` | function | `function readTransportOptions({ value } = {})` | Validates `options.transportOptions`. |
 
-#### `lib/backends/transport/sse.mjs` — Shared server-sent-event line and frame reader for OAI, Anthropic, and Google transports.
+#### `lib/backends/transport/sse.mjs` — Shared server-sent-event line and frame reader shared by every backend transport.
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
@@ -1414,7 +1417,7 @@ lib/
 | `raceWithAbort` | function | `function raceWithAbort({ promise, signal })` | ignores the signal can no longer wedge the whole tool round. |
 | `withToolTimeout` | function | `function withToolTimeout({ promise, timeoutMs = null, signal = null })` | Caps a tool call that outlives its budget. |
 | `flattenContent` | function | `function flattenContent({ result })` | string the other tool families produce. |
-| `executeTools` | function | `async function executeTools({ toolCalls, toolLibrary, signal, emitter = null, runContext = null, approval = null, journal = null, boundary = null, hooks = null, toolTimeoutMs = null, maxParallelTools = null, permissionMode = 'default' })` | `{ id, tool_call_id, name, success, result\|error }` envelope; tool errors are returned (not thrown), while AbortError rethrows as cancellation. |
+| `executeTools` | function | `async function executeTools({ toolCalls, toolLibrary, signal, emitter = null, runContext = null, approval = null, journal = null, boundary = null, hooks = null, toolTimeoutMs = null, maxParallelTools = null, permissionMode = 'default', spillOutput = null })` | `{ id, tool_call_id, name, success, result\|error }` envelope; tool errors are returned (not thrown), while AbortError rethrows as cancellation. |
 
 ### 4.6 `agentic` — Orchestration: sessions, loops, planning, memory, state machine, web components
 
@@ -1532,7 +1535,7 @@ lib/
 | `validateDeliverable` | function | `async function validateDeliverable({ session, content, onEvent, correctionPrefix = DEFAULT_SCHEMA_CORRECTION_PREFIX })` | Validates a final assistant deliverable against `session._outputSchema` when configured, emitting `EVENTS.STEP.SCHEMA_VALIDATION_FAILED` and building a corrective prompt on failure. |
 | `streamedCharsByError` | const | `const streamedCharsByError = new WeakMap()` | The characters a step streamed before it threw, carried outside the error object: a caller's error may be frozen or non-extensible, and annotating it must never turn into a TypeError inside the failure path. |
 | `streamedCharsOf` | function | `function streamedCharsOf({ err } = {})` | The streamed size the drain recorded for this error, or `null` when the error did not come through `drainStepWithHooks` (a synchronous step() throw). |
-| `drainStepWithHooks` | function | `async function drainStepWithHooks({ gen, tools, onEvent, signal, emitter = null, runContext = null, approval = null, journal = null, boundary = null, hooks = null, toolTimeoutMs = null, maxParallelTools = null, permissionMode = 'default', onBeforeTools = null, onToolsCommitted = null })` | Drains a step generator, executes tool requests with hooks/approvals/journal, and aggregates usage across the step's events into `result.usage` so the loop and compaction have real token data. |
+| `drainStepWithHooks` | function | `async function drainStepWithHooks({ gen, tools, onEvent, signal, emitter = null, runContext = null, approval = null, journal = null, boundary = null, hooks = null, toolTimeoutMs = null, maxParallelTools = null, spillOutput = null, permissionMode = 'default', onBeforeTools = null, onToolsCommitted = null })` | Drains a step generator, executes tool requests with hooks/approvals/journal, and aggregates usage across the step's events into `result.usage` so the loop and compaction have real token data. |
 | `stepAgentic` | function | `async function* stepAgentic({ session, messages, options = {} })` | Executes a single agentic step generator, triggering memory distillation when the step completes. |
 | `defaultDisplay` | function | `function defaultDisplay({ also, stream = 'debug' } = {})` | Returns the default display `{ onEvent }` for runAgenticLoop consumers: thinking via the logger, text/tool deltas to stdout (the first text delta of each turn is prefixed with `Assistant > ` so the answer is labelled exactly once), newline on stream_end. |
 
@@ -2610,6 +2613,7 @@ lib/
 | `WorkflowPlanner` | class | ↩ `lib/agentic/planning/planner.mjs` | LLM DAG planner: produces the step plan and the self-healing replan. |
 | `WorkflowExecutor` | class | ↩ `lib/agentic/planning/executor.mjs` | Executes a DAG of steps to completion, emitting `workflow:*` events on its EventEmitter. |
 | `WorkflowEvaluator` | class | ↩ `lib/agentic/planning/evaluator.mjs` | Structured LLM verifier for completed workflow steps. |
+| `PlanEvaluator` | class | ↩ `lib/agentic/planning/plan-evaluator.mjs` |  |
 | `Plan` | class | ↩ `lib/agentic/planning/plan.mjs` | One plan, two executor views. |
 | `PLAN_VERSION` | const | ↩ `lib/agentic/planning/plan.mjs` |  |
 | `TaskState` | class | ↩ `lib/agentic/planning/task-state.mjs` | The serializable state of one workflow (DAG) run. |
@@ -2619,6 +2623,12 @@ lib/
 | `unwrapCheckpoint` | function | ↩ `lib/agentic/planning/checkpoint.mjs` | Reads a checkpoint envelope back out of a saved record. |
 | `saveCheckpoint` | function | ↩ `lib/agentic/planning/checkpoint.mjs` | Saves a tagged checkpoint through a session store. |
 | `restoreCheckpoint` | function | ↩ `lib/agentic/planning/checkpoint.mjs` | Restores a checkpoint of the expected kind. |
+
+#### `lib/agentic/planning/plan-evaluator.mjs` — PlanEvaluator — the plan-level plan → evaluate → replan gate.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `PlanEvaluator` | class | `class PlanEvaluator` |  |
 
 #### `lib/agentic/planning/plan-patch.mjs` — Plan patches — a replan edits the plan instead of replacing it.
 
@@ -3106,8 +3116,8 @@ _No exports._
 | --- | --- | --- | --- |
 | `renderFailure` | function | `function renderFailure({ err })` | The typed error a failed render reports, and its stable base reason. |
 | `parseTemplate` | function | `function parseTemplate({ template, maxDepth = WORKFLOW_POLICY_DEFAULTS.maxTemplateDepth } = {})` | Parses a prompt template once. |
-| `renderParsedTemplate` | function | `function renderParsedTemplate({ ast, issue, attempt = null, maxRenderedChars = WORKFLOW_POLICY_DEFAULTS.maxRenderedChars } = {})` | Renders a parsed template for one item. |
-| `renderPromptTemplate` | function | `function renderPromptTemplate({ template, issue, attempt = null, maxRenderedChars = WORKFLOW_POLICY_DEFAULTS.maxRenderedChars, maxDepth = WORKFLOW_POLICY_DEFAULTS.maxTemplateDepth } = {})` | Parses and renders in one call. |
+| `renderParsedTemplate` | function | `function renderParsedTemplate({ ast, issue, attempt = null, lastFailure = null, maxRenderedChars = WORKFLOW_POLICY_DEFAULTS.maxRenderedChars } = {})` | Renders a parsed template for one item. |
+| `renderPromptTemplate` | function | `function renderPromptTemplate({ template, issue, attempt = null, lastFailure = null, maxRenderedChars = WORKFLOW_POLICY_DEFAULTS.maxRenderedChars, maxDepth = WORKFLOW_POLICY_DEFAULTS.maxTemplateDepth } = {})` | Parses and renders in one call. |
 
 #### `lib/agentic/workflow-policy/watch.mjs` — Debounced `fs.watch` wrapper for the workflow file.
 
@@ -3905,7 +3915,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `Session` | `{Object}` | `lib/agentic/agentic-core.mjs` |
 | `UsageState` | `{Object}` | `lib/agentic/agentic-core.mjs` |
 | `LoopOptions` | `{Object}` | `lib/agentic/agentic-core.mjs` |
-| `LoopSession` | `{Session & { _jaiSpec?: unknown, _parameters?: unknown, _lastRunUsage?: import('./agentic-budget.mjs').UsageSnapshotRecord, _lastRunCitations?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunSources?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunTruncated?: boolean, _lastRunTruncatedBy?: string\|null, _lastRunContentFiltered?: boolean, _lastRunFallbackKind?: string\|null, withParameters?: (arg0: {params: (b: {reasoningEffort: (arg0: {v: string}) => unknown}) => unknown}) => unknown, getSystemMessage?: () => string, _requestTools?: () => unknown, _hooks?: import('../core/hooks.mjs').HookRegistry\|null, _apiObserver?: import('../support/api-observer.mjs').ApiObserver\|null, _toolTimeoutMs?: number\|null, _maxParallelTools?: number\|null, _permissionRules?: {mode?: 'default'\|'acceptEdits'\|'bypassPermissions'}\|null, }}` | `lib/agentic/agentic-core.mjs` |
+| `LoopSession` | `{Session & { _jaiSpec?: unknown, _parameters?: unknown, _lastRunUsage?: import('./agentic-budget.mjs').UsageSnapshotRecord, _lastRunCitations?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunSources?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunTruncated?: boolean, _lastRunTruncatedBy?: string\|null, _lastRunContentFiltered?: boolean, _lastRunFallbackKind?: string\|null, withParameters?: (arg0: {params: (b: {reasoningEffort: (arg0: {v: string}) => unknown}) => unknown}) => unknown, getSystemMessage?: () => string, _requestTools?: () => unknown, _hooks?: import('../core/hooks.mjs').HookRegistry\|null, _apiObserver?: import('../support/api-observer.mjs').ApiObserver\|null, _toolTimeoutMs?: number\|null, _maxParallelTools?: number\|null, _permissionRules?: {mode?: 'default'\|'acceptEdits'\|'bypassPermissions'}\|null, _toolSpill?: ((arg0: {name: string, content: string}) => Promise<string>)\|null, }}` | `lib/agentic/agentic-core.mjs` |
 | `RunState` | `{UsageState & { steps: number, truncated: boolean, truncatedBy: 'length'\|'premature_end'\|null, contentFiltered: boolean, hadStreamError: boolean, exhausted: string\|null, citations: Array<import('./agentic-budget.mjs').ProvenanceItem>, sources: Array<import('./agentic-budget.mjs').ProvenanceItem>, _provenanceKeys: Set<string>, judgedOutputRows: Set<MessageRow>, }}` | `lib/agentic/agentic-core.mjs` |
 | `RunUsage` | `{UsageState & { estTokens: number, budgetNoticeEmitted: boolean, reasoningLowered: boolean, }}` | `lib/agentic/agentic-core.mjs` |
 | `StepFinalState` | `{Object}` | `lib/agentic/agentic-core.mjs` |
@@ -4209,6 +4219,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `WorkflowUsageBinding` | `{{host: WorkflowExecutor, hostSink: ((usage: WorkflowUsageReport) => void)\|null}}` | `lib/agentic/planning/executor.mjs` |
 | `StateSchema` | `{{safeParse: Function}}` | `lib/agentic/planning/graph-utils.mjs` |
 | `LeafRecord` | `{Object}` | `lib/agentic/planning/graph-utils.mjs` |
+| `PlanEvaluatorOptions` | `{Object}` | `lib/agentic/planning/plan-evaluator.mjs` |
 | `PlanPatchNode` | `{Partial<Omit<import('./executor.mjs').WorkflowStep, 'dependencies'>> & {dependencies?: string[]\|null}}` | `lib/agentic/planning/plan-patch.mjs` |
 | `PlanPatchOp` | `{Object}` | `lib/agentic/planning/plan-patch.mjs` |
 | `PlanPatch` | `{Object}` | `lib/agentic/planning/plan-patch.mjs` |
@@ -4227,6 +4238,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `AttemptParked` | `{Object}` | `lib/agentic/scheduler/attempt-store.mjs` |
 | `AttemptInFlight` | `{Object}` | `lib/agentic/scheduler/attempt-store.mjs` |
 | `AttemptRecord` | `{Object}` | `lib/agentic/scheduler/attempt-store.mjs` |
+| `AttemptLastFailure` | `{Object}` | `lib/agentic/scheduler/attempt-store.mjs` |
 | `AttemptStore` | `{Object}` | `lib/agentic/scheduler/attempt-store.mjs` |
 | `ClaimStore` | `{Object}` | `lib/agentic/scheduler/claims.mjs` |
 | `ClaimRecord` | `{Object}` | `lib/agentic/scheduler/claims.mjs` |
@@ -4405,11 +4417,11 @@ Counts of relative import/re-export specifiers between top-level areas. This is 
 
 | From → To | Imports |
 | --- | --- |
-| `agentic → core` | 288 |
-| `agentic → support` | 127 |
+| `agentic → core` | 291 |
+| `agentic → support` | 128 |
 | `tools → core` | 44 |
 | `root → agentic` | 39 |
-| `agentic → messaging` | 32 |
+| `agentic → messaging` | 33 |
 | `backends → core` | 32 |
 | `backends → support` | 32 |
 | `support → core` | 29 |

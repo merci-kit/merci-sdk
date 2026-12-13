@@ -28,12 +28,12 @@ const SMALL_SCHEMA = { type: 'object', properties: { a: { type: 'string' } } };
 const { z } = await import('zod');
 const CASES = new Function('SMALL_SCHEMA', 'z', `return ${casesSource.replace('export const CASES =', '')};`)(SMALL_SCHEMA, z);
 
-const STANDARDS = [StandardType.OAI, StandardType.AAI, StandardType.GAI, StandardType.JAI];
+const STANDARDS = [StandardType.OAI, StandardType.AAI, StandardType.GAI, StandardType.JETBRAINS];
 const PROVIDER_FOR_STANDARD = {
     [StandardType.OAI]: ProviderType.OPENAI,
     [StandardType.AAI]: ProviderType.ANTHROPIC,
     [StandardType.GAI]: ProviderType.GOOGLE_GENAI,
-    [StandardType.JAI]: ProviderType.JAI,
+    [StandardType.JETBRAINS]: ProviderType.JETBRAINS,
 };
 
 function executeCase({ id, standard }) {
@@ -54,7 +54,7 @@ function executeCase({ id, standard }) {
             oai: JSON.stringify(buildParameterMapForOai({ spec })),
             aai: JSON.stringify(buildParameterMapForAai({ spec })),
             gai: JSON.stringify(buildParameterMapForGai({ spec })),
-            jai: JSON.stringify(buildParameterMapForJai({ spec }))
+            jetbrains: JSON.stringify(buildParameterMapForJai({ spec }))
         }
     };
 }
@@ -78,7 +78,7 @@ const STANDARD_FOR_PROVIDER = {
     [ProviderType.OPENAI]: StandardType.OAI,
     [ProviderType.ANTHROPIC]: StandardType.AAI,
     [ProviderType.GOOGLE_GENAI]: StandardType.GAI,
-    [ProviderType.JAI]: StandardType.JAI,
+    [ProviderType.JETBRAINS]: StandardType.JETBRAINS,
 };
 for (const id of Object.keys(expected)) {
     const migrated = {};

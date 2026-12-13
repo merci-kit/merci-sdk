@@ -1,6 +1,6 @@
 {
   "name": "merci-sdk",
-  "version": "0.28.0",
+  "version": "0.29.0",
   "description": "Merci SDK - Agentic SDK for OpenAI, Gemini and Anthropic compatible endpoints",
   "type": "module",
   "main": "lib/index.mjs",
@@ -125,7 +125,8 @@
     "README.md",
     "LICENSE",
     "TRADEMARK.md",
-    "secret.env.example"
+    "secret.env.example",
+    "THIRD-PARTY-NOTICES.md"
   ],
   "sideEffects": false,
   "scripts": {

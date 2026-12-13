@@ -25,9 +25,9 @@
  *
  * The two caching knobs get a second proof, because "kept" is not the same as
  * "on the wire": each one is either ON THE WIRE — the vendor request carries
- * it (`prompt_cache_key` on OpenAI, `parameters.promptCacheKey` on
- * JAI, a `cache_control` breakpoint on Anthropic) — or REPORTED as
- * ignored (`parameter_warning` from the parameter builder,
+ * it (`prompt_cache_key` on OpenAI, `parameters.promptCacheKey` on a
+ * nested-parameter backend, a `cache_control` breakpoint on Anthropic) — or
+ * REPORTED as ignored (`parameter_warning` from the parameter builder,
  * `session:params_filtered` from the vendor profile filter). Never dropped
  * silently, either way.
  *
@@ -61,10 +61,11 @@ const MAX_TOOL_ROUNDS = 3;
 
 /**
  * The prompt-caching knobs and where each one lands on the wire. The wire
- * NAME differs per vendor — OpenAI takes `prompt_cache_key`, JAI takes
- * `parameters.promptCacheKey`, Anthropic marks a `cache_control` breakpoint —
- * so the check looks the names up in the captured request body instead of one
- * fixed path. `value` is what the knob must carry on the wire.
+ * NAME differs per vendor — OpenAI takes `prompt_cache_key`, a
+ * nested-parameter backend takes `parameters.promptCacheKey`, Anthropic marks
+ * a `cache_control` breakpoint — so the check looks the names up in the
+ * captured request body instead of one fixed path. `value` is what the knob
+ * must carry on the wire.
  */
 const CACHE_KNOBS = [
     { name: 'cachePoints', wire: ['cache_control', 'cachePoints', 'CACHE_POINTS'], value: 'ephemeral' },
@@ -86,7 +87,7 @@ function check({ name, passed, detail }) {
 
 /**
  * The captured vendor request body: the OpenAI/Anthropic adapters report it
- * as `params` (an object), the JAI transport as `body` (a JSON string).
+ * as `params` (an object), the backend HTTP client as `body` (a JSON string).
  * @param {{raw: any}} arg0
  * @returns {any} the parsed body, or null when there is none
  */

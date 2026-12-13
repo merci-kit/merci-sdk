@@ -1,3 +1,4 @@
+<!-- d10-allow-credit: the changelog names the gateway provider id and its env keys. -->
 # Changelog
 
 All notable changes to this project are documented in this file.
@@ -6,6 +7,71 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.29.0] - 2026-12-13
+
+### Added
+
+- **Completion contracts.** `run({ contract })` and
+  `session.withContract({ criteria, judge, maxRetries, review })` gate the final
+  answer: host criteria and an optional judge (or one self-review turn) run
+  before a result is accepted, a failure is fed back with its evidence and
+  retried within `maxRetries`, and a rejected draft is never shipped as the
+  cached answer. Failures surface as `CONTRACT_VERIFY_FAIL`.
+- **Lossless tool spill.** An oversized text tool result is written to the
+  workspace and the model receives a head+tail excerpt plus the file path,
+  instead of a silently truncated middle.
+- **Scheduler progress and retries.** Attempt settlement compares progress
+  fingerprints (`stateFingerprint` / `compareProgress`); a repeated answer that
+  makes no progress no longer counts as success. Results report
+  `completedSteps`, a retry prompt carries the previous failure's taxonomy
+  (`lastFailure`), and an attempt can set `maxIterations` and a contract.
+- **Orchestration.** `agent.max_turns` is the one turn cap for the agentic, DAG
+  and discussion engines (live on reload); a host model always wins, with an
+  `ENGINE_MODEL_IGNORED` warning when WORKFLOW.md names another; and
+  `PlanEvaluator` is exported from `merci-sdk/planning`.
+- **Third-party attribution.** `THIRD-PARTY-NOTICES.md` and
+  `lib/backends/jai-vendor/NOTICE.md` ship in the tarball.
+
+### Changed
+
+- **Breaking:** the gateway provider is `jetbrains` now (`ProviderType.JETBRAINS`,
+  standard `jetbrains`). Its env keys are `JETBRAINS_TOKEN`, `JETBRAINS_BASE_URL`,
+  `DEFAULT_JETBRAINS_MODEL`, `DEFAULT_JETBRAINS_TOOL_MODEL`,
+  `DEFAULT_JETBRAINS_EMBEDDING_DIMENSIONS`, `JETBRAINS_HEADER_TIMEOUT_MS`,
+  `JETBRAINS_CONNECT_TIMEOUT_MS` and `JETBRAINS_TOKEN_REFRESH_SKEW_MS`; the
+  former `jai` / `JAI_*` names are no longer read. The runtime-only subpath
+  `merci-sdk/jai` and the `lib/backends/jai*` file names are unchanged.
+- **The gateway no longer advertises PDF media.** A PDF is sent as images on
+  that provider instead of a `document`/`file` part.
+- Orchestration errors propagate `nonRetryable`.
+- The provider guide, limits, orchestration, operator, workflow-policy and
+  platform reference pages, the agent skill and the generated site and API
+  reference match the code.
+
+### Fixed
+
+- **Live example sweep.** 04, 10, 15, 16, 23, 24 and 26 pass across providers:
+  a provider without a decision wire records `SKIP`, PDF falls back to images,
+  an output length above the profile's cap is clamped at request build, loopback
+  MCP/A2A children get an explicit approval opt-out, and evals accept
+  credit-only usage.
+- `secret.env.example` lists `jetbrains` among the provider values.
+
+### Removed
+
+- Twelve unused limit declarations (the retired workflow-runner keys,
+  `orchestration_ring_fallback` and `upstream_inline_chars`); the limits doc now
+  counts 315 bounded numbers.
+
+### Compatibility
+
+- One breaking change: the gateway provider/standard rename above and the
+  dropped `jai` / `JAI_*` spellings. Update `PROVIDER`, the env keys and any
+  `ProviderType.JAI` / `StandardType.JAI` reference. `merci-sdk/jai` remains a
+  valid import.
+- Everything else is additive or a behaviour fix; no other public export,
+  option, event or limit constant is removed.
 
 ## [0.28.0] - 2026-12-08
 
@@ -2635,7 +2701,8 @@ therefore starts here.
 - The tool output cap bounds a result of any shape, so a runaway tool cannot
   push an unbounded payload into the model's context.
 
-[Unreleased]: https://github.com/merci-kit/merci-sdk/compare/v0.28.0...HEAD
+[Unreleased]: https://github.com/merci-kit/merci-sdk/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.29.0
 [0.28.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.28.0
 [0.27.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.27.0
 [0.26.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.26.0

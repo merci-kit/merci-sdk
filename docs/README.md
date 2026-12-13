@@ -1,11 +1,11 @@
-# Merci SDK v0.28.0
+# Merci SDK v0.29.0
 
 [![View on GitHub](https://img.shields.io/badge/View%20on-GitHub-blue?logo=github)](https://github.com/merci-kit/merci-sdk/)
-[![Version](https://img.shields.io/badge/version-0.28.0-blue)](package.json)
+[![Version](https://img.shields.io/badge/version-0.29.0-blue)](package.json)
 
 **Unified, fluent, multi-provider and multi-standard agentic SDK for Node.js. Minimal dependencies. Streaming, function calling, persistent memory, DAG workflows, and multi-agent swarms.**
 
-Merci SDK covers three API standards (`oai`, `aai`, `gai`) over seven providers: **OpenAI**, **Anthropic Claude**, **Google Gemini**, **Google Vertex AI**, **OpenRouter**, **OpenCode**, and **Local Stack**.
+Merci SDK covers four API standards (`oai`, `aai`, `gai`, `jetbrains`) over eight providers: **OpenAI**, **Anthropic Claude**, **Google Gemini**, **Google Vertex AI**, **JetBrains**, **OpenRouter**, **OpenCode**, and **Local Stack**.
 
 ---
 
@@ -329,6 +329,8 @@ Visit the interactive web documentation in the `docs/` folder:
 ---
 
 ## 📜 License and commercial services
+
+Third-party attributions live in [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md).
 
 The TypeScript/JavaScript SDK is released under Apache 2.0. © 2026 Lukáš
 Michna (Mobeetle).

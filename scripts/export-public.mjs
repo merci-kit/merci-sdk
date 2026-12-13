@@ -37,7 +37,7 @@ const REMOTE_PATTERN = /(^|[/:])merci-kit\/merci-sdk(\.git)?$/;
 /** Top-level entries that are published. Everything else stays local. */
 const PUBLIC_PATHS = new Set([
     '.github', '.gitignore', 'CHANGELOG.md', 'GUIDELINES.md', 'LICENSE', 'README.md',
-    'STRUCTURE.md', 'TRADEMARK.md', 'docs', 'examples', 'lib', 'package.json',
+    'STRUCTURE.md', 'THIRD-PARTY-NOTICES.md', 'TRADEMARK.md', 'docs', 'examples', 'lib', 'package.json',
     'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'scripts', 'secret.env.example',
     'skills', 'tsconfig.build.json', 'tsconfig.json', 'types',
 ]);

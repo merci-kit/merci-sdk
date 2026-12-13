@@ -24,7 +24,7 @@
  */
 import { EventEmitter } from 'node:events';
 import {
-    AbortedError, BackendError, ProviderType, EVENTS, EventEmitterApiObserver, MerciEventEmitter,
+    AbortedError, BackendError, EVENTS, EventEmitterApiObserver, MerciEventEmitter,
     PHASES, RunContext, STOP, createHooks, enterPhase,
     initializeClient, isAbortError, loadCredentials, log, stampEvent, stampStreamEvent, wrapError,
 } from 'merci-sdk';
@@ -134,16 +134,16 @@ async function main() {
     const apiCall = trail.find((e) => e.event === EVENTS.CLIENT.API_REQUEST);
     log.list({ title: 'event trail · event · runId · parentRunId', items: trail.map((e) => `${e.event} · ${short(e.runId)} · ${short(e.parentRunId)}`) });
     check({ name: 'root run has parentRunId=null', passed: Boolean(root) && root?.parentRunId === null, detail: `runId=${short(root?.runId)}` });
-    const apiObserverStamped = provider !== ProviderType.JAI;
     check({ name: 'run-scoped events carry the run correlation', passed: Boolean(root && stepChild) && root?.parentRunId === null && stepChild?.parentRunId === root?.runId, detail: `run=${short(root?.runId)} step=${short(stepChild?.runId)} parent=${short(stepChild?.parentRunId)}` });
+    // api events are emitted with the ambient run context, so their runId is
+    // the step's or the run's — never absent, never another run's.
     check({
-        name: apiObserverStamped ? 'api events are children of the step run' : 'JAI transport api events carry no runId (documented exception)',
-        passed: Boolean(apiCall) && (apiObserverStamped ? apiCall?.runId === stepChild?.runId : apiCall?.runId == null),
-        detail: `api=${short(apiCall?.runId)} step=${short(stepChild?.runId)}`,
+        name: 'api events correlate to the run tree',
+        passed: Boolean(apiCall) && apiCall?.runId != null && (apiCall?.runId === stepChild?.runId || apiCall?.runId === root?.runId),
+        detail: `api=${short(apiCall?.runId)} step=${short(stepChild?.runId)} run=${short(root?.runId)}`,
     });
     const runScoped = trail.filter((e) => !e.event.startsWith('api_'));
-    check({ name: 'every run-scoped tracked event carries a runId', passed: runScoped.length > 0 && runScoped.every((e) => typeof e.runId === 'string'), detail: `${trail.length} event(s); api stamped=${apiObserverStamped}` });
-    if (!apiObserverStamped) log.condition({ label: 'correlation', branch: 'JAI transport exception', why: 'api_request/api_response are emitted by the JAI HTTP client without a run context; run/session events are stamped' });
+    check({ name: 'every run-scoped tracked event carries a runId', passed: runScoped.length > 0 && runScoped.every((e) => typeof e.runId === 'string'), detail: `${trail.length} event(s)` });
     check({ name: 'the live run answered', passed: answer.trim().length > 0, detail: log.truncate({ text: answer.trim(), n: 80 }) });
 
     // ── 5 · a custom observer on a live session ──────────────────────────────
