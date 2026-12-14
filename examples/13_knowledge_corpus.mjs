@@ -39,7 +39,7 @@
  * Run: `node examples/13_knowledge_corpus.mjs`
  * Needs: `PROVIDER` plus its credentials in `secret.env`.
  *
- * @version 0.29.0
+ * @version 0.30.0
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -8,6 +8,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-14
+
+### Added
+
+- **BM25 as a lexical channel.** `withBM25()` is the friendly name for
+  `withKnowledge({ lexical: 'bm25', ... })`: the same graph, store and
+  `knowledge_query`/`knowledge_patch` tools, ranked by BM25 instead of the
+  coverage score. The default channel is unchanged, so the seed order is
+  untouched.
+- **`bm25Scorer()`** ships the scorer factory the migration guide previously
+  asked callers to hand-write, with `k1`/`b`, folded n-grams, `phrasesOnly`, a
+  bound `query` and custom `fields`.
+- **`bm25GraphScores()` and `HAYSTACK_FIELDS`** exported from
+  `merci-sdk/knowledge`; the query index now carries term frequencies and
+  per-node lengths, so BM25 needs no second pass over the text.
+- **`paths` shorthand** seeds the document surface for `withBM25` and
+  `withKnowledge`.
+- **Example 37** (offline): the rank flip, the corpus answer, folded bigrams
+  and the retired-node boundary; example 12 demonstrates the live channel.
+
+### Changed
+
+- Retired nodes (`status: 'deprecated'` or `supersededBy`) never score unless
+  `includeDeprecated` is passed.
+- A variant tokenisation (fold, n-grams, custom fields) is cached per graph and
+  option tuple, so a step-scoped BM25 block no longer rebuilds the corpus index
+  on every turn.
+
+### Compatibility
+
+- Additive: no existing export, option, event or limit constant changed. The
+  default `lexical: 'overlap'` channel keeps the shipped ranking contract.
+
 ## [0.29.0] - 2026-12-13
 
 ### Added
@@ -2701,7 +2734,8 @@ therefore starts here.
 - The tool output cap bounds a result of any shape, so a runaway tool cannot
   push an unbounded payload into the model's context.
 
-[Unreleased]: https://github.com/merci-kit/merci-sdk/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/merci-kit/merci-sdk/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.30.0
 [0.29.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.29.0
 [0.28.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.28.0
 [0.27.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.27.0

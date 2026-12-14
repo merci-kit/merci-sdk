@@ -2,7 +2,7 @@
 
 # Merci SDK — Example → SDK symbol map
 
-> 34 demo modules (numbered examples + server children), 361 public symbols. Generated from the current `examples/*.mjs` by `scripts/build-example-map.mjs`.
+> 34 demo modules (numbered examples + server children), 362 public symbols. Generated from the current `examples/*.mjs` by `scripts/build-example-map.mjs`.
 > Every example here is **live** (it needs a backend); deterministic, backend-free proofs are tests under `test/examples/`. Every example imports only public entry points.
 > The map sees the **demonstrated** surface, not only the imports: the imported symbols plus the builder methods, the session methods, the parameter-builder methods and the methods of the SDK objects the example constructs.
 
@@ -21,7 +21,7 @@
 | 09 | `09_memory_and_todos.mjs` | Memory and todos: the persistent agent state. | live | `EVENTS`, `LocalFileMemoryProvider`, `ProviderType`, `defaultDisplay`, `getEmbeddingDimensions`, `getEmbeddingModel`, `guardedParse`, `initializeClient`, `loadCredentials`, `log`, `run`, `store`, `withExecute`, `withMemory`, `withSystemMessage`, `withTodos` |
 | 10 | `10_multimodal.mjs` | Multimodal intake: vision, document ingestion, structured output. | live | `ConfigurationError`, `PDF_MEDIA_PROVIDERS`, `ProviderType`, `asJsonSchema`, `createUnifiedMediaMessages`, `extractAndParseJson`, `ingestDocument`, `initializeClient`, `loadCredentials`, `log`, `next`, `run`, `step`, `withParameters`, `withSystemMessage` |
 | 11 | `11_web_tools.mjs` | Web tools: search, scrape, and the headless browser. | live | `EVENTS`, `defaultDisplay`, `initializeClient`, `loadCredentials`, `log`, `resolveBrowserMode`, `resolveScrapeMode`, `resolveSearchMode`, `run`, `withBrowser`, `withSystemMessage`, `withWebScrape`, `withWebSearch` |
-| 12 | `12_knowledge_graph.mjs` | The knowledge graph: a contract that can say no. | live | `KnowledgeComponent`, `applyPatch`, `bm25Scores`, `buildGraph`, `createDecisionGate`, `defaultDisplay`, `edgeText`, `getDecisionModel`, `graph`, `graphSha`, `initializeClient`, `loadCredentials`, `loadGraph`, `log`, `providerDescriptorFor`, `queryGraph`, `rankNodes`, `renderKnowledgeBlock`, `retrieveSubgraph`, `run`, `save`, `saveGraph`, `toSaveTool`, `tokensOf`, `validateGraph`, `withDecisionGate`, `withExecute`, `withKnowledge`, `withSystemMessage` |
+| 12 | `12_knowledge_graph.mjs` | The knowledge graph: a contract that can say no. | live | `KnowledgeComponent`, `applyPatch`, `bm25Scorer`, `buildGraph`, `createDecisionGate`, `defaultDisplay`, `edgeText`, `getDecisionModel`, `graph`, `graphSha`, `initializeClient`, `loadCredentials`, `loadGraph`, `log`, `providerDescriptorFor`, `queryGraph`, `rankNodes`, `renderKnowledgeBlock`, `retrieveSubgraph`, `run`, `save`, `saveGraph`, `toSaveTool`, `tokensOf`, `validateGraph`, `withBM25`, `withDecisionGate`, `withExecute`, `withKnowledge`, `withSystemMessage` |
 | 13 | `13_knowledge_corpus.mjs` | A corpus that becomes a wiki, and survives an edit. | live | `adoptOntology`, `adoptedProfile`, `applyPatch`, `buildGraph`, `corpusKey`, `defaultDisplay`, `extractAndParseJson`, `fingerprintSources`, `graphSha`, `initializeClient`, `loadCorpus`, `loadCredentials`, `log`, `memorySurface`, `mergeFragment`, `ontologySha`, `parseFrontmatter`, `profileSources`, `proposeOntology`, `readOkfBundle`, `readSources`, `readWikiSha`, `renderKnowledgeBlock`, `renderOkfBundle`, `renderWiki`, `run`, `saveGraph`, `sourceDelta`, `surfaceFragment`, `syncCorpus`, `todosSurface`, `trustTier`, `validateGraph`, `wikiSurface`, `withExecute`, `withKnowledge`, `withSystemMessage` |
 | 14 | `14_coding_agent.mjs` | A workspace-scoped coding agent (REPL). | live | `EVENTS`, `createContextTools`, `createShellTool`, `defaultDisplay`, `initializeClient`, `loadCredentials`, `loadSkillsFromDirectory`, `log`, `run`, `withApproval`, `withAutoContext`, `withSkills`, `withSystemMessage`, `withTools` |
 | 15 | `15_delegation.mjs` | Delegation: a lead agent, two specialists, one contract. | live | `AgentContext`, `ConfigurationError`, `EVENTS`, `HANDOFF_CONTEXT_MODES`, `HANDOFF_GOAL_MODES`, `InMemorySessionStore`, `TASK_TOOL_NAME`, `compactHistory`, `contextFromMerciEnvelope`, `continueSpawn`, `createTaskTool`, `foldContext`, `forkSpawn`, `getBudgetPool`, `getSpawn`, `goalBlockForHandoff`, `initializeClient`, `listSpawns`, `loadCredentials`, `log`, `merciEnvelope`, `normalizeDelegationEnvelope`, `normalizeHandoff`, `resolveAgentClient`, `run`, `sendToSpawn`, `spawnThreadId`, `sumSpawnUsage`, `withAgentDelegation`, `withBudget`, `withObjective`, `withSessionStore`, `withSystemMessage`, `withTaskAgents` |
@@ -61,7 +61,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `07_agent_loop.mjs` | `merci-sdk/tools → createShellTool` |
 | `09_memory_and_todos.mjs` | `merci-sdk/json → guardedParse` |
 | `10_multimodal.mjs` | `merci-sdk/json → extractAndParseJson` |
-| `12_knowledge_graph.mjs` | `merci-sdk/knowledge → applyPatch, bm25Scores, buildGraph, edgeText, graphSha, KnowledgeComponent, loadGraph, queryGraph, rankNodes, renderKnowledgeBlock, retrieveSubgraph, saveGraph, tokensOf, validateGraph` |
+| `12_knowledge_graph.mjs` | `merci-sdk/knowledge → applyPatch, bm25Scorer, buildGraph, edgeText, graphSha, KnowledgeComponent, loadGraph, queryGraph, rankNodes, renderKnowledgeBlock, retrieveSubgraph, saveGraph, tokensOf, validateGraph` |
 | `13_knowledge_corpus.mjs` | `merci-sdk/knowledge → adoptOntology, adoptedProfile, applyPatch, buildGraph, corpusKey, fingerprintSources, graphSha, loadCorpus, memorySurface, mergeFragment, ontologySha, parseFrontmatter, profileSources, proposeOntology, readOkfBundle, readSources, readWikiSha, renderKnowledgeBlock, renderOkfBundle, renderWiki, saveGraph, sourceDelta, surfaceFragment, syncCorpus, todosSurface, trustTier, validateGraph, wikiSurface` |
 | `13_knowledge_corpus.mjs` | `merci-sdk/json → extractAndParseJson` |
 | `14_coding_agent.mjs` | `merci-sdk/tools → createContextTools, createShellTool, loadSkillsFromDirectory` |
@@ -116,7 +116,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `BackendError` | `21_observability.mjs` |
 | `beforeRun` | `28_workspace_isolation.mjs` |
 | `begin` | `20_durability.mjs` |
-| `bm25Scores` | `12_knowledge_graph.mjs` |
+| `bm25Scorer` | `12_knowledge_graph.mjs` |
 | `BREAKER_OPEN_CODE` | `08_resilience.mjs` |
 | `BudgetExceededError` | `06_approvals_and_safety.mjs`, `07_agent_loop.mjs` |
 | `buildEnvironmentBlock` | `25_mcp_server_http.mjs` |
@@ -413,6 +413,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `withApiObserver` | `21_observability.mjs`, `22_telemetry.mjs` |
 | `withApproval` | `06_approvals_and_safety.mjs`, `14_coding_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs` |
 | `withAutoContext` | `14_coding_agent.mjs`, `16_plan_and_execute.mjs`, `27_acp_agent.mjs` |
+| `withBM25` | `12_knowledge_graph.mjs` |
 | `withBrowser` | `11_web_tools.mjs` |
 | `withBudget` | `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `15_delegation.mjs` |
 | `withCapability` | `25_mcp_server_http.mjs` |
@@ -466,6 +467,7 @@ The `with*` builder methods the examples call — the fluent surface of a sessio
 | `withApiObserver` | `21_observability.mjs`, `22_telemetry.mjs` |
 | `withApproval` | `06_approvals_and_safety.mjs`, `14_coding_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs` |
 | `withAutoContext` | `14_coding_agent.mjs`, `16_plan_and_execute.mjs`, `27_acp_agent.mjs` |
+| `withBM25` | `12_knowledge_graph.mjs` |
 | `withBrowser` | `11_web_tools.mjs` |
 | `withBudget` | `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `15_delegation.mjs` |
 | `withCapability` | `25_mcp_server_http.mjs` |

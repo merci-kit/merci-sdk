@@ -355,7 +355,7 @@
       "proof": [
         "KnowledgeComponent",
         "tokensOf",
-        "bm25Scores",
+        "bm25Scorer",
         "rankNodes",
         "retrieveSubgraph",
         "queryGraph",
@@ -468,6 +468,13 @@
         "loadInbox",
         "hasLiveBackgroundWork",
         "waitForBackgroundWork"
+      ]
+    },
+    {
+      "capability": "BM25 lexical retrieval over the knowledge corpus",
+      "proof": [
+        "bm25Scorer",
+        "withBM25"
       ]
     }
   ]

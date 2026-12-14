@@ -42,6 +42,7 @@ export const OFFLINE_EXAMPLES = Object.freeze([
     'test/examples/34_orchestration.mjs',
     'test/examples/35_capstone.mjs',
     'test/examples/36_connected_layers.mjs',
+    'test/examples/37_bm25_retrieval.mjs',
 ]);
 
 /**

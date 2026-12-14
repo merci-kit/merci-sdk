@@ -12,6 +12,76 @@ is nothing to migrate — this is version one. For a consumer tracking the
 repository (or a fork of it), the "Before" column is the state you may be on,
 and the "What to do" column says what to change.
 
+## 0.30.0 — BM25 is a channel, not a second index
+
+BM25 is now the built-in lexical channel of the knowledge graph. Nothing changes
+unless you ask for it: the default channel is still the coverage score, and the
+default seed order is a tested contract.
+
+```js
+// Opt in on the existing capability
+client.session(model).withKnowledge({ lexical: 'bm25', bm25: { k1: 1.2, b: 0.75 } });
+
+// Or use the friendly name — same component, same tools, same store
+client.session(model).withBM25({ dir, paths: ['handbook.md'] });
+```
+
+`.withBM25()` is sugar for `.withKnowledge({ lexical: 'bm25', ... })`. It registers
+`knowledge_query` and `knowledge_patch`; there is no `bm25_search` tool and no
+`.bm25` store, because the graph already owns the corpus (documents, wiki pages,
+memory facts, todos and plans all become nodes). `paths` is a shorthand for the
+document surface and is ignored when a `seed` is supplied.
+
+### Keep the graph engine, stop writing the scorer closure
+
+The `0.24.0` guide showed a hand-written BM25 closure for `retrieveSubgraph`.
+That closure is now shipped:
+
+```js
+import { bm25Scorer, retrieveSubgraph } from 'merci-sdk/knowledge';
+
+const result = await retrieveSubgraph({
+  graph,
+  text: query,
+  scorer: bm25Scorer({ normalize: 'fold', ngrams: 2 }),
+  edgeFilter: (edge) => edge.weight >= 0.5,
+  direction: 'outgoing',
+  hubDamping: false,
+});
+```
+
+`bm25Scorer()` returns the same `(({graph, nodes, text, ids, query}) => Map)`
+contract, so the normalisation and fusion rules are unchanged: the positive
+maximum is scaled to `1`, positive values rank, zero and negative values are
+ignored. The `'bm25'` channel likewise normalises its scores to `(0, 1]`, so it
+cannot outvote explicit-id seeds.
+
+Two knobs cover the precision cases: `phrasesOnly: true` keeps the widest
+n-grams that contain a space and drops their words, and `query: '…'` binds a
+fixed query for a scorer that seeds a topic when the turn carries no text of its
+own.
+
+```js
+// A folded phrase as the only seed channel: no turn text, no unigram matches.
+retrieveSubgraph({
+  graph,
+  scorer: bm25Scorer({ query: 'Černý suspension', normalize: 'fold', ngrams: 2, phrasesOnly: true }),
+  edgeFilter: (edge) => edge.weight >= 0.5,
+  direction: 'outgoing',
+});
+```
+
+### What changed under the hood
+
+`queryIndexOf()` now carries term frequencies and per-node token lengths, and
+`bm25GraphScores()` scores from that cached index — no second pass over the
+text, and no new cache: the existing `graphSha` invalidation covers it. Retired
+nodes (`status: 'deprecated'` or `supersededBy`) never score unless
+`includeDeprecated` is passed.
+
+`bm25Scores({ documents, query })` is unchanged and remains the standalone
+array-based API. No limit key was added.
+
 ## Unreleased entry-point cleanup
 
 The root `merci-sdk` entry no longer eagerly loads optional tool and protocol

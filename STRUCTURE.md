@@ -1,14 +1,14 @@
 <!-- GENERATED FILE — do not edit by hand. Run `pnpm build:structure` to regenerate. -->
 
-# Merci SDK v0.29.0 — Library Structure & Symbols
+# Merci SDK v0.30.0 — Library Structure & Symbols
 
 > Structural reference: the `lib/` file tree and the symbols each module exports.
 > Generated from the current source by `scripts/build-structure.mjs`.
 
-- **Version:** 0.29.0
+- **Version:** 0.30.0
 - **Files:** 250 `.mjs`
-- **Exports:** 1288 declared, 524 re-exported
-- **Types:** 709 `@typedef`s
+- **Exports:** 1294 declared, 527 re-exported
+- **Types:** 711 `@typedef`s
 
 `Kind` is one of `class`, `error class`, `function`, `const`, `default`, `barrel` or a resolved `re-export`. `↩` marks a symbol re-exported from another module.
 
@@ -335,7 +335,7 @@ lib/
 | `backends` | 24 | 67 | 1 | 45 | Provider clients (OAI, GAI, AAI) and their protocol adapters |
 | `support` | 23 | 111 | 1 | 37 | Cross-cutting utilities: retry, timeouts, JSON, logger, limits |
 | `tools` | 13 | 52 | 37 | 41 | Tool system: execution, MCP client/server, A2A, shell, skills, context tools |
-| `agentic` | 148 | 794 | 247 | 526 | Orchestration: sessions, loops, planning, memory, state machine, web components |
+| `agentic` | 148 | 800 | 250 | 528 | Orchestration: sessions, loops, planning, memory, state machine, web components |
 | `root` | 1 | 5 | 220 | 3 | Public barrel that defines the package entry surface (lib/index.mjs) |
 
 ## 4. Symbols by area
@@ -1682,6 +1682,7 @@ lib/
 | `configureWebScrape` | function | `function configureWebScrape({ session, options = {} })` | Configures the web_scrape capability on the session. |
 | `configureBrowser` | function | `function configureBrowser({ session, options = {} })` | Configures the browser capability on the session. |
 | `configureKnowledge` | function | `function configureKnowledge({ session, options = {} })` | Configures the knowledge graph capability on the session. |
+| `configureBM25` | function | `function configureBM25({ session, options = {} })` | Lexical retrieval with BM25 over the session's knowledge corpus. |
 | `configureTodos` | function | `function configureTodos({ session, store = null, options = {} })` | Configures the todos capability on the session. |
 | `configureCapability` | function | `function configureCapability({ session, capability, preload = DEFAULT_PRELOAD, extraTools = [], volatile = false, extra = null })` | Registers a LoadableComponent capability on the session. |
 | `configureStateMachine` | function | `function configureStateMachine({ session, graph, options = {} })` | Registers the state-machine capability on the session. |
@@ -2049,6 +2050,9 @@ lib/
 | `adoptedProfile` | function | ↩ `lib/agentic/knowledge/store.mjs` | The adopted vocabulary as a profile a graph can be validated against, or null when nothing was adopted. |
 | `tokensOf` | function | ↩ `lib/agentic/knowledge/query.mjs` |  |
 | `bm25Scores` | function | ↩ `lib/agentic/knowledge/query.mjs` | BM25 scores aligned with `documents`. |
+| `bm25GraphScores` | function | ↩ `lib/agentic/knowledge/query.mjs` | BM25 scores over a knowledge graph, one entry per matching node. |
+| `bm25Scorer` | function | ↩ `lib/agentic/knowledge/query.mjs` | A `KnowledgeScorer` backed by `bm25GraphScores`: the shipped form of the scorer closure `docs/MIGRATION.md` used to ask callers to write. |
+| `HAYSTACK_FIELDS` | const | ↩ `lib/agentic/knowledge/query.mjs` | Fields a node contributes to the lexical haystack, in matching order. |
 | `lexicalScore` | function | ↩ `lib/agentic/knowledge/query.mjs` | Overlap score in [0, 1]: how much of the query the node covers. |
 | `salienceWeight` | function | ↩ `lib/agentic/knowledge/query.mjs` |  |
 | `confidenceWeight` | function | ↩ `lib/agentic/knowledge/query.mjs` |  |
@@ -2194,20 +2198,25 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
+| `HAYSTACK_FIELDS` | const | `const HAYSTACK_FIELDS = Object.freeze(['label', 'text', 'terms', 'tags'])` | Fields a node contributes to the lexical haystack, in matching order. |
+| `normalizeBm25Options` | function | `function normalizeBm25Options({ options = null } = {})` | Validates and resolves BM25 knobs once so `bm25GraphScores`, `bm25Scorer`, `seedNodes` and `KnowledgeComponent` enforce one fail-closed contract. |
 | `isRetiredNode` | function | `function isRetiredNode({ node })` | Whether a node is retired (`status: 'deprecated'` or carries a non-empty `supersededBy`). |
-| `queryIndexOf` | function | `function queryIndexOf({ graph = null } = {})` | Returns the cached inverted index (`token -> node ids`), node map, and inbound degree map for `graph`, rebuilding automatically if `graph` was mutated in place. |
+| `haystackOf` | function | `function haystackOf({ node = null, fields = HAYSTACK_FIELDS } = {})` | The text a node is searched by. |
+| `queryIndexOf` | function | `function queryIndexOf({ graph = null } = {})` | Returns the cached inverted index (token -> node id -> tf), node map, token lengths and inbound degree map for `graph`, rebuilding automatically if `graph` was mutated in place. |
 | `tokensOf` | function | `function tokensOf({ text, normalize = 'none', ngrams = 1, stopwords = STOPWORDS })` |  |
 | `bm25Scores` | function | `function bm25Scores({ documents = [], query, k1 = 1.2, b = 0.75 })` | BM25 scores aligned with `documents`. |
+| `bm25GraphScores` | function | `function bm25GraphScores({ graph = null, text = '', k1 = 1.2, b = 0.75, normalize = 'none', ngrams = 1, fields = HAYSTACK_FIELDS, includeDeprecated = false, phrasesOnly = false } = {})` | BM25 scores over a knowledge graph, one entry per matching node. |
+| `bm25Scorer` | function | `function bm25Scorer({ k1 = 1.2, b = 0.75, normalize = 'none', ngrams = 1, fields = HAYSTACK_FIELDS, includeDeprecated = undefined, phrasesOnly = false, query = null } = {})` | A `KnowledgeScorer` backed by `bm25GraphScores`: the shipped form of the scorer closure `docs/MIGRATION.md` used to ask callers to write. |
 | `lexicalScore` | function | `function lexicalScore({ query, text })` | Overlap score in [0, 1]: how much of the query the node covers. |
 | `salienceWeight` | function | `function salienceWeight({ node })` |  |
 | `confidenceWeight` | function | `function confidenceWeight({ node })` |  |
 | `tierWeight` | function | `function tierWeight({ node })` | Evidence tier, keeping the corpus's hedging in the ranking. |
 | `hubDivisor` | function | `function hubDivisor({ indegree })` |  |
 | `rankNodes` | function | `function rankNodes({ graph = null, candidates = [], similarity = new Map(), limit = LIMITS.knowledge_query_max_nodes, hubDamping = true, tiePriority = null } = {})` | Ranks candidates by similarity, salience, confidence and tier, damped by inbound degree unless the caller supplies an already-calibrated ranking. |
-| `seedNodes` | function | `async function seedNodes({ graph, text = '', ids = [], embedder = null, limit = 12, scorer = null, includeDeprecated = false } = {})` | Picks seed nodes from three channels. |
+| `seedNodes` | function | `async function seedNodes({ graph, text = '', ids = [], embedder = null, limit = 12, scorer = null, includeDeprecated = false, lexical = 'overlap', bm25 = null } = {})` | Picks seed nodes from three channels. |
 | `expandSubgraph` | function | `function expandSubgraph({ graph = null, seeds = [], depth = LIMITS.knowledge_query_default_depth, maxNodes = LIMITS.knowledge_query_max_nodes, depths = null, edgeFilter = null, direction = 'both', includeDeprecated = false } = {})` | Bounded BFS. |
 | `queryGraph` | function | `function queryGraph({ graph = null, id = '', depth = 1, maxNodes = LIMITS.knowledge_query_max_nodes, edgeFilter = null, direction = 'both', includeDeprecated = false } = {})` | The bounded neighbourhood of one node, for the explicit-id query form. |
-| `retrieveSubgraph` | function | `async function retrieveSubgraph({ graph, text = '', ids = [], embedder = null, depth, limit, scorer = null, edgeFilter = null, direction = 'both', hubDamping = true, includeDeprecated = false } = {})` | The whole read path: seed → expand → rank. |
+| `retrieveSubgraph` | function | `async function retrieveSubgraph({ graph, text = '', ids = [], embedder = null, depth, limit, scorer = null, edgeFilter = null, direction = 'both', hubDamping = true, includeDeprecated = false, lexical = 'overlap', bm25 = null } = {})` | The whole read path: seed → expand → rank. |
 
 #### `lib/agentic/knowledge/render.mjs` — Knowledge rendering — the prompt block and the wiki projection.
 
@@ -4145,6 +4154,8 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `RankedNode` | `{Object}` | `lib/agentic/knowledge/query.mjs` |
 | `KnowledgeScorer` | `{(arg: {graph: import('./model.mjs').KnowledgeGraph\|null\|undefined, nodes: import('./model.mjs').KnowledgeNode[], text: string, ids: string[], query: string[]}) => Map<string, number>}` | `lib/agentic/knowledge/query.mjs` |
 | `KnowledgeEdgeFilter` | `{(edge: import('./model.mjs').KnowledgeEdge) => boolean}` | `lib/agentic/knowledge/query.mjs` |
+| `Bm25Options` | `{Object}` | `lib/agentic/knowledge/query.mjs` |
+| `Bm25CorpusStats` | `{Object}` | `lib/agentic/knowledge/query.mjs` |
 | `GraphQueryIndex` | `{Object}` | `lib/agentic/knowledge/query.mjs` |
 | `ProgressSnapshot` | `{Object}` | `lib/agentic/loops/policy.mjs` |
 | `MemoryEngine` | `{Object}` | `lib/agentic/memory/component.mjs` |

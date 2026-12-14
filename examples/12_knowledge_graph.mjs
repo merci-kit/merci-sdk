@@ -21,17 +21,19 @@
  *   F — read       : a fresh session answers from the budgeted block alone.
  *   G — curated    : a frozen read-only graph validates its sources, ranks a
  *       folded bigram with BM25, and follows only weighted outgoing edges.
+ *   H — friendly   : `withBM25()` is the same corpus with BM25 as the lexical
+ *       channel — no second store, no second tool.
  *
  * Public API: `buildGraph`, `validateGraph`, `applyPatch`, `edgeText`,
  * `renderKnowledgeBlock`, `retrieveSubgraph`, `queryGraph`, `rankNodes`,
- * `bm25Scores`, `tokensOf`, `KnowledgeComponent`, `graphSha`, `loadGraph`,
+ * `bm25Scorer`, `tokensOf`, `KnowledgeComponent`, `graphSha`, `loadGraph`,
  * `saveGraph`, `createDecisionGate`, `getDecisionModel`, `providerDescriptorFor`,
- * `.withKnowledge`, `.withDecisionGate`.
+ * `.withKnowledge`, `.withBM25`, `.withDecisionGate`.
  *
  * Run: `node examples/12_knowledge_graph.mjs`
  * Needs: `PROVIDER` plus its credentials in `secret.env`.
  *
- * @version 0.29.0
+ * @version 0.30.0
  */
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -45,7 +47,7 @@ import {
     providerDescriptorFor,
 } from 'merci-sdk';
 import {
-    applyPatch, bm25Scores, buildGraph, edgeText, graphSha, KnowledgeComponent, loadGraph,
+    applyPatch, bm25Scorer, buildGraph, edgeText, graphSha, KnowledgeComponent, loadGraph,
     queryGraph, rankNodes, renderKnowledgeBlock, retrieveSubgraph, saveGraph, tokensOf, validateGraph,
 } from 'merci-sdk/knowledge';
 import { reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
@@ -371,13 +373,9 @@ async function main() {
     check({ name: 'G: strict validation refuses tampered text and an unknown source', ok: rejectedSources.status === 'fail' && sourceCodes.has('node-roundtrip') && sourceCodes.has('source-registry'), detail: [...sourceCodes].join(',') });
 
     const phraseTokens = tokensOf({ text: CURATED_QUERY, normalize: 'fold', ngrams: 2 }).filter((token) => token.includes(' '));
-    // With no text or ids, the custom scorer is the only seed channel.
-    /** @param {{nodes: Array<any>}} arg0 */
-    const scorer = ({ nodes }) => {
-        const documents = nodes.map((node) => tokensOf({ text: `${node.label ?? ''} ${node.text ?? ''} ${(node.terms ?? []).join(' ')} ${(node.tags ?? []).join(' ')}`, normalize: 'fold', ngrams: 2 }));
-        const scores = bm25Scores({ documents, query: phraseTokens });
-        return new Map(nodes.map((node, index) => [node.id, scores[index] ?? 0]));
-    };
+    // The query rides the scorer, not the turn: with no text the overlap channel
+    // cannot seed, so the folded phrase is the only seed channel.
+    const scorer = bm25Scorer({ query: CURATED_QUERY, normalize: 'fold', ngrams: 2, phrasesOnly: true });
     /** @param {any} edge */
     const edgeFilter = (edge) => typeof edge.weight === 'number' && edge.weight >= 0.5;
     log.event({ type: 'folded phrase query', payload: { query: CURATED_QUERY, tokens: phraseTokens } });
@@ -402,6 +400,26 @@ async function main() {
         saveRefused = /read-only/i.test(String(/** @type {Error} */ (error).message));
     }
     check({ name: 'G: a direct save is refused', ok: saveRefused });
+
+    // ── H: the friendly name — BM25 is sugar over the same capability ───────
+    log.section({ t: 'H — withBM25(): one corpus, BM25 as the lexical channel' });
+    const bm25Session = client.session(defaultModel)
+        .withBM25({
+            dir: join(STATE_DIR, 'curated'),
+            graph: curated,
+            sources: curatedSources,
+            access: 'read-only',
+            persist: false,
+            preload: true,
+            bm25: { normalize: 'fold', ngrams: 2 },
+        })
+        .withSystemMessage(READ_SYSTEM)
+        .withExecute({ options: { rules: { task: 'deny' } } });
+    log.user({ m: CURATED_QUERY });
+    const bm25Answer = String(await bm25Session.run({ initialInput: CURATED_QUERY, options: { ...defaultDisplay(), maxIterations: 8, maxConsecutiveEmpty: 4 } }));
+    warnEmptyAnswer({ answer: bm25Answer, label: 'the BM25 read' });
+    check({ name: 'H: withBM25 answers from the curated corpus', ok: /suspend|payment|delivery/i.test(bm25Answer), detail: log.truncate({ text: bm25Answer, n: 150 }) });
+    check({ name: 'H: the answer names a graph node, like withKnowledge', ok: /\[[A-Za-z0-9._:-]+(?:\s*,\s*[A-Za-z0-9._:-]+)*\]/.test(bm25Answer), detail: log.truncate({ text: bm25Answer, n: 150 }) });
 
     reportUsage({ provider, usage });
     log.totals({ entries: { checks, failed: failures } });
