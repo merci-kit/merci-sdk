@@ -30,23 +30,23 @@ The machine-readable **example → SDK symbol map** lives in
 |---|---------|-----------|
 | 01 | [`01_quickstart.mjs`](./01_quickstart.mjs) | initialize a client, discover models, stream one turn, read usage |
 | 02 | [`02_conversation.mjs`](./02_conversation.mjs) | one carried history, request parameters, the vendor knobs, prompt caching, a stdin-safe REPL |
-| 03 | [`03_structured_output.mjs`](./03_structured_output.mjs) | JSON Schema and Zod output with bounded corrections |
+| 03 | [`03_structured_output.mjs`](./03_structured_output.mjs) | JSON Schema and Zod output with bounded corrections, plus a verified REA deliverable and trajectory |
 | 04 | [`04_judgment.mjs`](./04_judgment.mjs) | discriminative models: `noul`/`choice`/`score`, the typed read, role clients, one decision gate |
 
 ### 2. Tools and control
 
 | # | Example | You learn |
 |---|---------|-----------|
-| 05 | [`05_tool_calling.mjs`](./05_tool_calling.mjs) | autonomous, parallel and manual tool calls, output schemas, the object cap |
-| 06 | [`06_approvals_and_safety.mjs`](./06_approvals_and_safety.mjs) | guardrails, permission rules, approval modes, per-tool timeout, money budget |
-| 07 | [`07_agent_loop.mjs`](./07_agent_loop.mjs) | the agentic loop, staged follow-ups, streamed input, in-flight steering, a leased durable inbox (`drainInbox`), abort, budgets, limits |
+| 05 | [`05_tool_calling.mjs`](./05_tool_calling.mjs) | autonomous, parallel and manual tool calls, output schemas, the object cap, and the REA tool-round record |
+| 06 | [`06_approvals_and_safety.mjs`](./06_approvals_and_safety.mjs) | guardrails, permission rules, approval modes, per-tool timeout, money budget, the REA safety stop, and opt-in `SessionService` cleanup |
+| 07 | [`07_agent_loop.mjs`](./07_agent_loop.mjs) | the agentic loop, staged follow-ups, streamed input, in-flight steering, a leased durable inbox (`drainInbox`), abort, budgets, limits, and REA stop snapshots |
 | 08 | [`08_resilience.mjs`](./08_resilience.mjs) | retries, fan-out limits, the circuit breaker, stream timeouts |
 
 ### 3. Context, memory, knowledge
 
 | # | Example | You learn |
 |---|---------|-----------|
-| 09 | [`09_memory_and_todos.mjs`](./09_memory_and_todos.mjs) | a persistent memory bank with embeddings, lazy vs preloaded recall, durable todos |
+| 09 | [`09_memory_and_todos.mjs`](./09_memory_and_todos.mjs) | a persistent memory bank with embeddings, lazy vs preloaded recall, durable todos, and a durable REA trajectory |
 | 10 | [`10_multimodal.mjs`](./10_multimodal.mjs) | vision and document ingestion into structured output |
 | 11 | [`11_web_tools.mjs`](./11_web_tools.mjs) | web search, scrape, and the headless browser |
 | 12 | [`12_knowledge_graph.mjs`](./12_knowledge_graph.mjs) | the typed graph: mechanical pass, model enrichment, edge shapes, the decision gate, read-only curated BM25 retrieval |
@@ -57,39 +57,50 @@ The machine-readable **example → SDK symbol map** lives in
 | # | Example | You learn |
 |---|---------|-----------|
 | 14 | [`14_coding_agent.mjs`](./14_coding_agent.mjs) | a workspace-scoped coding agent: context tools, the shell gate, YAML skills |
-| 15 | [`15_delegation.mjs`](./15_delegation.mjs) | the `task` tool, the spawn roster and registry, one context-transfer policy for every hand-off |
-| 16 | [`16_plan_and_execute.mjs`](./16_plan_and_execute.mjs) | plan → approve → execute with a durable handoff |
-| 17 | [`17_dag_workflow.mjs`](./17_dag_workflow.mjs) | DAG plan → execute → evaluate, a replan, a nested child DAG |
-| 18 | [`18_state_machine.mjs`](./18_state_machine.mjs) | a node graph with a completion contract |
-| 19 | [`19_discussion.mjs`](./19_discussion.mjs) | a decision group: task DAG → debate → judge → conclude |
+| 15 | [`15_delegation.mjs`](./15_delegation.mjs) | the `task` tool, the spawn roster and registry, one context-transfer policy, and `SessionService`/`TeamService` roster settlement |
+| 16 | [`16_plan_and_execute.mjs`](./16_plan_and_execute.mjs) | plan → approve → execute with a durable handoff, delegated checkpoints and a REA trajectory |
+| 17 | [`17_dag_workflow.mjs`](./17_dag_workflow.mjs) | DAG plan → execute → evaluate, a replan, a nested child DAG, REA records and `TaskState.reaRunId` |
+| 18 | [`18_state_machine.mjs`](./18_state_machine.mjs) | a node graph with a completion contract, REA trajectory and save/load provenance |
+| 19 | [`19_discussion.mjs`](./19_discussion.mjs) | a decision group: task DAG → debate → judge → conclude, versioned save/load and REA trajectory |
 
 ### 5. Durability and operations
 
 | # | Example | You learn |
 |---|---------|-----------|
-| 20 | [`20_durability.mjs`](./20_durability.mjs) | session checkpoints, the at-most-once execution journal, the session fork |
-| 21 | [`21_observability.mjs`](./21_observability.mjs) | correlation (`runId`/`parentRunId`), hooks, phases, custom observers, typed errors, abort |
-| 22 | [`22_telemetry.mjs`](./22_telemetry.mjs) | the OTLP envelope, the gen_ai span tree, redaction, batching |
-| 23 | [`23_evals.mjs`](./23_evals.mjs) | a scored suite, a recorded cassette, an LLM judge, the failure taxonomy |
+| 20 | [`20_durability.mjs`](./20_durability.mjs) | session checkpoints, the at-most-once execution journal, `SessionService` fork/cleanup and a durable REA trajectory |
+| 21 | [`21_observability.mjs`](./21_observability.mjs) | correlation (`runId`/`parentRunId`), hooks, phases, custom observers, typed errors, abort, and the REA kernel/event trail |
+| 22 | [`22_telemetry.mjs`](./22_telemetry.mjs) | the OTLP envelope, the gen_ai span tree, redaction, batching, and safe REA span-event attributes |
+| 23 | [`23_evals.mjs`](./23_evals.mjs) | a scored suite, a recorded cassette, an LLM judge, the failure taxonomy, and REA result attribution |
 
 ### 6. Interop
 
 | # | Example | You learn |
 |---|---------|-----------|
 | 24 | [`24_mcp_client.mjs`](./24_mcp_client.mjs) + [`24_mcp_server.mjs`](./24_mcp_server.mjs) | an MCP stdio server's tools, sampling/elicitation/roots, resources and prompts |
-| 25 | [`25_mcp_server_http.mjs`](./25_mcp_server_http.mjs) | your SDK as an MCP server over Streamable HTTP, capabilities, artifacts, loadable components |
-| 26 | [`26_a2a.mjs`](./26_a2a.mjs) + [`26_a2a_server.mjs`](./26_a2a_server.mjs) | discover an A2A peer, delegate to it, drive its task lifecycle |
-| 27 | [`27_acp_agent.mjs`](./27_acp_agent.mjs) | the ACP v1 agent: session lifecycle, updates, the fail-closed permission model |
+| 25 | [`25_mcp_server_http.mjs`](./25_mcp_server_http.mjs) | your SDK as an MCP server over Streamable HTTP, capabilities, artifacts, loadable components, and MCP session records |
+| 26 | [`26_a2a.mjs`](./26_a2a.mjs) + [`26_a2a_server.mjs`](./26_a2a_server.mjs) | discover an A2A peer, delegate to it, drive its task lifecycle, and mirror `a2a:` session records |
+| 27 | [`27_acp_agent.mjs`](./27_acp_agent.mjs) | the ACP v1 agent: session lifecycle, updates, the fail-closed permission model, and fork/load/close records |
 
 ### 7. The coordination layer
 
 | # | Example | You learn |
 |---|---------|-----------|
-| 28 | [`28_workspace_isolation.mjs`](./28_workspace_isolation.mjs) | one directory or git worktree per item, hooks, path confinement, `withWorkspace`, a todo store as a work source |
+| 28 | [`28_workspace_isolation.mjs`](./28_workspace_isolation.mjs) | one directory or git worktree per item, hooks, path confinement, `withWorkspace`, `WorkspaceRegistry` binding, a todo store as a work source |
 | 29 | [`29_workflow_contract.mjs`](./29_workflow_contract.mjs) | a repo-owned `WORKFLOW.md`: strict parsing, the template subset, last-known-good reload |
-| 30 | [`30_scheduler.mjs`](./30_scheduler.mjs) | work sources, normalization, claims, the single-flight tick, retry/park, the durable attempt store, four engines |
-| 31 | [`31_orchestration.mjs`](./31_orchestration.mjs) | one `createOrchestration` call binding policy, scheduler, workspace and operator; the spend ledger |
-| 32 | [`32_agent_files.mjs`](./32_agent_files.mjs) | `*.agent.yaml` definitions: load, freeze, resolve the toolset, run live, delegate live |
+| 30 | [`30_scheduler.mjs`](./30_scheduler.mjs) | work sources, normalization, claims, the single-flight tick, retry/park, the durable attempt store, four engines, runner REA options and opt-in discussion resume |
+| 31 | [`31_orchestration.mjs`](./31_orchestration.mjs) | one `createOrchestration` call binding policy, scheduler, workspace, services and operator; the spend ledger and REA snapshot routes |
+| 32 | [`32_agent_files.mjs`](./32_agent_files.mjs) | `*.agent.yaml` definitions: load, freeze, resolve the toolset, run live, delegate live, persist agent metadata |
+
+## REA across the examples
+
+The live showcases call the REA public surface directly — no offline harness is added here; deterministic kernel fixtures and audits stay under `test/`.
+
+- **Kernel, chat adapter and trajectories:** 03 (verified deliverable + trajectory), 05 (tool-round records), 06 (safety stop), 07 (follow-up/abort/budget stops), 09 (durable trajectory), 21 (direct `createReaRun`, `evaluateStop`, events + snapshot), 22 (safe OTel span events), 23 (`runEvals` REA attribution).
+- **Services and coordination:** 06 and 20 (`SessionService`, checkpoint delegation, fork, opt-in remove cleanup), 15 (`TeamService` roster/reports + spawn settlement), 28 (`WorkspaceRegistry` records, claims and session binding), 31 (orchestration wiring and operator `/api/v1/rea/*` routes), 32 (agent YAML metadata persisted through `SessionService`).
+- **Engine adoption:** 16–19 (16: plan/execute delegated checkpoints + chat REA trajectory; 17–19: DAG/StateMachine/Discussion `rea` options, `reaRunId` save/load provenance and trajectories), 30 (runner `reaTrajectoryStore`/`reaCompletionPolicy`/`sessionService`, opt-in `discussionResume`), 31 (top-level orchestration forwarding and ring prefixes).
+- **Protocol adapters:** 25 (MCP HTTP `mcp:` lifecycle), 26/`26_a2a_server` (shared `a2a:` records), 27 (ACP `acp:` records, fork/load/close and checkpoint delegation).
+
+See [`docs/REA.md`](../docs/REA.md) for the contract, migration notes and documented residuals.
 
 ## Run
 
@@ -154,7 +165,8 @@ Repo-internal helpers — not part of the public SDK:
   wiring (`wireClient`), token tracking (`trackUsage`/`deltaUsage`/`reportUsage`),
   logging flags (`parseLogArgs`), orchestrator event wiring (`wireWorkflowEvents`,
   `wireDiscussionEvents`, `wireStateMachineEvents`, `wireTaskEvents`,
-  `judgeArtifact`) and stdin-safe prompts (`readlineSafe`), child-process spawns
+  `judgeArtifact`), REA helpers (`wireReaEvents`, `logReaSnapshot`,
+  `reaRunSnapshot`) and stdin-safe prompts (`readlineSafe`), child-process spawns
   (`spawnChild`, `childLog`), and the `runMain` footer.
 - **`real-tools.mjs`** — genuine I/O tools (HTTP probe against a locally spawned
   API server, a source-tree scanner, real file persistence). All writes stay under

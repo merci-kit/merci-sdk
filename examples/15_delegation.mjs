@@ -25,11 +25,18 @@
  *   G — one budget pool  : `getBudgetPool` shows the child drawing from the
  *       lead's ledger — the cap binds the tree, not each session.
  *
+ * The team layer is real too: a lead `SessionService` record and `TeamService`
+ * roster settle every worker's SessionRecord (parent/lineage/role), report and
+ * usage; `continueSpawn` re-attaches the same member without duplicating it,
+ * and the client sees metadata-only `EVENTS.TEAM.*` events.
+ *
  * Public API: `withTaskAgents`, `withAgentDelegation`, `createTaskTool`,
  * `normalizeDelegationEnvelope`, `listSpawns`, `getSpawn`, `forkSpawn`,
  * `continueSpawn`, `sendToSpawn`, `spawnThreadId`, `sumSpawnUsage`,
  * `getBudgetPool`, `AgentContext`, `normalizeHandoff`, `goalBlockForHandoff`,
- * `merciEnvelope`, `contextFromMerciEnvelope`, `foldContext`, `compactHistory`.
+ * `merciEnvelope`, `contextFromMerciEnvelope`, `foldContext`, `compactHistory`,
+ * `createSessionService`, `withSessionService`, `createTeamService`, `withTeam`,
+ * `InMemoryTeamStore`, `EVENTS.TEAM`.
  *
  * Run: `node examples/15_delegation.mjs`
  * Needs: `PROVIDER` + provider credentials in `secret.env`.
@@ -38,12 +45,14 @@
  */
 import {
     AgentContext, ConfigurationError, EVENTS, HANDOFF_CONTEXT_MODES, HANDOFF_GOAL_MODES,
-    TASK_TOOL_NAME, compactHistory, contextFromMerciEnvelope, continueSpawn, createTaskTool, foldContext, forkSpawn,
+    TASK_TOOL_NAME, compactHistory, contextFromMerciEnvelope, continueSpawn, createSessionService, createTaskTool,
+    createTeamService, foldContext, forkSpawn,
     getBudgetPool, getSpawn, goalBlockForHandoff, initializeClient, listSpawns, loadCredentials, log, merciEnvelope,
     normalizeDelegationEnvelope, normalizeHandoff, resolveAgentClient, sendToSpawn, spawnThreadId, sumSpawnUsage,
     withAgentDelegation, withTaskAgents,
 } from 'merci-sdk';
 import { InMemorySessionStore } from 'merci-sdk/sessions';
+import { InMemoryTeamStore } from 'merci-sdk/team';
 import { reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient, wireTaskEvents } from './_shared/example-utils.mjs';
 
 /** The brief the lead must deliver, and the tokens the children must echo. */
@@ -53,6 +62,8 @@ const MARKER_ANALYSIS = 'ANALYSIS-OK-15';
 
 /** The lead's durable thread; every child gets its own, derived from its id. */
 const LEAD_THREAD = 'lead-nightfall';
+/** The lead's SessionRecord id; it doubles as the TeamService leadId. */
+const LEAD_ID = 'lead-nightfall-lead';
 
 /** @param {any} err @returns {string} */
 const messageOf = (err) => String(err?.message ?? err);
@@ -84,12 +95,25 @@ async function main() {
         { name: 'cataloger', description: 'catalogs notes with host code, no model turn', execute: async (/** @type {{prompt: string}} */ { prompt }) => `cataloged: ${prompt}` },
     ];
     withTaskAgents({ client, agents: roster });
+    /** @type {Array<{name: string, envelope: Record<string, any>}>} */
+    const teamEvents = [];
+    for (const name of Object.values(EVENTS.TEAM)) {
+        client.on(name, (/** @type {any} */ e) => teamEvents.push({ name, envelope: e ?? {} }));
+    }
+    const leadStore = new InMemorySessionStore();
+    const sessionService = createSessionService({ indexFile: null, sessionStore: leadStore, eventEmitter: client });
+    const teamService = createTeamService({ store: new InMemoryTeamStore(), sessionService: /** @type {any} */ (sessionService), eventEmitter: client });
+    await sessionService.ensureSession({ sessionId: LEAD_ID, threadId: LEAD_THREAD });
+    await teamService.createLead({ sessionId: LEAD_ID });
     const lead = client.session(defaultModel)
         .withObjective({ ctx: BRIEF })
-        .withSessionStore({ store: new InMemorySessionStore(), threadId: LEAD_THREAD })
+        .withSessionStore({ store: leadStore, threadId: LEAD_THREAD })
+        .withSessionService({ service: sessionService, sessionId: LEAD_ID, threadId: LEAD_THREAD })
+        .withTeam({ service: teamService, leadId: LEAD_ID })
         .withBudget({ budget: { maxTotalTokens: 120_000, maxBudgetUsd: 0.5 } })
         .withSystemMessage('You coordinate specialists. You delegate with the task tool and never answer the delegated question yourself.');
     log.list({ title: 'roster', items: roster.map((a) => `${a.name} — ${a.description}`) });
+    log.option({ name: 'team lead', value: `${LEAD_ID} · thread=${LEAD_THREAD}`, source: 'createSessionService + createTeamService + withSessionService + withTeam' });
     log.option({ name: 'task tool', value: TASK_TOOL_NAME, source: 'createTaskTool({ session }).name' });
     const sameClient = resolveAgentClient({ parent: /** @type {any} */ (lead), agent: /** @type {any} */ (roster[0]) });
     check({ name: 'A: a profile naming no transport keeps the session it was given', ok: /** @type {any} */ (sameClient) === /** @type {any} */ (lead), detail: `resolved=${/** @type {any} */ (sameClient) === /** @type {any} */ (lead)} tool=${TASK_TOOL_NAME}` });
@@ -189,6 +213,49 @@ async function main() {
     check({ name: 'D: the tree spend is one number', ok: treeUsage !== null && Number(treeUsage.total_tokens ?? 0) > 0, detail: `total_tokens=${treeUsage?.total_tokens ?? 'none'} spawns=${spawns.length} api=${apiCalls}` });
     check({ name: 'D: the bus announced every spawn settling', ok: taskEvents.includes(`task:start:researcher`) && taskEvents.includes(`task:finish:analyst`) && !taskEvents.some((e) => e.startsWith('task:error')), detail: `${taskEvents.length} event(s)` });
 
+    const leadRecord = await sessionService.get({ sessionId: LEAD_ID });
+    check({
+        name: 'D: the lead SessionRecord matches the team lead id',
+        ok: leadRecord?.id === LEAD_ID && leadRecord?.role === 'lead' && leadRecord?.leadId === LEAD_ID && leadRecord?.threadId === LEAD_THREAD,
+        detail: `id=${leadRecord?.id ?? 'none'} role=${leadRecord?.role ?? 'none'} thread=${leadRecord?.threadId ?? 'none'}`,
+    });
+    const researcherSessionRecord = researcher ? await sessionService.get({ sessionId: spawnThreadId({ id: String(researcher.id) }) }) : null;
+    const analystSessionRecord = analyst ? await sessionService.get({ sessionId: spawnThreadId({ id: String(analyst.id) }) }) : null;
+    check({
+        name: 'D: both workers hold SessionRecords with parent, lineage and role',
+        ok: [researcherSessionRecord, analystSessionRecord].every((record) => record?.role === 'worker'
+            && record?.parentId === LEAD_ID
+            && record?.lineage.includes(LEAD_ID)),
+        detail: `researcher=${researcherSessionRecord?.id ?? 'none'} analyst=${analystSessionRecord?.id ?? 'none'}`,
+    });
+    const teamSnapshot = await teamService.snapshot({ leadId: LEAD_ID });
+    const teamRoster = Array.isArray(teamSnapshot?.roster) ? teamSnapshot.roster : [];
+    const workerIds = [researcherSessionRecord?.id, analystSessionRecord?.id].filter(Boolean).map(String);
+    const workerEntries = teamRoster.filter((entry) => entry.sessionId !== null && workerIds.includes(entry.sessionId));
+    const teamReports = Array.isArray(teamSnapshot?.reports) ? teamSnapshot.reports : [];
+    const workerReports = teamReports.filter((report) => report.sessionId !== null && workerIds.includes(report.sessionId) && report.state === 'done');
+    check({
+        name: 'D: the team snapshot lists both workers, their reports and usage',
+        ok: workerIds.length === 2
+            && workerIds.every((id) => teamRoster.some((entry) => entry.sessionId === id && entry.settled === true && entry.status === 'done'))
+            && workerEntries.length >= 2
+            && workerEntries.some((entry) => Number(entry.tokens ?? 0) > 0)
+            && workerIds.every((id) => workerReports.some((report) => report.sessionId === id)),
+        detail: `roster=${teamRoster.length} workers=${workerEntries.length} reports=${teamReports.length} tokens=${workerEntries.map((entry) => entry.tokens ?? 'null').join('/')}`,
+    });
+    const capturedTeamNames = teamEvents.map((event) => event.name);
+    const teamEventsMetadataOnly = teamEvents.length > 0 && teamEvents.every(({ envelope }) => envelope
+        && !Object.prototype.hasOwnProperty.call(envelope, 'text')
+        && !Object.prototype.hasOwnProperty.call(envelope, 'report')
+        && !Object.prototype.hasOwnProperty.call(envelope, 'artifacts'));
+    check({
+        name: 'D: team lifecycle events arrive on the client and carry metadata only',
+        ok: capturedTeamNames.includes(EVENTS.TEAM.WORKER_ATTACHED)
+            && capturedTeamNames.includes(EVENTS.TEAM.REPORT_RECORDED)
+            && teamEventsMetadataOnly,
+        detail: `${capturedTeamNames.length} event(s): ${[...new Set(capturedTeamNames)].join(', ')}`,
+    });
+
     // ── E: a background spawn, continued, sent to, forked ───────────────────
     log.section({ t: 'E — a background spawn is forked/continued, not restarted' });
     const ack = String(await tool.execute({ args: { prompt: 'Name one shipping risk in one line.', subagent_type: 'analyst', background: true, description: 'risk scan' } }));
@@ -215,6 +282,36 @@ async function main() {
         forkError = err;
     }
     check({ name: 'E: the child conversation branches without touching the parent', ok: branch?.threadId === 'delegation-branch' && getSpawn({ client, id: String(background?.id) })?.threadId === spawnThreadId({ id: String(background?.id) }), detail: forkError ? messageOf(forkError) : `branch=${branch?.threadId}` });
+
+    const teamAfterE = await teamService.snapshot({ leadId: LEAD_ID });
+    const rosterAfterE = Array.isArray(teamAfterE?.roster) ? teamAfterE.roster : [];
+    const backgroundSessionId = background ? spawnThreadId({ id: String(background.id) }) : null;
+    const backgroundEntries = rosterAfterE.filter((entry) => entry.sessionId === backgroundSessionId);
+    const backgroundSessionRecord = backgroundSessionId ? await sessionService.get({ sessionId: backgroundSessionId }) : null;
+    const settledAfterE = background ? getSpawn({ client, id: background.id }) : null;
+    const backgroundTokens = Number(backgroundEntries[0]?.tokens ?? NaN);
+    const spawnTokens = Number(settledAfterE?.usage?.total_tokens ?? NaN);
+    check({
+        name: 'E: continueSpawn keeps one roster member and does not double-count usage',
+        ok: Boolean(backgroundSessionId)
+            && rosterAfterE.length === new Set(rosterAfterE.map((entry) => entry.memberKey)).size
+            && rosterAfterE.filter((entry) => entry.sessionId !== null).length === new Set(rosterAfterE.map((entry) => entry.sessionId).filter((id) => id !== null)).size
+            && backgroundEntries.length === 1
+            && backgroundEntries[0]?.settled === true
+            && backgroundSessionRecord?.role === 'worker'
+            && Number.isFinite(backgroundTokens) && backgroundTokens > 0
+            && backgroundTokens === spawnTokens,
+        detail: `roster=${rosterAfterE.length} backgroundEntries=${backgroundEntries.length} tokens=${backgroundEntries[0]?.tokens ?? 'none'} spawn=${settledAfterE?.usage?.total_tokens ?? 'none'} settles=${settledAfterE?.settles ?? 0}`,
+    });
+    check({
+        name: 'E: the client keeps receiving metadata-only team events for the continued worker',
+        ok: teamEvents.some((event) => event.name === EVENTS.TEAM.WORKER_ATTACHED && event.envelope?.sessionId === backgroundSessionId)
+            && teamEvents.every(({ envelope }) => envelope
+                && !Object.prototype.hasOwnProperty.call(envelope, 'text')
+                && !Object.prototype.hasOwnProperty.call(envelope, 'report')
+                && !Object.prototype.hasOwnProperty.call(envelope, 'artifacts')),
+        detail: `${teamEvents.filter((event) => event.name === EVENTS.TEAM.WORKER_ATTACHED).length} worker_attached event(s)`,
+    });
 
     // ── F: the caps close the tree ───────────────────────────────────────────
     log.section({ t: 'F — maxDepth and maxSpawns stop the tree' });

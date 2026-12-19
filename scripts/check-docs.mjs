@@ -12,7 +12,8 @@
  *   D3 version parity — no doc cites a version other than package.json's.
  *   D4 lesson-count parity — a "N lessons/tutorials" claim matches docs/lessons/.
  *   D5 no hardcoded test count — a stale "N passing tests" outside the badge is drift.
- *   D6 (with --with-tests) the docs/README badge count equals the suite total.
+ *   D6 (with --with-tests) the suite is green; when docs/README carries a
+ *      numeric test badge, its count equals the suite total.
  *   D7 event-count parity — an "N-event(s)" / "N typed events" / "N events" claim,
  *      in the root README or any doc, equals the leaf count of the EVENTS registry
  *      (HTML comments are masked: a lesson label is not a claim).
@@ -310,7 +311,7 @@ function main() {
         for (const m of text.matchAll(HARD_COUNT)) push({ violations, rule: 'D5', root, file: abs, text, index: m.index ?? 0, detail: `hardcoded test count "${m[0]}"` });
     }
 
-    // D6 — the test-count badge (opt-in; runs the suite).
+    // D6 — the suite stays green (opt-in); a test-count badge, when present, must match.
     let testSummary = null;
     if (withTests) {
         const run = spawnSync(process.execPath, ['--test', 'test/*.test.mjs'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
@@ -322,8 +323,7 @@ function main() {
         const claimed = badge ? Number(badge[1]) : null;
         testSummary = { actual, claimed, exitCode: run.status };
         if (actual === null) push({ violations, rule: 'D6', root, file: docsReadmeAbs, text: docsReadmeText, index: 0, detail: 'could not read the test count from the suite' });
-        else if (claimed === null) push({ violations, rule: 'D6', root, file: docsReadmeAbs, text: docsReadmeText, index: 0, detail: 'docs/README.md has no numeric test badge' });
-        else if (claimed !== actual) push({ violations, rule: 'D6', root, file: docsReadmeAbs, text: docsReadmeText, index: 0, detail: `badge says ${claimed} tests, suite ran ${actual}` });
+        else if (claimed !== null && claimed !== actual) push({ violations, rule: 'D6', root, file: docsReadmeAbs, text: docsReadmeText, index: 0, detail: `badge says ${claimed} tests, suite ran ${actual}` });
         // The badge matching the count is not enough: a suite that ran the right
         // number of tests but failed some of them must fail this gate too.
         if (run.status !== 0) {

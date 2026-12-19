@@ -16,8 +16,13 @@
  *   D — durability     : `executor.save()` snapshots the whole run (objective,
  *       shared context, step statuses/outputs) and `WorkflowExecutor.load()`
  *       rehydrates it; an empty plan is rejected up front.
+ *   REA — trajectory   : each executor run owns a kernel REA run whose id rides
+ *       `TaskState.reaRunId` across save/load; records persist under
+ *       `scratchpad/examples/17-dag-workflow/rea-runs/` and are read back with
+ *       `LocalFileRunTrajectoryStore.load(runId)`.
  *
- * Public API: `WorkflowPlanner`, `WorkflowExecutor`, `WorkflowEvaluator`.
+ * Public API: `WorkflowPlanner`, `WorkflowExecutor`, `WorkflowEvaluator`,
+ * `TaskState`, `LocalFileRunTrajectoryStore`.
  *
  * Run: `node examples/17_dag_workflow.mjs`
  * Needs: `PROVIDER` + provider credentials in `secret.env`.
@@ -27,15 +32,16 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { EVENTS, initializeClient, loadCredentials, log } from 'merci-sdk';
+import { EVENTS, LocalFileRunTrajectoryStore, REA_RECORD_TYPE, REA_RUN_STATUS, REA_STOP_REASON, initializeClient, loadCredentials, log } from 'merci-sdk';
 import {
     TaskState, WorkflowEvaluator, WorkflowExecutor, WorkflowPlanner,
     assertStateSchema, collectTemplateRefs, validateTemplateRefs,
 } from 'merci-sdk/planning';
-import { createHttpProbeTool, createSyncDataTool, startLocalApiServer } from './_shared/real-tools.mjs';
-import { reportUsage, resolveExample, runMain, showPlan, trackUsage, warnEmptyAnswer, wireClient, wireWorkflowEvents } from './_shared/example-utils.mjs';
+import { SCRATCH_DIR, createHttpProbeTool, createSyncDataTool, startLocalApiServer } from './_shared/real-tools.mjs';
+import { logReaSnapshot, reportUsage, resolveExample, runMain, showPlan, trackUsage, warnEmptyAnswer, wireClient, wireReaEvents, wireWorkflowEvents } from './_shared/example-utils.mjs';
 
 const OBJECTIVE = 'Probe the REST inventory endpoint at {{context.endpoint}} with the probe_api tool (pass {{context.endpoint}} verbatim — do not invent URLs), then persist the returned payload with sync_data.';
+const REA_DIR = join(SCRATCH_DIR, '17-dag-workflow', 'rea-runs');
 
 let failures = 0;
 /** @param {{name: string, passed: boolean, detail?: string}} arg0 */
@@ -66,11 +72,14 @@ async function main() {
 
     const planner = new WorkflowPlanner({ options: { client, model: defaultModel } });
     const evaluator = new WorkflowEvaluator({ options: { client, model: defaultModel } });
-    const executor = new WorkflowExecutor({ options: { client, defaultModel, tools, maxIterations: 12 } });
+    const trajectoryStore = new LocalFileRunTrajectoryStore({ dir: REA_DIR });
+    log.option({ name: 'REA trajectory dir', value: REA_DIR, source: 'new LocalFileRunTrajectoryStore({ dir })' });
+    const executor = new WorkflowExecutor({ options: { client, defaultModel, tools, maxIterations: 12, rea: { trajectoryStore } } });
 
     let replans = 0;
     executor.on(EVENTS.WORKFLOW.REPLAN_TRIGGERED, () => { replans += 1; });
     wireWorkflowEvents({ executor });
+    wireReaEvents({ emitter: executor });
 
     // ── A: plan, then append a nested child DAG as the sink step ─────────────
     log.section({ t: 'A · plan (planner) + nested DAG step' });
@@ -130,17 +139,31 @@ async function main() {
     // ── D: durability — save/load round-trip + empty-plan guard ─────────────
     log.section({ t: 'D · save() → WorkflowExecutor.load() + empty-plan guard' });
     const json = executor.save();
-    const restored = WorkflowExecutor.load({ json, options: { client, defaultModel, tools } });
+    const restored = WorkflowExecutor.load({ json, options: { client, defaultModel, tools, rea: { trajectoryStore } } });
     // `save()` is a thin wrapper over TaskState: the same snapshot is available
     // directly when a host persists it in its own store.
     const carrier = TaskState.fromExecutor({ executor });
     const carrierJson = carrier.toJSON();
     const replayed = TaskState.fromJSON(carrierJson);
+    const reaRunId = carrier.reaRunId;
+    const restoredCarrier = TaskState.fromExecutor({ executor: restored });
     log.option({ name: 'TaskState', value: `${JSON.stringify(carrierJson).length} chars · ${executor.steps.size} step record(s)`, source: 'TaskState.fromExecutor({ executor }).toJSON()' });
     check({
         name: 'TaskState carries the same run and round-trips through JSON',
         passed: replayed.objective === OBJECTIVE && replayed.steps.length === executor.steps.size,
         detail: `objective=${log.truncate({ text: String(replayed.objective), n: 40 })} · steps=${replayed.steps.length}`,
+    });
+    check({
+        name: 'TaskState carries the kernel REA run id',
+        passed: typeof reaRunId === 'string' && reaRunId.length > 0,
+        detail: `reaRunId=${String(reaRunId ?? 'null')}`,
+    });
+    check({
+        name: 'TaskState reaRunId survives save/load JSON round-trips',
+        passed: replayed.reaRunId === reaRunId
+            && restoredCarrier.reaRunId === reaRunId
+            && /** @type {Record<string, any>} */ (JSON.parse(json)).reaRunId === reaRunId,
+        detail: `replayed=${String(replayed.reaRunId)} restored=${String(restoredCarrier.reaRunId)} saved=${String(/** @type {Record<string, any>} */ (JSON.parse(json)).reaRunId)}`,
     });
     check({
         name: 'save()/load() round-trips the run state',
@@ -151,6 +174,28 @@ async function main() {
         name: 'restored step statuses match the snapshot',
         passed: [...restored.steps.values()].every((s) => s.status === executor.steps.get(s.id)?.status),
         detail: [...restored.steps.values()].map((s) => `${s.id}:${s.status}`).join(', '),
+    });
+
+    const trajectory = typeof reaRunId === 'string' ? await trajectoryStore.load(reaRunId) : null;
+    logReaSnapshot({ label: '17 DAG', snapshot: trajectory });
+    const trajectoryTypes = trajectory ? trajectory.records.map((r) => String(r.type)) : [];
+    const requiredTypes = [
+        REA_RECORD_TYPE.PLAN_UPDATED,
+        REA_RECORD_TYPE.ACTION_SELECTED,
+        REA_RECORD_TYPE.ACTION_STARTED,
+        REA_RECORD_TYPE.OBSERVATION,
+        REA_RECORD_TYPE.DECISION,
+        REA_RECORD_TYPE.RUN_ENDED,
+    ];
+    check({
+        name: 'the outer run persisted a done/completed REA trajectory',
+        passed: Boolean(trajectory) && trajectory?.state.status === REA_RUN_STATUS.DONE && trajectory?.state.stopReason === REA_STOP_REASON.COMPLETED,
+        detail: trajectory ? `status=${String(trajectory.state.status)}/${String(trajectory.state.stopReason)} records=${trajectory.records.length}` : 'no trajectory',
+    });
+    check({
+        name: 'the REA trajectory records plan, action, observation, decision and run.ended',
+        passed: requiredTypes.every((type) => trajectoryTypes.includes(type)),
+        detail: `missing=${requiredTypes.filter((type) => !trajectoryTypes.includes(type)).join(', ') || 'none'}`,
     });
 
     const guard = new WorkflowExecutor({ options: { client, defaultModel, tools: [] } });

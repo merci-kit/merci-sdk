@@ -16,13 +16,15 @@
  *   D — LIVE SESSION: `applyAgentSpec` wires a real session. The model reads the
  *       note, runs the declared script tool, consults the host tool, and answers
  *       with the exact word count. The tool events below are the model's own.
+ *       `applyAgentSpec` stays synchronous and sets `_reaMetadata.agentName`;
+ *       `runSession` persists that metadata onto the SessionService record.
  *   E — LIVE PROFILE: the SAME spec becomes a subagent profile via
  *       `toTaskAgent`. A parent session delegates to it, and the child runs the
  *       same tools under the same approval policy.
  *
  * Public API: `merci-sdk/agents` — `loadAgentFile`, `createAgentToolbox`,
  * `resolveToolset`, `applyAgentSpec`, `toTaskAgent`; `merci-sdk` — the client,
- * `EVENTS`, `log`.
+ * `createSessionService`, `EVENTS`, `log`.
  *
  * Run: `node examples/32_agent_files.mjs`
  * Needs: `PROVIDER` plus its credentials in `secret.env`.
@@ -31,7 +33,7 @@
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { EVENTS, initializeClient, loadCredentials, log } from 'merci-sdk';
+import { EVENTS, createSessionService, initializeClient, loadCredentials, log } from 'merci-sdk';
 import {
     applyAgentSpec,
     createAgentToolbox,
@@ -47,6 +49,8 @@ const AGENTS_DIR = join(WORK_DIR, 'agents');
 const SCRIPTS_DIR = join(AGENTS_DIR, 'scripts');
 const WORKSPACE_DIR = join(WORK_DIR, 'workspace');
 const NOTE_PATH = join(WORKSPACE_DIR, 'staging-note.md');
+const SESSION_ID = 'example-32-reviewer';
+const THREAD_ID = 'example-32-reviewer-thread';
 
 /** 40 words, so the house rule below has something real to judge. */
 const NOTE = [
@@ -167,9 +171,9 @@ function liveEvents({ onTool } = {}) {
 }
 
 /** D — a real session driven by the definition file.
- * @param {{client: any, model: string, spec: any, toolbox: any}} arg0
+ * @param {{client: any, model: string, spec: any, toolbox: any, service: any, sessionId: string, threadId: string}} arg0
  */
-async function liveSession({ client, model, spec, toolbox }) {
+async function liveSession({ client, model, spec, toolbox, service, sessionId, threadId }) {
     log.section({ t: 'D — live session: applyAgentSpec, then real tool calls' });
     /** @type {{read: boolean, wordCount: number|null, policy: boolean}} */
     const seen = { read: false, wordCount: null, policy: false };
@@ -183,9 +187,17 @@ async function liveSession({ client, model, spec, toolbox }) {
         }
     });
 
-    const session = client.session(model).withApproval({ fn: approve });
-    applyAgentSpec({ session, spec, toolbox });
-    log.option({ name: 'session', value: `${model} · approval policy attached`, source: 'applyAgentSpec({ session, spec, toolbox })' });
+    const session = client.session(model)
+        .withApproval({ fn: approve })
+        .withSessionService({ service, sessionId, threadId });
+    const applied = applyAgentSpec({ session, spec, toolbox });
+    const recordAtApply = await service.get({ sessionId });
+    check({
+        name: 'D — applyAgentSpec stayed synchronous and made no SessionService call at apply time',
+        passed: applied === session && typeof /** @type {any} */ (applied)?.then === 'undefined' && recordAtApply === null,
+        detail: `same session ${applied === session} · thenable ${typeof /** @type {any} */ (applied)?.then} · record at apply ${recordAtApply === null ? 'none' : 'present'}`,
+    });
+    log.option({ name: 'session', value: `${model} · approval policy attached · in-memory SessionService`, source: 'withSessionService + applyAgentSpec({ session, spec, toolbox })' });
 
     const prompt = [
         `Review the note at ${NOTE_PATH}.`,
@@ -202,6 +214,17 @@ async function liveSession({ client, model, spec, toolbox }) {
     check({ name: 'D — the script counted the real file', passed: seen.wordCount === 40, detail: `expected 40, got ${seen.wordCount}` });
     check({ name: 'D — the host tool was consulted', passed: seen.policy, detail: 'lookup_policy observed' });
     check({ name: 'D — the answer carries the count and the rule', passed: /40/.test(answer) && /STYLE-7/i.test(answer), detail: log.truncate({ text: answer, n: 120 }) });
+    const record = await service.get({ sessionId });
+    const outcome = /** @type {Record<string, any>|null} */ (record?.outcome ?? null);
+    const lastRea = session.getLastReaRun?.();
+    check({
+        name: 'D — runSession persisted agent metadata and settled the SessionService record',
+        passed: record !== null && record.metadata?.agentName === spec.name
+            && record.status === 'idle' && record.archivedAt === null && record.lease === null
+            && typeof outcome?.runId === 'string' && typeof outcome?.finishReason === 'string'
+            && (lastRea?.state?.status === undefined || outcome?.status === lastRea.state.status),
+        detail: `metadata.agentName ${String(record?.metadata?.agentName)} · status ${String(record?.status)} · outcome ${String(outcome?.status)} / ${String(outcome?.finishReason)}`,
+    });
     return answer;
 }
 
@@ -322,9 +345,14 @@ async function main() {
     // (from `_shared/example-utils.mjs`) when you want every event.
     client.on('error', (/** @type {any} */ error) => log.error({ m: 'SDK error', d: error?.message ?? error }));
     const usage = trackUsage({ client });
+    const sessionService = createSessionService({ indexFile: null });
+    log.option({ name: 'session service', value: 'in-memory · metadata persisted at runSession', source: 'createSessionService({ indexFile: null })' });
 
     // ── D: live session ─────────────────────────────────────────────────────
-    const reviewerAnswer = await liveSession({ client, model: toolModel, spec, toolbox });
+    const reviewerAnswer = await liveSession({
+        client, model: toolModel, spec, toolbox,
+        service: sessionService, sessionId: SESSION_ID, threadId: THREAD_ID,
+    });
 
     // ── E: live delegation ──────────────────────────────────────────────────
     await liveDelegation({ client, model: defaultModel, spec, toolbox, reviewerAnswer });

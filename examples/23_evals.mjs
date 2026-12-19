@@ -21,11 +21,16 @@
  *   D — the judged gate : `createLlmJudge` and `createScoredJudge` grade the
  *       recorded answers through `EVAL_SCORERS.judge`, and the ship decision
  *       requires both the deterministic rate and the judge.
+ *   E — REA attribution : `runEvals({ rea })` forwards the REA options to
+ *       `makeSession`, the replay session attaches `.withRea({ trajectoryStore })`,
+ *       and the result adds `runId`/`trajectoryRef`/`reaStatus` backed by a
+ *       persisted `LocalFileRunTrajectoryStore` snapshot (replay-only, no vendor).
  *
  * Public API: `runEvals`, `EVAL_SCORERS`, `createCassette`, `withCassette`,
  * `FailureClass`, `failureFingerprint`, `RetryLedger`, `classifyFailure`,
  * `claimReplan`, `stateFingerprint`, `compareProgress`, `createLlmJudge`,
- * `createScoredJudge`.
+ * `createScoredJudge`, `LocalFileRunTrajectoryStore`, `withRea`,
+ * `REA_RECORD_TYPE`.
  *
  * Run: `node examples/23_evals.mjs`
  * Needs: `PROVIDER` + provider credentials in `secret.env`.
@@ -37,8 +42,9 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import {
-    EVAL_SCORERS, FailureClass, RetryLedger, claimReplan, classifyFailure, compareProgress, createCassette, createLlmJudge,
-    createScoredJudge, failureFingerprint, initializeClient, loadCredentials, log, runEvals, stateFingerprint,
+    EVAL_SCORERS, FailureClass, LocalFileRunTrajectoryStore, REA_RECORD_TYPE, RetryLedger, claimReplan, classifyFailure,
+    compareProgress, createCassette, createLlmJudge, createScoredJudge, failureFingerprint, initializeClient,
+    loadCredentials, log, runEvals, stateFingerprint,
 } from 'merci-sdk';
 import { SCRATCH_DIR } from './_shared/real-tools.mjs';
 import { reportUsage, resolveExample, runMain, trackUsage, wireClient } from './_shared/example-utils.mjs';
@@ -251,6 +257,63 @@ async function main() {
     const deterministicOnly = recorded.passRate >= 2 / 3 && passedShipHeuristic({ passCase, secondPass });
     log.condition({ label: 'ship decision', branch: ship ? 'ship' : 'hold', why: `passRate=${recorded.passRate} judge=${llmVerdict?.passed} scored=${scoreVerdict?.passed} deterministic-only=${deterministicOnly}` });
     check({ name: 'D: the ship decision needs the rate AND the judge', ok: ship === true && deterministicOnly === true, detail: `ship=${ship} deterministic=${deterministicOnly}` });
+
+    // ── E: REA attribution (replay-only, no vendor call) ─────────────────────
+    log.section({ t: 'E — REA attribution: runEvals forwards rea and persists a trajectory' });
+    const trajectoryStore = new LocalFileRunTrajectoryStore({ dir: join(SCRATCH_DIR, '23-evals', 'rea-runs') });
+    const reaOptions = { trajectoryStore };
+    /** @type {Array<Record<string, any>>} */
+    const receivedRea = [];
+    /** @param {{ evalCase: any, index: number, rea?: Record<string, unknown> }} arg0 */
+    const makeReaSession = (arg0) => {
+        const rea = /** @type {Record<string, any>} */ (arg0.rea ?? {});
+        receivedRea.push(rea);
+        return /** @type {any} */ (replayClient.session(toolModel)
+            .withSystemMessage(PROMPT)
+            .withCassette({ cassette: createCassette({ path: CASSETTE }), mode: 'replay' })
+            .withRea({ trajectoryStore: rea.trajectoryStore }));
+    };
+    const reaBefore = apiCalls;
+    const reaSuite = await runEvals({
+        cases: [CASES[0]],
+        scorers: SCORERS,
+        rea: reaOptions,
+        makeSession: makeReaSession,
+    });
+    const [reaResults] = reaSuite.results;
+    const reaRunId = typeof reaResults?.runId === 'string' ? reaResults.runId : '';
+    const reaSnapshot = reaRunId ? await trajectoryStore.load(reaRunId) : null;
+    const reaRecords = Array.isArray(reaSnapshot?.records) ? reaSnapshot.records : [];
+    const reaRecordTypes = new Set(reaRecords.map((r) => String(r?.type)));
+    const snapshotStatus = String(reaSnapshot?.state?.status ?? '');
+    log.list({
+        title: 'eval REA attribution',
+        items: [
+            `runId=${reaResults?.runId ?? 'none'}`,
+            `trajectoryRef=${String(reaResults?.trajectoryRef ?? 'null')}`,
+            `reaStatus=${String(reaResults?.reaStatus ?? 'none')}`,
+            `trajectory records=${reaRecords.length}`,
+        ],
+    });
+    check({
+        name: 'E: runEvals forwarded rea and attributed the case',
+        ok: receivedRea.length === 1 && receivedRea[0] === reaOptions && receivedRea[0]?.trajectoryStore === trajectoryStore
+            && Boolean(reaResults) && Object.hasOwn(reaResults, 'runId') && typeof reaResults?.runId === 'string' && reaResults.runId.length > 0
+            && Object.hasOwn(reaResults, 'trajectoryRef')
+            && typeof reaResults?.reaStatus === 'string' && reaResults.reaStatus === snapshotStatus,
+        detail: `rea=${receivedRea.length} runId=${reaRunId || 'none'} trajectoryRef=${String(reaResults?.trajectoryRef ?? 'null')} status=${String(reaResults?.reaStatus)}`,
+    });
+    check({
+        name: 'E: the trajectory snapshot is persisted with start/end records and matching status',
+        ok: reaSnapshot?.version === 1 && snapshotStatus === reaResults?.reaStatus
+            && reaRecordTypes.has(REA_RECORD_TYPE.RUN_STARTED) && reaRecordTypes.has(REA_RECORD_TYPE.RUN_ENDED),
+        detail: `version=${String(reaSnapshot?.version ?? 'none')} status=${snapshotStatus || 'none'} records=${[...reaRecordTypes].join(',')}`,
+    });
+    check({
+        name: 'E: the replay-only REA case made no vendor call',
+        ok: apiCalls === reaBefore && reaResults?.passed === true && reaResults?.observation?.failureClass === null,
+        detail: `api_request=${apiCalls - reaBefore} passed=${String(reaResults?.passed)}`,
+    });
 
     reportUsage({ provider, usage });
     log.totals({ entries: { checks, failed: failures } });

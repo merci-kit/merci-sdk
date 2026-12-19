@@ -33,9 +33,15 @@ wiring, and the dependency on the scheduler.
   never writes to a tracker, mutates an item, or cancels a run.
 - **No state of its own** except the in-flight refresh flag (§8).
 
-The subpath exports five names: `createOperatorHttpHandler`, `createEventRing`,
-`formatStatus`, `OPERATOR_API_VERSION` (`1`), and `OPERATOR_DEFAULTS`. The main
-entry re-exports the three functions, not the constants.
+The subpath exports six names: `createOperatorHttpHandler`, `createEventRing`,
+`formatStatus`, `OPERATOR_API_VERSION` (`1`), `OPERATOR_DEFAULTS`, and
+`DEFAULT_PREFIXES`. The main entry does not re-export these operator names;
+import them from `merci-sdk/operator`.
+
+When the host also supplies the optional synchronous `getReaSnapshot`
+provider, the handler exposes five additional read-only
+`GET <basePath>/rea/...` projections (§3.5). Without it those routes do not
+exist.
 
 ---
 
@@ -49,6 +55,11 @@ Defaults: `basePath: '/api/v1'`, `statusPath: '/'`.
 | `GET <basePath>/state` | GET | `200` JSON state | `503 snapshot_unavailable` |
 | `GET <basePath>/items/<identifier>` | GET | `200` JSON detail | `400 invalid_identifier`, `404 item_not_found`, `503 snapshot_unavailable` |
 | `GET <basePath>/<identifier>` (alias) | GET | `200` JSON detail | the same as the canonical item route; `state`, `refresh`, and `items` are reserved as alias segments, but below `/items/` they are ordinary identifiers |
+| `GET <basePath>/rea/sessions` | GET | `200` JSON list | `404 not_found` when `getReaSnapshot` is absent; `405 method_not_allowed`; `503 snapshot_unavailable` |
+| `GET <basePath>/rea/sessions/<id>` | GET | `200` JSON session | `404 not_found` when absent; `400 invalid_identifier`, `404 item_not_found`, `405 method_not_allowed`, `503 snapshot_unavailable` |
+| `GET <basePath>/rea/runs/<id>` | GET | `200` JSON run | the same detail failures |
+| `GET <basePath>/rea/workspaces` | GET | `200` JSON list | `404 not_found` when absent; `405 method_not_allowed`, `503 snapshot_unavailable` |
+| `GET <basePath>/rea/teams/<id>` | GET | `200` JSON team | the same detail failures |
 | `POST <basePath>/refresh` | POST | `202` JSON refresh | `409 not_started`/`stopped`, `413 payload_too_large`, `415 unsupported_media_type`, `501 refresh_not_supported`, `503 refresh_failed`/`snapshot_unavailable` |
 
 Every request is checked in this order: **Host allowlist → route match → method
@@ -61,8 +72,10 @@ The table lists each route's own failures. Three statuses are cross-cutting:
 `403 forbidden_host` (before routing), `405 method_not_allowed` (a known path
 with a wrong method), and `500` (a snapshot whose getter throws, whatever the
 route) — `500 internal_error` on the JSON routes, `500 internal error` as text
-on the status page. A trailing slash is never ignored: on a fixed JSON route
-(`<basePath>/state/`) it is `404`, and on an item route
+on the status page. The `getReaSnapshot` routes are the exception: any snapshot
+read, normalization, projection, or getter failure on a REA route is
+`503 snapshot_unavailable`, never `500`. A trailing slash is never ignored: on
+a fixed JSON route (`<basePath>/state/`) it is `404`, and on an item route
 (`<basePath>/items/<id>/`) it is `400 invalid_identifier`; `<basePath>/` is an
 empty alias segment and is also `400`.
 
@@ -78,7 +91,24 @@ Routing details:
   `statusPath` equals `basePath`, `<basePath>/state`, `<basePath>/refresh`, or
   `<basePath>/items`; when it is one segment under `<basePath>/items/`; or when
   it is one segment under `<basePath>/` that is not `state`, `refresh`, or
-  `items`.
+  `items`. When `getReaSnapshot` is supplied, a normalized `statusPath` equal
+  to `<basePath>/rea` or starting with `<basePath>/rea/` is also rejected with
+  `status_path_collision`; without the provider the existing validation is
+  unchanged.
+- `getReaSnapshot` is optional. Omitted or `null` means the REA routes are
+  inactive: every deep `<basePath>/rea/...` path is `404 not_found` regardless
+  of method, and a bare `<basePath>/rea` keeps the ordinary one-segment item
+  alias behavior. A supplied non-null non-function value rejects construction
+  with `ConfigurationError` option `invalid_get_rea_snapshot`.
+- When the provider is active, a REA request runs in this order: Host
+  allowlist → REA route match → method (`GET` only; wrong method is `405` with
+  exact `Allow: GET`, even on a malformed detail id) → identifier decode
+  (`400 invalid_identifier`, same single-segment rules as item ids) → provider
+  read/normalize/project/lookup (`503 snapshot_unavailable` → `404
+  item_not_found` → `200`). An unknown path under `<basePath>/rea/` (wrong
+  first segment or shape) is `404 not_found`.
+- REA routes are read-only, emit no events, and never call `SessionService`,
+  `TeamService`, or `WorkspaceRegistry`.
 - The item identifier is one path segment, percent-decoded. An empty segment
   (`<basePath>/items/`), a segment whose decoded value contains `/`
   (`<basePath>/items/a/b`, or `%2F`), and a malformed escape are
@@ -198,19 +228,21 @@ array included), or returns a Promise/thenable yields `503 snapshot_unavailable`
   else the existing `at` on an already-projected record, else the handler's
   `now()` (which is the ring's insert clock for an event without `ts`). The
   other keys are the fixed allowlist, and nothing else survives:
-  `event`, `runId`, `parentRunId`, `sessionId`; `workItemId`, `identifier`,
-  `attempt`, `owner`, `lane`, `state`, `priority`, `reason`, `failureClass`,
-  `errorName`, `errorCode`; `idleMs`, `delayMs`, `dueAtMs`, `nextCheckAt`,
-  `durationMs`; `attempts`, `continuations`, `cleanup`, `outcome`, `fetched`,
-  `dispatched`, `running`, `retrying`, `parked`, `claimed`, `drained`; `op`,
-  `category`, `source`, `index`, `file`, `name`, `success`; `promptChars`,
-  `reasons`, `warnings`; `limit`, `totals`, `usage`, `errors`, `changed`,
-  `concurrency`, `activeStates`, `terminalStates`, `pollIntervalMs`,
-  `stallTimeoutMs`; and the workspace keys `key`, `path`, `strategy`, `branch`,
-  `createdNow`, `forced`, `hook`, `exitCode`, `timedOut`, `fatal`.
-  These are event records, not a snapshot projection, so they are not ISO
-  strings. `name` is a tool name string, kept only for `tool:*` and capped at
-  128 characters; `success` is a boolean; `sessionId` is a non-empty string
+  `event`, `runId`, `parentRunId`, `sessionId`, `leadId`, `revision`, `seq`,
+  `phase`, `status`, `iteration`, `stopReason`, `decisionKind`; `workItemId`,
+  `identifier`, `attempt`, `owner`, `lane`, `state`, `priority`, `reason`,
+  `failureClass`, `errorName`, `errorCode`; `idleMs`, `delayMs`, `dueAtMs`,
+  `nextCheckAt`, `durationMs`; `attempts`, `continuations`, `cleanup`,
+  `outcome`, `fetched`, `dispatched`, `running`, `retrying`, `parked`,
+  `claimed`, `drained`; `op`, `category`, `source`, `index`, `file`, `name`,
+  `success`; `promptChars`, `reasons`, `warnings`; `limit`, `totals`, `usage`,
+  `errors`, `changed`, `concurrency`, `activeStates`, `terminalStates`,
+  `pollIntervalMs`, `stallTimeoutMs`; and the workspace keys `key`, `path`,
+  `strategy`, `branch`, `createdNow`, `forced`, `hook`, `exitCode`, `timedOut`,
+  `fatal`. `reason` is omitted for `plan:*` records (it can carry evaluator
+  prose). These are event records, not a snapshot projection, so they are not
+  ISO strings. `name` is a tool name string, kept only for `tool:*` and capped
+  at 128 characters; `success` is a boolean; `sessionId` is a non-empty string
   capped at 128 characters, and is absent rather than `null` otherwise.
 
 ### 3.3 Timestamps
@@ -234,8 +266,10 @@ No other field is converted.
 
 ### 3.4 Ring prefixes and correlation
 
-The ring records `scheduler:*`, `work_item:*`, `workspace:*`, and
-`workflow_policy:*` by default. `prefixes` **replaces** that set, so a host that
+The ring records the eight orchestration namespaces `scheduler:*`,
+`work_item:*`, `workspace:*`, `workflow_policy:*`, `workflow:*`, `plan:*`,
+`state_machine:*`, and `discussion:*`, plus the two REA/team namespaces `rea:*`
+and `team:*`, by default. `prefixes` **replaces** that set, so a host that
 wants the old layer as well keeps the defaults explicitly:
 
 ```js
@@ -277,6 +311,100 @@ item route therefore cannot show them; they are visible in the ring only. There
 is no automatic mapping from a session id to a work item. A host that needs the
 join emits its own join event or uses the `runId` that the engine nests under
 the attempt (and `parentRunId` on the child run).
+
+`rea:*` and `team:*` records are projected by the same fixed field allowlist.
+For these namespaces the allowlist includes `event`, `runId`, `parentRunId`,
+`sessionId`, `leadId`, `revision`, `seq`, `phase`, `status`, `iteration`,
+`stopReason`, `decisionKind`, `reason`, `failureClass`, `attempt`, and `state`
+(alongside the other existing generic allowlist fields above). Nothing outside
+the allowlist survives: for example team report text, decision prose/topic,
+assignment workRef, and extension values are dropped by key, as are prompts,
+tool arguments, and arbitrary payload objects. `reason` is allowed for
+non-`plan:` records in the ring but is **not** exported by OTel telemetry
+(the telemetry allowlist keeps only bounded scalar keys and the technical
+`rea.action.type`/`rea.action.tool` attributes). The new REA routes in §3.5
+emit no events.
+
+### 3.5 REA projections — `getReaSnapshot`
+
+`createOperatorHttpHandler` accepts an optional synchronous
+`getReaSnapshot()` provider, with the same synchronous contract as
+`getSnapshot`. It returns a flat, pre-projected host snapshot:
+
+```js
+{
+  sessions?: SessionRecord[],
+  runs?: Record<string, RunSnapshot> | RunSnapshot[],
+  workspaces?: WorkspaceRecord[],
+  teams?: TeamRecord[]
+}
+```
+
+Missing properties default to `[]`. `sessions`, `workspaces`, and `teams`
+normalize non-array values to `[]` (plain-object entries are kept; non-object
+entries are skipped). `runs` may be an array (each entry must be a plain object
+with a string `runId`; duplicates are last-wins and it becomes a map keyed by
+`runId`) or a plain map whose values are plain objects with a string `runId`;
+any other `runs` value (including `null`, a scalar, or a function) is malformed.
+A malformed `runs` value, a provider `null`/non-object/array, a Promise/thenable
+(its rejection is swallowed), a throw, or a throwing getter on any read field
+returns `503 snapshot_unavailable`; the handler never writes a partial response
+and never throws `500` for these routes.
+
+Lookups: sessions match `record.id` first, then `record.threadId`, then
+`record.aliases`; runs check the map key first, then `run.runId`; teams match
+`entry.leadId`. A missing id is `404 item_not_found` using the existing error
+vocabulary (§6), a malformed or empty id segment is `400 invalid_identifier`,
+and a wrong method is `405 method_not_allowed` with `Allow: GET`. When the
+provider option is omitted or `null` the routes are inactive: every deep
+`<basePath>/rea/...` path is `404 not_found` regardless of method; a bare
+`<basePath>/rea` keeps its existing one-segment alias behavior.
+
+Exact response envelopes (one `generatedAt` clock read per response, exact
+allowlisted keys, timestamps through `toIso`, extra source fields dropped):
+
+| Route | Envelope and projected fields |
+|---|---|
+| `GET <basePath>/rea/sessions` | `{ generatedAt, sessions: SessionProjection[] }` |
+| `GET <basePath>/rea/sessions/<id>` | `{ generatedAt, session: SessionProjection }` |
+| `GET <basePath>/rea/runs/<id>` | `{ generatedAt, run: RunProjection }` |
+| `GET <basePath>/rea/workspaces` | `{ generatedAt, workspaces: WorkspaceProjection[] }` |
+| `GET <basePath>/rea/teams/<id>` | `{ generatedAt, team: TeamProjection }` |
+
+`SessionProjection` keys: `id`, `threadId`, `aliases`, `parentId`, `lineage`,
+`role`, `leadId`, `workspaceId`, `status`, `outcome`, `archivedAt`, `createdAt`,
+`updatedAt`. (`metadata`, `lastRevision`, and `lease` are never projected.)
+
+`RunProjection` keys: `runId`, `parentRunId`, `sessionId`, `status`,
+`stopReason`, `phase`, `iteration`, `attempt`, `startedAt`, `endedAt`,
+`trajectoryRef`, `records`. Each `records[]` entry (`LoopRecordProjection`) has
+exactly `seq`, `type`, `runId`, `parentRunId`, `sessionId`, `phase`, `at`,
+`reason`, `status`, `stopReason`, `decisionKind`, `failureClass`, `iteration`,
+`attempt`; every other payload field (content, deliverable, action,
+observation, proposal, verification, tool arguments/evidence/details) is
+omitted.
+
+`WorkspaceProjection` keys: `workspaceId`, `projectId`, `strategy`, `key`,
+`path`, `ownerId`, `ownerSessionId`, `leadId`, `branch`, `baseRef`, `status`,
+`createdAt`, `updatedAt`. (`repoRoot`, `workItemId`, and `identifier` are never
+projected.)
+
+`TeamProjection` top-level keys: `leadId`, `revision`, `updatedAt`, `roster`,
+`assignments`, `decisions`, `reports`, `objectiveRef` (`version` and
+`extensions` are never projected). Nested keys:
+
+- `roster[]`: `memberKey`, `parentSessionId`, `sessionId`, `nodeId`, `title`,
+  `status`, `settled`, `tokens`, `cost`, `born`.
+- `assignments[]`: `id`, `member`, `workRef`, `sentAt`, `supersededAt`.
+- `decisions[]`: `id`, `at`, `topic`, `decision`, `reason`, `authority`,
+  `supersedes`, `refs`.
+- `reports[]`: `id`, `at`, `sessionId`, `state`, `text`, `artifacts`.
+
+Missing fields default by the existing total-projection rules (strings/numbers
+to `null`, booleans to `false`, arrays to `[]`); arrays are copied so snapshot
+mutation cannot alter a response. The loop, session, team, and workspace
+contracts these projections read are documented in
+[`docs/REA.md`](REA.md).
 
 ---
 
@@ -377,6 +505,15 @@ body. That guarantee covers the handler's own output — the item route's
 `recentEvents` feed is field-filtered, not content-filtered, which is the
 limitation in §8. A `405` additionally carries the exact `Allow` value.
 
+The REA routes reuse this exact vocabulary without adding codes or messages:
+provider absent or unknown REA path → `404 not_found`; malformed/empty detail
+id → `400 invalid_identifier`; missing lookup id → `404 item_not_found`; wrong
+method → `405 method_not_allowed` with `Allow: GET`; malformed/throwing
+provider or read/projection failure → `503 snapshot_unavailable`. In
+particular, a provider that returns `null`, a non-object, or an array, or a
+provider that returns a Promise/thenable (the rejection is swallowed) never
+produces `500`.
+
 The text status route never returns JSON: its snapshot failure is `503
 snapshot unavailable` and an unexpected failure is `500 internal error`.
 
@@ -403,9 +540,14 @@ snapshot unavailable` and an unexpected failure is `500 internal error`.
   tracker URLs, states, workspace paths, lane names, error names, and codes:
   everything the handler's explicit projections take from `snapshot()`, with
   `priority` dropped from the running row and the `claimed`/`completed` arrays
-  reduced to counts, plus the event records when a provider is configured.
-  Bind to loopback, or place the handler behind the same access control as the
-  tracker.
+  reduced to counts, plus the event records when a provider is configured. The
+  REA projections expose the specific fields in §3.5 only (session aliases/
+  lineage/outcome, run records' scalar fields, workspace paths, and team
+  reports' text/artifacts); `metadata`, `lease`, workspace `repoRoot`/
+  `workItemId`/`identifier`, team `extensions`, and non-allowlisted record
+  payloads never leave the handler, and the REA provider is read-only with no
+  service calls. Bind to loopback, or place the handler behind the same access
+  control as the tracker.
 - `HEAD` is `405`, so no route answers a body-less probe implicitly.
 
 ---
@@ -442,6 +584,15 @@ snapshot unavailable` and an unexpected failure is `500 internal error`.
   event loop). Implement it as the scheduler's in-memory `snapshot()`; cache an
   asynchronous source before exposing it here. `getPolicySnapshot` follows the
   same rule, is read on the status and state routes only, and is optional.
+- **`getReaSnapshot` is synchronous by contract.** The same event-loop rule
+  applies: the handler reads it inline, normalizes it under a guard, and
+  projects it on each REA route. It is optional; when absent, the `/rea/...`
+  routes are `404` and the existing routes are unaffected. To read REA state the
+  host must build a flat snapshot from its own in-memory `reaRun.snapshot()`
+  state/records and `SessionService`/`TeamService`/`WorkspaceRegistry` data; the
+  operator module imports none of those services and emits no events. The
+  projection is a safe field allowlist, not an authentication or authorization
+  boundary.
 
 ---
 
@@ -527,6 +678,11 @@ server.listen(0, '127.0.0.1');
 - `getPolicySnapshot` is optional; without it `state.policy` is `null` and the
   status page prints no `Policy:` line. Pass `WorkflowPolicy.snapshot()` — the
   handler projects health and codes only.
+- `getReaSnapshot` is optional; without it every deep `/rea/...` route is
+  `404`. Pass a synchronous function returning
+  `{ sessions, runs, workspaces, teams }` (flat run snapshots, §3.5); the
+  handler projects the allowlists and never calls SessionService/TeamService/
+  WorkspaceRegistry. The existing wiring above stays valid unchanged.
 - `createEventRing` needs an emitter with `onAny` (a `MerciEventEmitter`), keeps
   the last `limit` records, and subscribes when it is created. **Stop the ring
   when the scheduler stops** (`ring.stop()`), or the subscription outlives the
@@ -538,11 +694,14 @@ server.listen(0, '127.0.0.1');
 
 ## 11. Dependencies
 
-- **The scheduler is the source.** The handler consumes `snapshot()`, whose
-  shape is specified in §3 of this page, and `refresh()`, the tick specified in
-  [`docs/SCHEDULER.md`](SCHEDULER.md). It does not import the scheduler module;
-  a fake `{ snapshot, refresh }` drives the whole contract in the tests, so any
-  provider of that shape works.
+- **The scheduler and the REA snapshot are sources.** The handler consumes
+  `snapshot()`, whose shape is specified in §3 of this page, and `refresh()`,
+  the tick specified in [`docs/SCHEDULER.md`](SCHEDULER.md). It does not import
+  the scheduler module; a fake `{ snapshot, refresh }` drives the whole
+  contract in the tests, so any provider of that shape works. The optional
+  `getReaSnapshot` provider is host-supplied in the same way; the handler
+  imports no SessionService, TeamService, or WorkspaceRegistry and the
+  projection allowlists live in `lib/agentic/operator/view.mjs`.
 - **No new runtime dependency.** The implementation uses the standard library
   and two existing SDK modules (`ConfigurationError`, `requestHostAllowed`).
 - **The ring is created after the policy's startup load**, so a hand-wired ring
@@ -558,7 +717,8 @@ server.listen(0, '127.0.0.1');
 
 The scheduler contract is [`docs/SCHEDULER.md`](SCHEDULER.md); the workspace
 lifecycle it drives is [`docs/WORKSPACES.md`](WORKSPACES.md); the composition
-root that wires all four is [`docs/ORCHESTRATION.md`](ORCHESTRATION.md). The public subpath
-is `merci-sdk/operator`, and the three functions are also on the main entry.
+root that wires all four is [`docs/ORCHESTRATION.md`](ORCHESTRATION.md); the
+loop, session, team, and workspace contracts behind the REA projections are
+[`docs/REA.md`](REA.md). The public subpath is `merci-sdk/operator`.
 A runnable live walkthrough is
 [`examples/31_orchestration.mjs`](../examples/31_orchestration.mjs).

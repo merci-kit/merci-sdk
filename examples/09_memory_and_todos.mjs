@@ -14,14 +14,19 @@
  *       the backend has `client.embed`, the recall also embeds + persists the
  *       fact under `getEmbeddingModel({ provider })` (a fixed server-side
  *       embedding model is sized by `getEmbeddingDimensions`); that is asserted,
- *       so a silently dead embedding path fails loudly.
+ *       so a silently dead embedding path fails loudly. The recall session also
+ *       attaches `.withRea({ trajectoryStore })` so its REA records round-trip
+ *       through `LocalFileRunTrajectoryStore`. (This does not assert
+ *       `memory.updated`; knowledge writes are not recorded there.)
  *   C — preload recall : `withMemory({ options: { preload: true } })` injects
  *       the relevant facts into the step context (`memory:injected`) with no
  *       tool call — the same fresh provider recalls the SAME fact.
  *   D — durable todos  : `withTodos({ store, options: { filePath } })` over a
  *       shared Map; a fresh Map rehydrates the tasks from the same file.
  *
- * Public API: `LocalFileMemoryProvider`, `EVENTS`, `.withMemory`, `.withTodos`.
+ * Public API: `LocalFileMemoryProvider`, `EVENTS`, `.withMemory`, `.withTodos`,
+ * `.withRea`, `LocalFileRunTrajectoryStore`, `session.getLastReaRun()`,
+ * `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`.
  *
  * NOTE (provider moderation): some providers may end a turn without a final
  * answer (content moderation or a length limit), which can make the
@@ -37,11 +42,13 @@
 import { mkdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-    ProviderType, EVENTS, LocalFileMemoryProvider, defaultDisplay, getEmbeddingDimensions, getEmbeddingModel, initializeClient, loadCredentials, log,
+    ProviderType, EVENTS, LocalFileMemoryProvider, LocalFileRunTrajectoryStore,
+    REA_RECORD_TYPE, REA_RUN_STATUS, REA_STOP_REASON,
+    defaultDisplay, getEmbeddingDimensions, getEmbeddingModel, initializeClient, loadCredentials, log,
 } from 'merci-sdk';
 import { guardedParse } from 'merci-sdk/json';
 import { SCRATCH_DIR } from './_shared/real-tools.mjs';
-import { reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
+import { logReaSnapshot, reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
 
 const STATE_DIR = join(SCRATCH_DIR, '09-memory-state');
 const MEMORY_FILE = join(STATE_DIR, 'memory-bank.json');
@@ -130,6 +137,7 @@ async function main() {
     };
 
     log.section({ t: 'B — lazy recall (preload: false): the model pulls via load_memory' });
+    const trajectoryStore = new LocalFileRunTrajectoryStore({ dir: join(STATE_DIR, 'rea-runs') });
     const runLazyRecall = async () => {
         injected = 0;
         loadCalls = 0;
@@ -137,20 +145,24 @@ async function main() {
         const session = client.session(defaultModel)
             .withMemory({ provider, options: { preload: false } })
             .withSystemMessage(LAZY_SYSTEM)
-            .withExecute({ options: { rules: { task: 'deny' } } });
-        return String(await session.run({ initialInput: QUESTION, options: { ...defaultDisplay({ also: countMemoryTools }), maxConsecutiveEmpty: 4 } }));
+            .withExecute({ options: { rules: { task: 'deny' } } })
+            .withRea({ trajectoryStore });
+        const answer = String(await session.run({ initialInput: QUESTION, options: { ...defaultDisplay({ also: countMemoryTools }), maxConsecutiveEmpty: 4 } }));
+        return { answer, session };
     };
     /** @param {string} answer */
     const providerIncomplete = (answer) => /content moderation|truncated by the model|PrematureEnd/i.test(answer);
     log.user({ m: QUESTION });
-    let lazyAnswer = await runLazyRecall();
+    let lazyRun = await runLazyRecall();
+    let lazyAnswer = lazyRun.answer;
     let lazyIncomplete = providerIncomplete(lazyAnswer);
     if (lazyIncomplete) {
         // Some providers intermittently cut the turn short (moderation or a
         // length limit) or return a partial answer. A fresh session often clears it —
         // retry once, then SKIP rather than report a false product failure.
         log.event({ type: 'lazy recall retry', payload: { reason: 'provider incomplete response' } });
-        lazyAnswer = await runLazyRecall();
+        lazyRun = await runLazyRecall();
+        lazyAnswer = lazyRun.answer;
         lazyIncomplete = providerIncomplete(lazyAnswer);
     }
     warnEmptyAnswer({ answer: lazyAnswer, label: 'the lazy recall' });
@@ -162,6 +174,37 @@ async function main() {
         detail: lazyIncomplete
             ? `SKIP: provider moderation/truncation stopped the synthesis — set DEFAULT_${String(provider).toUpperCase()}_MODEL to a different model for a hard check`
             : log.truncate({ text: lazyAnswer, n: 120 }),
+    });
+    const lazySnapshot = lazyRun.session.getLastReaRun();
+    logReaSnapshot({ label: 'B · REA', snapshot: lazySnapshot });
+    const lazyState = /** @type {any} */ (lazySnapshot?.state) ?? {};
+    const lazyRecords = /** @type {any[]} */ (Array.isArray(lazySnapshot?.records) ? lazySnapshot.records : []);
+    const lazyTypes = new Set(lazyRecords.map((/** @type {any} */ r) => r.type));
+    const lazyTrajectory = lazyState.runId ? await trajectoryStore.load(String(lazyState.runId)) : null;
+    const lazyTrajectoryState = /** @type {any} */ (lazyTrajectory?.state) ?? {};
+    const lazyTrajectoryRecords = /** @type {any[]} */ (Array.isArray(lazyTrajectory?.records) ? lazyTrajectory.records : []);
+    check({
+        name: 'B: the REA run recorded the recall trajectory and ended unverified',
+        ok: lazyState.status === REA_RUN_STATUS.UNVERIFIED
+            && (lazyState.stopReason === REA_STOP_REASON.UNVERIFIED_COMPLETION || lazyState.stopReason === REA_STOP_REASON.DEGRADED_COMPLETION)
+            && lazyTypes.has(REA_RECORD_TYPE.RUN_STARTED)
+            && lazyTypes.has(REA_RECORD_TYPE.INTENT_CAPTURED)
+            && lazyTypes.has(REA_RECORD_TYPE.ACTION_SELECTED)
+            && lazyTypes.has(REA_RECORD_TYPE.ACTION_STARTED)
+            && lazyTypes.has(REA_RECORD_TYPE.OBSERVATION)
+            && lazyTypes.has(REA_RECORD_TYPE.DECISION)
+            && lazyTypes.has(REA_RECORD_TYPE.RUN_ENDED),
+        detail: `runId=${lazyState.runId ?? 'none'} ${lazyState.status ?? 'none'}/${lazyState.stopReason ?? 'none'} records=${lazyRecords.length}`,
+    });
+    check({
+        name: 'B: the REA trajectory store round-trips the run',
+        ok: Boolean(lazyTrajectory)
+            && lazyTrajectory?.version === 1
+            && lazyTrajectory?.runId === lazyState.runId
+            && lazyTrajectoryState.status === lazyState.status
+            && lazyTrajectoryRecords.length === lazyRecords.length
+            && lazyTrajectoryRecords.every((/** @type {any} */ r, /** @type {number} */ i) => r?.type === lazyRecords[i]?.type),
+        detail: lazyTrajectory ? `version=${lazyTrajectory.version} status=${lazyTrajectoryState.status} records=${lazyTrajectoryRecords.length}` : 'no trajectory loaded',
     });
     if (vectorTierActive) {
         const bankAfterB = await readJsonFile({ filePath: MEMORY_FILE });

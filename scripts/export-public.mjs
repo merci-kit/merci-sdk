@@ -45,7 +45,7 @@ const PUBLIC_PATHS = new Set([
 /** Markdown under `docs/` that is published. A new .md stays local until it is listed. */
 export const PUBLIC_DOCS = new Set([
     'AGENT_FILES.md', 'CONTRIBUTING.md', 'LIMITS.md', 'MIGRATION.md', 'OPERATOR_API.md',
-    'ORCHESTRATION.md', 'PROVIDERS.md', 'README.md', 'SCHEDULER.md', 'SPAWNING.md',
+    'ORCHESTRATION.md', 'PROVIDERS.md', 'README.md', 'REA.md', 'SCHEDULER.md', 'SPAWNING.md',
     'WORKFLOW_POLICY.md', 'WORKSPACES.md',
 ]);
 

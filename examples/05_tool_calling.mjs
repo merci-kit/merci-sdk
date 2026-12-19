@@ -8,7 +8,9 @@
  *
  *   A — autonomous : `session.run({ initialInput, options })` drives the whole
  *       loop; the model picks the tools and the SDK executes and feeds them
- *       back. The round's calls are observed from the event stream.
+ *       back. The round's calls are observed from the event stream, and
+ *       `session.getLastReaRun()` exposes the REA records (actions,
+ *       observations, the tool-round decision) ending `unverified`.
  *   B — parallel   : `parallelToolCalls({ v: true })` lets the model batch
  *       several calls into one round; the round's call count is measured.
  *   C — manual     : iterate `session.step({ messages })` yourself, execute
@@ -22,10 +24,12 @@
  *
  * Public API: `session.withTools(...).withSystemMessage(...)`,
  * `session.run({ initialInput, options })`, `session.step({ messages })`,
- * `executeTools({ toolCalls, toolLibrary })`, `capToolOutputValue`,
- * `createSystemMessage`, `createUserMessage`, `createAssistantMessage`,
- * `createToolCallMessages`, `createToolResultMessage`, `normalizeHistory`,
- * `getToolCallName`, `getToolCallArguments`.
+ * `session.getLastReaRun()`, `REA_RECORD_TYPE`, `REA_RUN_STATUS`,
+ * `REA_STOP_REASON`, `executeTools({ toolCalls, toolLibrary })`,
+ * `capToolOutputValue`, `createSystemMessage`, `createUserMessage`,
+ * `createAssistantMessage`, `createToolCallMessages`,
+ * `createToolResultMessage`, `normalizeHistory`, `getToolCallName`,
+ * `getToolCallArguments`.
  *
  * Run: `node examples/05_tool_calling.mjs`
  * Needs: `PROVIDER` plus its key in `secret.env`.
@@ -33,12 +37,13 @@
  * @version 0.23.0
  */
 import {
+    REA_RECORD_TYPE, REA_RUN_STATUS, REA_STOP_REASON,
     createAssistantMessage, createSystemMessage, createToolCallMessages,
     createToolResultMessage, createUserMessage, getToolCallArguments, getToolCallName,
     initializeClient, loadCredentials, log, normalizeHistory,
 } from 'merci-sdk';
 import { capToolOutputValue, executeTools } from 'merci-sdk/tools';
-import { reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
+import { logReaSnapshot, reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
 
 const MAX_ITERATIONS = 4;
 const MAX_MANUAL_STEPS = 4;
@@ -145,21 +150,21 @@ async function main() {
     const autonomousCalls = [];
     let labeled = false;
     log.user({ m: 'How many miles is 26 km? Then what does the city table say about Lisbon?' });
-    const autoAnswer = await client.session(toolModel)
+    const autonomousSession = client.session(toolModel)
         .withSystemMessage('You are a support agent. Call the tools for every value you report, then answer in two short lines.')
-        .withTools({ tools: [convertUnits, lookupCity] })
-        .run({
-            initialInput: 'How many miles is 26 km? Then what does the city table say about Lisbon? Use convert_units and lookup_city.',
-            options: {
-                maxIterations: MAX_ITERATIONS,
-                onEvent: (/** @type {any} */ e) => {
-                    collectCall({ e, calls: autonomousCalls });
-                    if (e.type === 'tool_call_start') log.toolCall({ n: e.name, a: log.truncate({ text: JSON.stringify(e.args), n: 100 }) });
-                    else if (e.type === 'text') { if (!labeled && String(e.content ?? '')) { log.assistant({ m: '', isStreaming: true }); labeled = true; } process.stdout.write(String(e.content ?? '')); }
-                    else if (e.type === 'stream_end' && labeled) { process.stdout.write('\n'); labeled = false; }
-                },
+        .withTools({ tools: [convertUnits, lookupCity] });
+    const autoAnswer = await autonomousSession.run({
+        initialInput: 'How many miles is 26 km? Then what does the city table say about Lisbon? Use convert_units and lookup_city.',
+        options: {
+            maxIterations: MAX_ITERATIONS,
+            onEvent: (/** @type {any} */ e) => {
+                collectCall({ e, calls: autonomousCalls });
+                if (e.type === 'tool_call_start') log.toolCall({ n: e.name, a: log.truncate({ text: JSON.stringify(e.args), n: 100 }) });
+                else if (e.type === 'text') { if (!labeled && String(e.content ?? '')) { log.assistant({ m: '', isStreaming: true }); labeled = true; } process.stdout.write(String(e.content ?? '')); }
+                else if (e.type === 'stream_end' && labeled) { process.stdout.write('\n'); labeled = false; }
             },
-        });
+        },
+    });
     warnEmptyAnswer({ answer: autoAnswer, label: 'the autonomous run' });
     check({
         name: 'the model chose both tools in one autonomous run',
@@ -167,6 +172,27 @@ async function main() {
         detail: `calls=[${autonomousCalls.join(', ')}]`,
     });
     check({ name: 'the loop returned a final answer', ok: String(autoAnswer).trim().length > 0, detail: `${String(autoAnswer).trim().length} chars` });
+
+    const autonomousSnapshot = autonomousSession.getLastReaRun();
+    logReaSnapshot({ label: 'A · REA', snapshot: autonomousSnapshot });
+    const reaState = /** @type {any} */ (autonomousSnapshot?.state) ?? {};
+    const reaRecords = /** @type {any[]} */ (Array.isArray(autonomousSnapshot?.records) ? autonomousSnapshot.records : []);
+    const reaTypes = new Set(reaRecords.map((/** @type {any} */ r) => r.type));
+    check({
+        name: 'the REA run recorded actions, observations and the tool-round decision',
+        ok: reaTypes.has(REA_RECORD_TYPE.RUN_STARTED)
+            && reaTypes.has(REA_RECORD_TYPE.INTENT_CAPTURED)
+            && reaTypes.has(REA_RECORD_TYPE.ACTION_SELECTED)
+            && reaTypes.has(REA_RECORD_TYPE.ACTION_STARTED)
+            && reaTypes.has(REA_RECORD_TYPE.OBSERVATION)
+            && reaRecords.some((/** @type {any} */ r) => r.type === REA_RECORD_TYPE.DECISION && r.reason === 'tool_round'),
+        detail: `records=${reaRecords.length} types=${[...reaTypes].join(',')}`,
+    });
+    check({
+        name: 'the REA run ends unverified / unverified_completion',
+        ok: reaState.status === REA_RUN_STATUS.UNVERIFIED && reaState.stopReason === REA_STOP_REASON.UNVERIFIED_COMPLETION,
+        detail: `${reaState.status ?? 'none'}/${reaState.stopReason ?? 'none'}`,
+    });
 
     // ── B: parallel rounds ──────────────────────────────────────────────────
     log.section({ t: 'B — parallel: several calls in one round' });

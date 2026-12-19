@@ -12,7 +12,7 @@ Merci is a TypeScript/JavaScript SDK for building agents on OpenAI, Gemini, Anth
 and any OpenAI-compatible endpoint (OpenRouter, OpenCode, local servers). It ships the
 agent runtime: MCP / A2A / ACP, durable human-in-the-loop gates, an
 execution journal, DAG planning, state machines, multi-agent discussion, memory, and a
-285-event observability spine — with zero runtime orchestration dependencies.
+314-event observability spine — with zero runtime orchestration dependencies.
 
 Four API standards (`oai`, `aai`, `gai`, `jetbrains`) cover eight providers:
 `openai`, `openrouter`, `opencode`, `local`, `anthropic`, `google_genai`,
@@ -87,8 +87,9 @@ under `test/examples/`.
 | **Control** | Durable HITL approval gates (persisted in the checkpoint), tool allow/deny tiers, execution journal with at-most-once side effects, shell sandboxing by default |
 | **Protocols** | MCP client **and** server, A2A client, and skills from `merci-sdk/tools`; ACP agent from `merci-sdk/acp` — optional protocol stacks stay out of the root import |
 | **Knowledge** | One typed graph (`merci.knowledge/v1`) with an open relation set, a validator, budgeted subgraph retrieval, and a generated wiki view. Wiki navigation is derived from `contains`/`part_of` edges at read time: flat data stays flat, while nested corpora and optional level descriptions produce breadcrumbs, child/parent links, hierarchy indexes, and arbitrary-depth maps. Attach with `withKnowledge()`, seed from document, wiki-corpus, memory, todo and plan surfaces, and cache per corpus with `syncCorpus()`. OKF v0.3 interop is built in: `renderOkfBundle()` writes and `readOkfBundle()` reads a bundle with `type`/`sources`/`generated`/`verified`/`status`/`stale_after` frontmatter, an `index.md`/`log.md`, trust tiers from current verifications, and bundle-absolute or relative links. Opt-in folded n-grams/BM25 or a custom scorer, edge filters, direction, hub damping, and read-only validation protect retrieval precision |
-| **Observability** | 285 typed events, hierarchical run context, hooks, lifecycle phases, event logger, pluggable API observer |
+| **Observability** | 314 typed events, hierarchical run context, hooks, lifecycle phases, event logger, pluggable API observer |
 | **Coordination** | A repo-owned `WORKFLOW.md` contract, per-item directory/worktree isolation, a work-item scheduler with claims, retries, parking and budgets, and a read-only operator API — bound by `createOrchestration`, or used as four separate subpaths |
+| **REA kernel** | One shared loop contract across chat, DAG, StateMachine, Discussion, CLI and the scheduler: six phases, 12 canonical record types with `rea:*` events, ordered stop precedence, verification/approval/budget, trajectory persistence, plus `SessionService` (`merci-sdk/session-service`), `TeamService` (`merci-sdk/team`) and `WorkspaceRegistry` (`merci-sdk/workspace`) |
 | **Focused entries** | Optional capabilities load from `merci-sdk/knowledge`, `workspace`, `scheduler`, `workflow-policy`, `operator`, `orchestration`, `sessions`, `inbox`, and `planning`; the root keeps shared clients, messages, errors, and core runtime APIs |
 | **Agent files** | `*.agent.yaml` definitions loaded by `merci-sdk/agents`: one frozen spec, catalog groups and `native:`/`host:`/`skill:`/`script:`/`mcp:`/`acp:`/`a2a:` selectors, contained script tools, and one resolved toolset for both a runnable session and a subagent profile |
 
@@ -103,6 +104,7 @@ under `test/examples/`.
 | [`docs/lessons/`](https://merci-kit.github.io/merci-sdk/tutorials.html) | 42 self-contained lessons |
 | [`docs/api_reference.html`](https://merci-kit.github.io/merci-sdk/api_reference.html) | API reference |
 | [`docs/ORCHESTRATION.md`](https://github.com/merci-kit/merci-sdk/blob/main/docs/ORCHESTRATION.md) | The coordination layer: one `createOrchestration` call, the five seams, the lifecycle, and the operator view |
+| [`docs/REA.md`](https://github.com/merci-kit/merci-sdk/blob/main/docs/REA.md) | The shared REA loop contract: phases, record types, stop precedence, sessions, teams, workspaces, and migration notes |
 | [`docs/WORKSPACES.md`](https://github.com/merci-kit/merci-sdk/blob/main/docs/WORKSPACES.md) | Per-item workspace isolation: strategies, lifecycle, hooks, artifacts |
 | [`docs/SCHEDULER.md`](https://github.com/merci-kit/merci-sdk/blob/main/docs/SCHEDULER.md) | The work-item scheduler: tick, claims, retries, parking, workspaces, budgets, events |
 | [`docs/WORKFLOW_POLICY.md`](https://github.com/merci-kit/merci-sdk/blob/main/docs/WORKFLOW_POLICY.md) | `WORKFLOW.md`: the repo-owned prompt and runtime contract, strict rendering, live reload, last-known-good |

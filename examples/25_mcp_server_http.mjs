@@ -25,6 +25,8 @@
  *       keeps a manifest, so a large result becomes a path.
  *   G — host context     : `buildEnvironmentBlock` + `discoverInstructions`
  *       render the workspace block and the AGENTS.md a host injects.
+ *   REA — lifecycle      : a `SessionService` mirrors each stateful HTTP
+ *       session as an `mcp:<id>` record and archives it on close.
  *
  * What this shows:
  *   - the Streamable HTTP server and the client SDK meeting over loopback
@@ -43,6 +45,7 @@ import { join } from 'node:path';
 import {
     LoadableComponent,
     buildEnvironmentBlock, createSaveArtifactTool,
+    createSessionService,
     defaultDisplay, discoverInstructions, initializeClient, loadCredentials, log,
 } from 'merci-sdk';
 import {
@@ -175,9 +178,11 @@ async function main() {
 
     // ── A: this process serves MCP over Streamable HTTP ─────────────────────
     log.section({ t: 'A — serve: a Streamable HTTP MCP server on loopback' });
+    const sessionService = createSessionService({ indexFile: join(RUN_DIR, 'sessions-index.json') });
     const handler = await createMcpHttpHandler({
         name: 'merci-example-http',
         version: '1.0.0',
+        sessionService,
         tools: [wordStatsTool],
         resources: [{
             uri: 'file:///release-notes.md',
@@ -202,8 +207,11 @@ async function main() {
     log.option({ name: 'advertised', value: 'word_stats (outputSchema) · 1 resource · 1 prompt', source: 'the server options' });
     check({ name: 'A: the loopback server is listening', ok: http.listening === true, detail: `port=${address.port}` });
     check({ name: 'A: no MCP session exists before any client connects', ok: handler.sessions.size === 0, detail: `sessions=${handler.sessions.size}` });
+    const initialRecords = await sessionService.list();
+    check({ name: 'A: no SessionRecord exists before any client connects', ok: initialRecords.length === 0, detail: `records=${initialRecords.length}` });
 
     const mcpClient = new McpClient({ options: { url } });
+    let mcpId = '';
     try {
         // ── B: the client connects and calls the served tool directly ────────
         log.section({ t: 'B — connect: an McpClient on the other side of the HTTP transport' });
@@ -217,6 +225,18 @@ async function main() {
         log.toolResult({ n: 'word_stats (direct over HTTP)', r: JSON.stringify(stats) });
         check({ name: 'B: the direct call returns the server computation as structuredContent', ok: direct.isError !== true && stats?.words === 9 && stats?.top?.[0]?.word === 'the', detail: `${stats?.words} words, top=${stats?.top?.[0]?.word}x${stats?.top?.[0]?.count}` });
         check({ name: 'B: the HTTP transport opened exactly one MCP session', ok: handler.sessions.size === 1, detail: `sessions=${handler.sessions.size}` });
+        await handler.flushLifecycle();
+        mcpId = String([...handler.sessions.keys()][0] ?? '');
+        const mcpRecord = await sessionService.get({ sessionId: `mcp:${mcpId}` });
+        check({
+            name: 'B: the MCP session is mirrored as a live mcp:<id> SessionRecord',
+            ok: mcpId.length > 0 && Boolean(mcpRecord)
+                && mcpRecord?.threadId === `mcp:${mcpId}`
+                && mcpRecord?.metadata?.mcpSessionId === mcpId
+                && mcpRecord?.status !== 'archived'
+                && mcpRecord?.archivedAt === null,
+            detail: `${mcpId} status=${mcpRecord?.status} metadata=${JSON.stringify(mcpRecord?.metadata ?? null)}`,
+        });
 
         // ── C: the model calls the tool this process serves ──────────────────
         log.section({ t: 'C — the model calls its own process' });
@@ -317,9 +337,20 @@ async function main() {
         });
     } finally {
         await mcpClient.stop();
+        await handler.close();
+        await handler.flushLifecycle();
         http.closeAllConnections?.();
         await new Promise((resolve) => http.close(() => resolve(undefined)));
     }
+
+    const archivedRecord = await sessionService.get({ sessionId: `mcp:${mcpId}` });
+    check({
+        name: 'cleanup: the MCP SessionRecord is archived on close',
+        ok: archivedRecord?.status === 'archived' && archivedRecord?.archivedAt != null,
+        detail: `status=${archivedRecord?.status} archivedAt=${String(archivedRecord?.archivedAt)}`,
+    });
+    const remainingRecords = await sessionService.list();
+    check({ name: 'cleanup: no live MCP SessionRecords remain', ok: remainingRecords.length === 0, detail: `records=${remainingRecords.length}` });
 
     // ── E: bounded output ───────────────────────────────────────────────────
     log.section({ t: 'E — bounded output: the cap the model actually sees' });

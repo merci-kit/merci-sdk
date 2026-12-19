@@ -21,15 +21,21 @@
  *       dispatch and parks as `attempts_exhausted`; that dispatch reports attempt
  *       1 again, because the persisted number is a failure count, not an ordinal.
  *       `resetItem` clears the record so the item runs from a clean budget.
- *   D — four engines : one attempt, four engines — agentic, dag (`planFor`),
- *       stateMachine (`graphFor`), discussion (`agents`) — and a DAG checkpoint
- *       that resumes with no model call and no usage.
+ *   D — four engines and one opt-in resume : one attempt, four engines — agentic,
+ *       dag (`planFor`), stateMachine (`graphFor`), discussion (`agents`) — and a
+ *       DAG checkpoint that resumes with no model call and no usage. Discussion
+ *       resume is opt-in (`discussionResume: true`) beside the default
+ *       `discussion_no_resume` refusal. Every engine run persists its REA
+ *       trajectory and parents to the attempt RunContext; the DAG attempt also
+ *       settles a SessionService record.
  *
  * What this shows:
  *   - the board is a read-only source; the scheduler never writes it
  *   - retry vs park is decided by the failure class, not by a counter
  *   - the attempt store carries the budget and the park, never the queue
  *   - one runner result is this attempt's spend, not a running total
+ *   - an engine's REA run is a child of the attempt context, with its own
+ *     durable trajectory snapshot
  *
  * Run: `node examples/30_scheduler.mjs`
  * Needs: provider credentials in `secret.env` (`PROVIDER=google_genai`).
@@ -40,7 +46,8 @@ import { EventEmitter } from 'node:events';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-    EVENTS, RunContext, WorkSourceError, initializeClient, loadCredentials, log,
+    EVENTS, LocalFileRunTrajectoryStore, REA_RECORD_TYPE, REA_RUN_STATUS, REA_STOP_REASON, RunContext,
+    WorkSourceError, createSessionService, initializeClient, loadCredentials, log,
 } from 'merci-sdk';
 import { LocalFileSessionStore } from 'merci-sdk/sessions';
 import {
@@ -106,6 +113,25 @@ function attemptFor({ item, attempt = null, runId }) {
     };
 }
 
+/**
+ * Delegates to the local file trajectory store while remembering every run id written.
+ * @param {{store: any}} arg0
+ * @returns {{runIds: Set<string>, store: any}}
+ */
+function trackRunIds({ store }) {
+    /** @type {Set<string>} */
+    const runIds = new Set();
+    return {
+        runIds,
+        store: {
+            load: (/** @type {string} */ runId) => store.load(runId),
+            append: async (/** @type {{runId: string}} */ args) => { runIds.add(String(args.runId)); return store.append(args); },
+            save: async (/** @type {{runId: string}} */ args) => { runIds.add(String(args.runId)); return store.save(args); },
+            clear: (/** @type {string} */ runId) => store.clear(runId),
+        },
+    };
+}
+
 async function main() {
     const { provider, toolModel } = resolveExample();
     const { client } = await initializeClient({ provider, options: loadCredentials({ provider }) });
@@ -117,7 +143,7 @@ async function main() {
     log.header({ t: `Example 30 — An unattended queue (${provider})` });
     await rm(STATE_DIR, { recursive: true, force: true });
     await mkdir(STATE_DIR, { recursive: true });
-    log.option({ name: 'state', value: STATE_DIR, source: 'boards, claims, attempt records and checkpoints' });
+    log.option({ name: 'state', value: STATE_DIR, source: 'boards, claims, attempt records, checkpoints, trajectories and session records' });
     log.option({ name: 'claim states', value: Object.values(CLAIM_STATES).join(', '), source: 'CLAIM_STATES' });
     log.option({
         name: 'defaults',
@@ -133,6 +159,12 @@ async function main() {
         if (!ok) failures++;
         log.check({ name, passed: ok, detail });
     };
+
+    const reaTrajectoryStore = new LocalFileRunTrajectoryStore({ dir: join(STATE_DIR, 'rea-runs'), eventEmitter: client });
+    const trackedRea = trackRunIds({ store: reaTrajectoryStore });
+    const sessionService = createSessionService({ indexFile: join(STATE_DIR, 'sessions-index.json') });
+    log.option({ name: 'REA trajectories', value: join(STATE_DIR, 'rea-runs'), source: 'LocalFileRunTrajectoryStore({ dir })' });
+    log.option({ name: 'session service', value: join(STATE_DIR, 'sessions-index.json'), source: 'createSessionService({ indexFile })' });
 
     // ── A · one board, three sources ─────────────────────────────────────────
     log.section({ t: 'A — one board, three sources' });
@@ -253,7 +285,10 @@ async function main() {
     /** @type {() => void} */
     let releaseLive = () => {};
     const liveDone = new Promise((resolve) => { releaseLive = () => resolve(undefined); });
-    const engine = createEngineRunner({ engine: 'agentic', client, model: toolModel, tools: [], budget: { maxTotalTokens: 600 }, prompt: LIVE_PROMPT });
+    const engine = createEngineRunner({
+        engine: 'agentic', client, model: toolModel, tools: [], budget: { maxTotalTokens: 600 }, prompt: LIVE_PROMPT,
+        eventEmitter: emitter, reaTrajectoryStore: trackedRea.store, reaCompletionPolicy: 'allow_unverified',
+    });
     const queueWorkflow = {
         /** @param {any} args */
         async run(args) {
@@ -450,12 +485,23 @@ async function main() {
     const stateGraph = () => ({ entry: 'only', nodes: [{ id: 'only', model: toolModel, terminal: true, systemPrompt: 'Be brief.', userPromptTemplate: TASK }], edges: [] });
     const engineBudget = { maxTotalTokens: 4_000 };
 
-    const agenticRunner = createEngineRunner({ engine: 'agentic', client, model: toolModel, tools: [], budget: engineBudget, prompt: TASK });
-    const dagRunner = createEngineRunner({ engine: 'dag', client, model: toolModel, budget: engineBudget, planFor: dagPlan, store: engineStore });
-    const machineRunner = createEngineRunner({ engine: 'stateMachine', client, model: toolModel, budget: engineBudget, graphFor: stateGraph, store: engineStore });
+    const discussionAgents = [{ name: 'analyst', persona: 'You are a one-line analyst. At most 15 words.', model: toolModel, provider }];
+    const agenticRunner = createEngineRunner({
+        engine: 'agentic', client, model: toolModel, tools: [], budget: engineBudget, prompt: TASK,
+        eventEmitter: emitter, reaTrajectoryStore: trackedRea.store, reaCompletionPolicy: 'allow_unverified',
+    });
+    const dagRunner = createEngineRunner({
+        engine: 'dag', client, model: toolModel, budget: engineBudget, planFor: dagPlan, store: engineStore,
+        sessionService, eventEmitter: emitter, reaTrajectoryStore: trackedRea.store, reaCompletionPolicy: 'allow_unverified',
+    });
+    const machineRunner = createEngineRunner({
+        engine: 'stateMachine', client, model: toolModel, budget: engineBudget, graphFor: stateGraph, store: engineStore,
+        eventEmitter: emitter, reaTrajectoryStore: trackedRea.store, reaCompletionPolicy: 'allow_unverified',
+    });
     const discussionRunner = createEngineRunner({
         engine: 'discussion', client, model: toolModel, budget: engineBudget, objective: TASK,
-        agents: [{ name: 'analyst', persona: 'You are a one-line analyst. At most 15 words.', model: toolModel, provider }],
+        agents: discussionAgents,
+        eventEmitter: emitter, reaTrajectoryStore: trackedRea.store, reaCompletionPolicy: 'allow_unverified',
     });
 
     const callsBeforeAgentic = apiCalls;
@@ -481,6 +527,17 @@ async function main() {
             && Number(/** @type {any} */ (dagResumed.usage)?.total_tokens ?? 0) === 0,
         detail: `${dagFirst.status} · ${dagCalls} call(s) · kind ${String(dagCheckpoint?.checkpoint?.kind)} · resume ${resumeCalls} call(s), usage ${JSON.stringify(dagResumed.usage)}`,
     });
+    const dagSessionRecord = await sessionService.get({ threadId: 'work:MER-30B' });
+    const dagSessionOutcome = /** @type {Record<string, any>|null} */ (dagSessionRecord?.outcome ?? null);
+    // The record is settled by the second (resumed) attempt's finally block.
+    check({
+        name: 'sessionService — the DAG attempt settled its record as idle with the attempt outcome',
+        ok: dagSessionRecord !== null && dagSessionRecord.threadId === 'work:MER-30B'
+            && dagSessionRecord.status === 'idle' && dagSessionRecord.lease === null
+            && dagSessionRecord.metadata.engine === 'dag'
+            && dagSessionOutcome?.status === 'completed' && dagSessionOutcome?.runRunId === 'attempt-30-dag-2',
+        detail: `record ${String(dagSessionRecord?.id)} · status ${String(dagSessionRecord?.status)} · outcome ${String(dagSessionOutcome?.status)} · run ${String(dagSessionOutcome?.runRunId)}`,
+    });
 
     const machineArgs = attemptFor({ item: engineItem('MER-30C'), runId: 'attempt-30-machine' });
     const callsBeforeMachine = apiCalls;
@@ -502,6 +559,98 @@ async function main() {
         ok: (discussionResult.status === 'completed' || discussionResult.status === 'failed')
             && apiCalls > callsBeforeDiscussion && String(discussionResult.summary ?? '').trim().length > 0,
         detail: `${discussionResult.status} · ${apiCalls - callsBeforeDiscussion} call(s) · ${JSON.stringify(discussionResult.usage)}`,
+    });
+
+    /** @type {any} */
+    let noResumeError = null;
+    try {
+        createEngineRunner({
+            engine: 'discussion', client, model: toolModel, budget: engineBudget, objective: TASK,
+            agents: discussionAgents, store: engineStore,
+        });
+    } catch (error) { noResumeError = error; }
+    check({
+        name: 'discussion — a store with the default resume is refused as discussion_no_resume without opt-in',
+        ok: noResumeError?.option === 'discussion_no_resume',
+        detail: String(noResumeError?.option ?? noResumeError?.message ?? 'accepted'),
+    });
+
+    const discussionResumeRunner = createEngineRunner({
+        engine: 'discussion', client, model: toolModel, budget: engineBudget, objective: TASK,
+        agents: discussionAgents, store: engineStore, resume: true, discussionResume: true,
+        eventEmitter: emitter, reaTrajectoryStore: trackedRea.store, reaCompletionPolicy: 'allow_unverified',
+    });
+    const resumeItem = engineItem('MER-30E');
+    const resumeFirst = await discussionResumeRunner.run(attemptFor({ item: resumeItem, attempt: 1, runId: 'attempt-30-discussion-resume-1' }));
+    const firstSaved = /** @type {any} */ (await engineStore.load('work:MER-30E'));
+    const firstPayload = JSON.parse(String(firstSaved?.checkpoint?.payload ?? '{}'));
+    const firstLedger = Array.isArray(firstPayload.ledger) ? firstPayload.ledger : [];
+    const markerEntry = firstLedger.find((/** @type {any} */ entry) => typeof entry?.content === 'string' && entry.content.trim() !== '') ?? null;
+    const resumeSecond = await discussionResumeRunner.run(attemptFor({ item: resumeItem, attempt: 2, runId: 'attempt-30-discussion-resume-2' }));
+    const secondSaved = /** @type {any} */ (await engineStore.load('work:MER-30E'));
+    const secondPayload = JSON.parse(String(secondSaved?.checkpoint?.payload ?? '{}'));
+    const secondLedger = Array.isArray(secondPayload.ledger) ? secondPayload.ledger : [];
+    const restoredMarker = markerEntry !== null && secondLedger.some((/** @type {any} */ entry) => entry?.author === markerEntry.author && entry?.content === markerEntry.content);
+    log.option({
+        name: 'discussion resume',
+        value: `attempt 1 ${resumeFirst.status} → attempt 2 ${resumeSecond.status} · first ledger ${firstLedger.length} → resumed ${secondLedger.length} · marker restored ${restoredMarker}`,
+        source: 'createEngineRunner({ store, resume: true, discussionResume: true })',
+    });
+    check({
+        name: 'discussion resume — opt-in restores the attempt-1 ledger instead of restarting fresh',
+        ok: firstSaved?.checkpoint?.kind === 'discussion' && secondSaved?.checkpoint?.kind === 'discussion'
+            && markerEntry !== null && restoredMarker && secondLedger.length >= firstLedger.length
+            && typeof secondPayload.reaRunId === 'string',
+        detail: `kinds ${String(firstSaved?.checkpoint?.kind)}/${String(secondSaved?.checkpoint?.kind)} · ledger ${firstLedger.length}→${secondLedger.length} · marker ${restoredMarker}`,
+    });
+
+    /** @type {Array<any>} */
+    const reaSnapshots = [];
+    for (const runId of trackedRea.runIds) {
+        const snapshot = await reaTrajectoryStore.load(runId);
+        if (snapshot) reaSnapshots.push(snapshot);
+    }
+    /** @param {string} attemptRunId */
+    const rootFor = (attemptRunId) => reaSnapshots.find((snapshot) => snapshot.state?.parentRunId === attemptRunId) ?? null;
+    /** @param {any} snapshot */
+    const typesOf = (snapshot) => (snapshot?.records ?? []).map((/** @type {any} */ record) => record.type);
+    const agenticSnap = rootFor('attempt-30-agentic');
+    const dag1Snap = rootFor('attempt-30-dag-1');
+    const dag2Snap = rootFor('attempt-30-dag-2');
+    const machineSnap = rootFor('attempt-30-machine');
+    const discussionSnap = rootFor('attempt-30-discussion');
+    const resume1Snap = rootFor('attempt-30-discussion-resume-1');
+    const resume2Snap = rootFor('attempt-30-discussion-resume-2');
+    /** @param {any} snapshot */
+    const hasRunEnds = (snapshot) => {
+        const types = typesOf(snapshot);
+        return types.includes(REA_RECORD_TYPE.RUN_STARTED) && types.includes(REA_RECORD_TYPE.RUN_ENDED);
+    };
+    /** @param {any} snapshot */
+    const allowUnverified = (snapshot) => snapshot?.state?.completionPolicy === 'allow_unverified';
+    /** @param {any} snapshot */
+    const done = (snapshot) => snapshot?.state?.status === REA_RUN_STATUS.DONE && snapshot?.state?.stopReason === REA_STOP_REASON.COMPLETED;
+    /** @param {{snapshot: any, result: any}} arg0 */
+    const discussionTerminal = ({ snapshot, result }) => result.status === 'completed'
+        ? done(snapshot)
+        : snapshot?.state?.status === REA_RUN_STATUS.FAILED;
+    const dagTypes = typesOf(dag1Snap);
+    check({
+        name: 'REA trajectories — every engine run persists status/records and parents to its attempt RunContext',
+        ok: [agenticSnap, dag1Snap, dag2Snap, machineSnap, discussionSnap, resume1Snap, resume2Snap]
+            .every((snapshot) => snapshot !== null && hasRunEnds(snapshot) && allowUnverified(snapshot))
+            && agenticSnap.state.status === REA_RUN_STATUS.UNVERIFIED
+            && agenticSnap.state.stopReason === REA_STOP_REASON.UNVERIFIED_COMPLETION
+            && done(dag1Snap) && done(dag2Snap) && done(machineSnap)
+            && dagTypes.includes(REA_RECORD_TYPE.ACTION_STARTED)
+            && dagTypes.includes(REA_RECORD_TYPE.OBSERVATION)
+            && dagTypes.includes(REA_RECORD_TYPE.DECISION)
+            && discussionTerminal({ snapshot: discussionSnap, result: discussionResult })
+            && discussionTerminal({ snapshot: resume1Snap, result: resumeFirst })
+            && discussionTerminal({ snapshot: resume2Snap, result: resumeSecond })
+            && [dag1Snap, dag2Snap, machineSnap, discussionSnap, resume1Snap, resume2Snap]
+                .every((snapshot) => typeof snapshot?.state?.runId === 'string' && snapshot.state.runId !== snapshot.state.parentRunId),
+        detail: `snapshots ${reaSnapshots.length} · agentic ${String(agenticSnap?.state?.status)}/${String(agenticSnap?.state?.stopReason)} · dag ${String(dag1Snap?.state?.status)}/${String(dag2Snap?.state?.status)} · machine ${String(machineSnap?.state?.status)} · discussion ${String(discussionSnap?.state?.status)} · resume ${String(resume1Snap?.state?.status)}→${String(resume2Snap?.state?.status)}`,
     });
 
     reportUsage({ provider, usage });

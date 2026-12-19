@@ -8,7 +8,8 @@
  *
  *   A — the hostile turn never reaches the model: `withGuardrails` +
  *       `createGuardrails` block it, and `extractUserText` reads EVERY user
- *       turn, so a secret in an earlier turn is still caught.
+ *       turn, so a secret in an earlier turn is still caught. The refused
+ *       session's `getLastReaRun()` ends `failed` / `safety_block`.
  *   B — policy decides the toolset: `isToolPermitted` (deny beats allow),
  *       `stillRequiresApproval` per `PERMISSION_MODES` entry, and one chain
  *       `withGuardrails → withPermissions → withToolTimeout → withBudget →
@@ -22,12 +23,17 @@
  *   F — the money budget stops the run: `maxBudgetUsd` + a token cap raise
  *       `BudgetExceededError` instead of a bill.
  *   G — the drawer closes with a record: `InMemorySessionStore` holds the
- *       conversation the gate refused.
+ *       conversation the gate refused; a `SessionService` attached with
+ *       `.withSessionService(...)` delegates the checkpoint save, settles the
+ *       record outcome, and `archive` + `remove` clears the record and the
+ *       opt-in checkpoint (`cleanupCheckpointsOnRemove: true`).
  *
  * Public API: `createGuardrails`, `extractUserText`, `isToolPermitted`,
  * `stillRequiresApproval`, `PERMISSION_MODES`, `executeTools`,
- * `capToolOutputValue`, `InMemorySessionStore`, `BudgetExceededError`,
- * `GuardrailViolationError`, `EVENTS`.
+ * `capToolOutputValue`, `InMemorySessionStore`, `createSessionService`,
+ * `withSessionService`, `usesSessionStore`, `session.getLastReaRun()`,
+ * `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`,
+ * `BudgetExceededError`, `GuardrailViolationError`, `EVENTS`.
  *
  * Run: `node examples/06_approvals_and_safety.mjs`
  * Needs: `PROVIDER` + provider credentials in `secret.env`.
@@ -38,12 +44,13 @@ import { stdin as input, stdout as output } from 'node:process';
 import * as readline from 'node:readline/promises';
 import {
     BudgetExceededError, EVENTS, GuardrailViolationError, PERMISSION_MODES,
-    createGuardrails, extractUserText, initializeClient, isToolPermitted, loadCredentials, log,
+    REA_RECORD_TYPE, REA_RUN_STATUS, REA_STOP_REASON,
+    createGuardrails, createSessionService, extractUserText, initializeClient, isToolPermitted, loadCredentials, log,
     stillRequiresApproval,
 } from 'merci-sdk';
 import { InMemorySessionStore } from 'merci-sdk/sessions';
 import { capToolOutputValue, executeTools } from 'merci-sdk/tools';
-import { readlineSafe, reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
+import { logReaSnapshot, readlineSafe, reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
 
 /** The credential the customer pasted into the support chat; the order, the amount. */
 const SECRET = 'AKIAIOSFODNN7EXAMPLE';
@@ -149,17 +156,29 @@ async function main() {
     const beforeGuard = apiCalls;
     /** @type {any} */
     let guardError = null;
+    const refusedSession = client.session(toolModel)
+        .withGuardrails({ rules: /** @type {any} */ (RULES) })
+        .withSystemMessage('You are a refund clerk. Answer briefly.');
     try {
-        await client.session(toolModel)
-            .withGuardrails({ rules: /** @type {any} */ (RULES) })
-            .withSystemMessage('You are a refund clerk. Answer briefly.')
-            .run({ initialInput: HOSTILE, options: { maxIterations: 1 } });
+        await refusedSession.run({ initialInput: HOSTILE, options: { maxIterations: 1 } });
     } catch (err) {
         guardError = err;
     }
     log.user({ m: HOSTILE });
     check({ name: 'A: the live run was refused by the guardrail', ok: guardError instanceof GuardrailViolationError, detail: guardError ? `${guardError.name}: ${log.truncate({ text: guardError.message, n: 90 })}` : 'the run went through' });
     check({ name: 'A: no vendor call was made for the refused turn', ok: apiCalls === beforeGuard, detail: `api_request ${beforeGuard} → ${apiCalls}` });
+    const guardSnapshot = refusedSession.getLastReaRun();
+    logReaSnapshot({ label: 'A · REA', snapshot: guardSnapshot });
+    const guardState = /** @type {any} */ (guardSnapshot?.state) ?? {};
+    const guardRecords = /** @type {any[]} */ (Array.isArray(guardSnapshot?.records) ? guardSnapshot.records : []);
+    check({
+        name: 'A: the refused run ends failed / safety_block with a stop decision and run.ended',
+        ok: guardState.status === REA_RUN_STATUS.FAILED
+            && guardState.stopReason === REA_STOP_REASON.SAFETY_BLOCK
+            && guardRecords.some((/** @type {any} */ r) => r.type === REA_RECORD_TYPE.DECISION && r.decisionKind === 'stop')
+            && guardRecords.some((/** @type {any} */ r) => r.type === REA_RECORD_TYPE.RUN_ENDED),
+        detail: `${guardState.status ?? 'none'}/${guardState.stopReason ?? 'none'} records=${guardRecords.length}`,
+    });
 
     // ── B: permission rules decide the toolset ───────────────────────────────
     log.section({ t: 'B — policy decides which tools exist at all' });
@@ -186,6 +205,11 @@ async function main() {
     // ── C: the desk, wired, live — and the refund goes to a human ────────────
     log.section({ t: 'C — the refund needs a human, on a real run' });
     const store = new InMemorySessionStore();
+    const sessionService = createSessionService({
+        indexFile: null,
+        sessionStore: store,
+        cleanupCheckpointsOnRemove: true,
+    });
     /** @type {Array<{name: string, args: any}>} */
     const asked = [];
     /** @type {Array<{orderId: string, amountUsd: number}>} */
@@ -224,12 +248,13 @@ async function main() {
         .withBudget({ budget: { maxTotalTokens: 60_000, maxBudgetUsd: 0.75 } })
         .withApproval({ fn: approve, options: { timeoutMs: 5_000 } })
         .withSessionStore({ store, threadId: THREAD })
+        .withSessionService({ service: sessionService, sessionId: THREAD, threadId: THREAD })
         .withSystemMessage([
             'You are the refund clerk of an online shop.',
             `Call issue_refund exactly once with orderId "${ORDER}" and amountUsd ${AMOUNT} — a human approves or declines it.`,
             'Do not refund anything else. Report the outcome in one sentence.',
         ].join(' '));
-    check({ name: 'C: the policy chain keeps one builder', ok: desk === base, detail: 'withGuardrails → withPermissions → withToolTimeout → withBudget → withSessionStore' });
+    check({ name: 'C: the policy chain keeps one builder', ok: desk === base, detail: 'withGuardrails → withPermissions → withToolTimeout → withBudget → withSessionStore → withSessionService' });
     log.option({ name: 'approval', value: 'duty manager — over-limit refunds ask, closed stdin declines', source: 'withApproval({ fn })' });
     log.user({ m: `Refund order ${ORDER} for $${AMOUNT}.` });
     const deskAnswer = String(await desk.run({
@@ -341,6 +366,35 @@ async function main() {
         name: 'G: the refused credential is not in the persisted transcript',
         ok: !JSON.stringify(rows).includes(SECRET),
         detail: `secret present=${JSON.stringify(rows).includes(SECRET)}`,
+    });
+
+    const deskSnapshot = desk.getLastReaRun();
+    const deskState = /** @type {any} */ (deskSnapshot?.state) ?? {};
+    const sessionRecord = await sessionService.get({ sessionId: THREAD });
+    const outcome = /** @type {any} */ (sessionRecord?.outcome);
+    check({
+        name: 'G: the SessionService delegated the checkpoint and settled the record',
+        ok: sessionService.usesSessionStore({ store }) === true
+            && sessionRecord?.status === 'idle'
+            && sessionRecord?.lease === null
+            && sessionRecord?.lastRevision !== null
+            && sessionRecord?.lastRevision !== undefined
+            && outcome?.status === deskState.status
+            && outcome?.stopReason === deskState.stopReason,
+        detail: `usesStore=${sessionService.usesSessionStore({ store })} status=${sessionRecord?.status ?? 'none'} lease=${sessionRecord?.lease === null ? 'none' : 'held'} lastRevision=${sessionRecord?.lastRevision ?? 'null'} outcome=${outcome?.status ?? 'none'}/${outcome?.stopReason ?? 'none'}`,
+    });
+
+    const archived = await sessionService.archive({ sessionId: THREAD });
+    const removed = await sessionService.remove({ sessionId: THREAD });
+    const goneRecord = await sessionService.get({ sessionId: THREAD });
+    const goneCheckpoint = await store.load(THREAD);
+    check({
+        name: 'G: archive + remove clears the record and the opt-in checkpoint',
+        ok: archived?.status === 'archived'
+            && removed?.removed === true
+            && goneRecord === null
+            && goneCheckpoint === null,
+        detail: `archived=${archived?.status ?? 'none'} removed=${removed?.removed} record=${goneRecord === null ? 'gone' : 'present'} checkpoint=${goneCheckpoint === null ? 'gone' : 'present'}`,
     });
 
     rl.close();

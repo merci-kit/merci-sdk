@@ -476,6 +476,198 @@
         "bm25Scorer",
         "withBM25"
       ]
+    },
+    {
+      "capability": "the REA kernel, trajectory store and stop precedence",
+      "proof": [
+        "createReaRun",
+        "InMemoryRunTrajectoryStore",
+        "evaluateStop",
+        "REA_RECORD_TYPE",
+        "REA_RUN_STATUS",
+        "REA_STOP_REASON",
+        "getLastReaRun",
+        "EVENTS.REA.RUN_STARTED"
+      ]
+    },
+    {
+      "capability": "chat REA verification and trajectory persistence",
+      "proof": [
+        "withRea",
+        "getLastReaRun",
+        "LocalFileRunTrajectoryStore",
+        "createDeliverableVerifier",
+        "completionPolicy"
+      ]
+    },
+    {
+      "capability": "chat REA tool-round action and observation mapping",
+      "proof": [
+        "getLastReaRun",
+        "REA_RECORD_TYPE",
+        "REA_RUN_STATUS",
+        "REA_STOP_REASON"
+      ]
+    },
+    {
+      "capability": "chat REA follow-up, abort and budget stop mapping",
+      "proof": [
+        "getLastReaRun",
+        "REA_RUN_STATUS",
+        "REA_STOP_REASON",
+        "EVENTS.REA.RUN_STARTED"
+      ]
+    },
+    {
+      "capability": "SessionService checkpoint delegation and opt-in remove cleanup",
+      "proof": [
+        "createSessionService",
+        "withSessionService",
+        "usesSessionStore",
+        "cleanupCheckpointsOnRemove",
+        "archive",
+        "remove"
+      ]
+    },
+    {
+      "capability": "SessionService fork, forkCheckpoint and durable REA trajectory",
+      "proof": [
+        "createSessionService",
+        "withSessionService",
+        "usesSessionStore",
+        "fork",
+        "forkCheckpoint",
+        "LocalFileRunTrajectoryStore"
+      ]
+    },
+    {
+      "capability": "TeamService roster, reports and spawn settlement",
+      "proof": [
+        "createTeamService",
+        "withTeam",
+        "withSessionService",
+        "InMemoryTeamStore",
+        "continueSpawn",
+        "createLead"
+      ]
+    },
+    {
+      "capability": "WorkspaceRegistry records, claims and session binding",
+      "proof": [
+        "WorkspaceRegistry",
+        "withWorkspaceRegistry",
+        "withSessionService",
+        "LocalFileWorkspaceRegistryStore",
+        "unbindSession"
+      ]
+    },
+    {
+      "capability": "DAG workflow REA trajectory and TaskState reaRunId",
+      "proof": [
+        "WorkflowExecutor",
+        "TaskState",
+        "LocalFileRunTrajectoryStore",
+        "rea",
+        "REA_RUN_STATUS"
+      ]
+    },
+    {
+      "capability": "StateMachine REA trajectory and completion verification",
+      "proof": [
+        "StateMachine",
+        "LocalFileRunTrajectoryStore",
+        "rea",
+        "REA_RUN_STATUS",
+        "EVENTS.REA.RUN_STARTED"
+      ]
+    },
+    {
+      "capability": "Discussion REA trajectory and versioned save/load provenance",
+      "proof": [
+        "DiscussionSession",
+        "LocalFileRunTrajectoryStore",
+        "rea",
+        "REA_RUN_STATUS",
+        "EVENTS.REA.RUN_STARTED"
+      ]
+    },
+    {
+      "capability": "engine runner REA trajectory and opt-in discussion resume",
+      "proof": [
+        "createEngineRunner",
+        "reaTrajectoryStore",
+        "reaCompletionPolicy",
+        "discussionResume",
+        "sessionService",
+        "LocalFileRunTrajectoryStore"
+      ]
+    },
+    {
+      "capability": "orchestration REA wiring and operator REA snapshot routes",
+      "proof": [
+        "createOrchestration",
+        "sessionService",
+        "teamService",
+        "workspaceRegistry",
+        "reaTrajectoryStore",
+        "reaCompletionPolicy",
+        "getReaSnapshot",
+        "createOperatorHttpHandler"
+      ]
+    },
+    {
+      "capability": "evals REA option and additive run attribution fields",
+      "proof": [
+        "runEvals",
+        "rea",
+        "withRea",
+        "LocalFileRunTrajectoryStore"
+      ]
+    },
+    {
+      "capability": "OTel REA span events and safe attribute export",
+      "proof": [
+        "createOtlpExporter",
+        "withTelemetry",
+        "EVENTS.REA.RUN_STARTED"
+      ]
+    },
+    {
+      "capability": "MCP HTTP session lifecycle records and flush",
+      "proof": [
+        "createMcpHttpHandler",
+        "createSessionService",
+        "sessionService",
+        "flushLifecycle"
+      ]
+    },
+    {
+      "capability": "A2A server task records with a shared SessionService",
+      "proof": [
+        "createA2AServer",
+        "createSessionService",
+        "sessionService"
+      ]
+    },
+    {
+      "capability": "ACP session records, fork/delete/load/close and checkpoint delegation",
+      "proof": [
+        "createAcpAgent",
+        "sessionService",
+        "trajectoryStore",
+        "loadSession",
+        "withSessionService",
+        "withSessionStore"
+      ]
+    },
+    {
+      "capability": "agent YAML metadata persisted through SessionService",
+      "proof": [
+        "loadAgentFile",
+        "applyAgentSpec",
+        "createSessionService",
+        "withSessionService"
+      ]
     }
   ]
 }

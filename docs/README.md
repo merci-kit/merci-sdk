@@ -1,7 +1,7 @@
-# Merci SDK v0.30.0
+# Merci SDK v0.31.0
 
 [![View on GitHub](https://img.shields.io/badge/View%20on-GitHub-blue?logo=github)](https://github.com/merci-kit/merci-sdk/)
-[![Version](https://img.shields.io/badge/version-0.30.0-blue)](package.json)
+[![Version](https://img.shields.io/badge/version-0.31.0-blue)](package.json)
 
 **Unified, fluent, multi-provider and multi-standard agentic SDK for Node.js. Minimal dependencies. Streaming, function calling, persistent memory, DAG workflows, and multi-agent swarms.**
 
@@ -22,6 +22,7 @@ Merci SDK covers four API standards (`oai`, `aai`, `gai`, `jetbrains`) over eigh
 - **Persistent Episodic Memory**: Composite & local file memory providers with non-blocking background distillation and untrusted-fact escaping.
 - **Knowledge Graph (ASG) + Wiki**: `withKnowledge()` attaches one typed graph — 25 core relations plus a namespaced `x-<label>` escape that must carry a note — with a validator, bounded traversal, a budgeted prompt block, and a generated wiki. Navigation is derived from structural edges: one-dimensional data stays flat, while nested corpora or explicit level descriptions produce arbitrary-depth breadcrumbs, parent/child links, hierarchy indexes and Mermaid maps. The wiki remains a projection, never a second store. `syncCorpus()` persists a source manifest, reuses unchanged builds, and re-anchors agent nodes by content key after edits. `renderOkfBundle()`/`readOkfBundle()` exchange the same graph as an Open Knowledge Format v0.3 bundle; internal `validFrom`/`validTo` windows travel as `x-merci-valid-*` extension keys. Precision retrieval supports folded n-grams, BM25 or custom scorers, edge filters, direction and hub-damping controls; `withBM25()` is the friendly name for the BM25 lexical channel (`lexical: 'bm25'`) over the same corpus — no second index, tool or store. Curated corpora can use `access: 'read-only'` with `persist: false`.
 - **Orchestration Suites**: DAG workflows with evaluator-driven replan, hierarchical sub-DAGs, StateMachines, and Multi-Agent Discussion swarms.
+- **REA Loop Contract**: One shared reliability kernel across chat, DAG, StateMachine, Discussion, CLI, and the scheduler: six phases, 12 canonical record types (emitting `rea:*` events), ordered stop precedence, verification/approval/budget signals, and trajectory persistence, plus `SessionService` (`merci-sdk/session-service`), `TeamService` (`merci-sdk/team`), and `WorkspaceRegistry` (`merci-sdk/workspace`) for durable identities. See [`docs/REA.md`](REA.md).
 - **Context Management**: Global objective threading, deterministic `foldContext`, and one opt-in `transfer` policy (text or real rows, windowed, compacted) shared by all four orchestration engines.
 - **Enterprise Resilience**: RetryPolicy with abort-aware jittered backoff, sliding-window stream timeouts, and credential scrubbing.
 - **Cost Accounting in USD**: The SDK never estimates a price. The money budget follows the amount **the provider reports** with its usage (`usage.cost` on an OpenAI-compatible gateway) and `withBudget({ budget: { maxBudgetUsd } })` stops a run that overspends; a cost the provider did not report stays *unknown*, never zero. The token budget (`maxTotalTokens`) is the budget mechanism.
@@ -104,36 +105,36 @@ backend-free proofs are tests and live under `test/examples/`.
 |---|--------------|----------|
 | **01** | `examples/01_quickstart.mjs` | Init, discover models, stream one turn, system message, usage |
 | **02** | `examples/02_conversation.mjs` | One carried history, parameters, vendor knobs, prompt caching, stdin-safe REPL |
-| **03** | `examples/03_structured_output.mjs` | Structured output: JSON Schema, Zod, bounded corrections |
+| **03** | `examples/03_structured_output.mjs` | Structured output: JSON Schema, Zod, bounded corrections, verified REA deliverable + trajectory |
 | **04** | `examples/04_judgment.mjs` | System One: `noul`/`choice`/`score`, the typed read, role clients, one decision gate |
-| **05** | `examples/05_tool_calling.mjs` | Tool calling: autonomous, parallel, manual, output schemas, the object cap |
-| **06** | `examples/06_approvals_and_safety.mjs` | Guardrails, permission rules, approval modes, per-tool timeout, money budget |
-| **07** | `examples/07_agent_loop.mjs` | The agentic loop: staged follow-ups, streamed input, abort, budgets, limits |
+| **05** | `examples/05_tool_calling.mjs` | Tool calling: autonomous, parallel, manual, output schemas, the object cap, REA tool-round record |
+| **06** | `examples/06_approvals_and_safety.mjs` | Guardrails, permission rules, approval modes, per-tool timeout, money budget, REA safety stop, opt-in `SessionService` cleanup |
+| **07** | `examples/07_agent_loop.mjs` | The agentic loop: staged follow-ups, streamed input, abort, budgets, limits, REA stop snapshots |
 | **08** | `examples/08_resilience.mjs` | Retries, fan-out limits, circuit breaker, stream timeouts |
-| **09** | `examples/09_memory_and_todos.mjs` | Persistent state: a memory bank with embeddings + a todo list |
+| **09** | `examples/09_memory_and_todos.mjs` | Persistent state: a memory bank with embeddings + a todo list + a durable REA trajectory |
 | **10** | `examples/10_multimodal.mjs` | Vision + document ingestion → structured output |
 | **11** | `examples/11_web_tools.mjs` | Web search, scrape, and the headless browser |
 | **12** | `examples/12_knowledge_graph.mjs` | The typed graph: mechanical pass, model enrichment, edge shapes, the decision gate, a budgeted answer |
 | **13** | `examples/13_knowledge_corpus.mjs` | Corpus → surfaces → wiki projection → adopted ontology → a cache that survives an edit |
 | **14** | `examples/14_coding_agent.mjs` | A workspace-scoped coding agent (context tools + shell gate + YAML skills) |
-| **15** | `examples/15_delegation.mjs` | The `task` tool, the spawn roster and registry, one context-transfer policy |
-| **16** | `examples/16_plan_and_execute.mjs` | Plan → approve → execute with a durable handoff |
-| **17** | `examples/17_dag_workflow.mjs` | DAG workflow: plan → execute → evaluate → replan → nested child DAG |
-| **18** | `examples/18_state_machine.mjs` | State machine: a node verify gate + a contract completion gate |
-| **19** | `examples/19_discussion.mjs` | A decision group: task DAG → debate → judge → conclude |
-| **20** | `examples/20_durability.mjs` | Checkpoints, the at-most-once execution journal, the session fork |
-| **21** | `examples/21_observability.mjs` | Correlation (`runId`/`parentRunId`), hooks, phases, custom observer, typed errors, abort |
-| **22** | `examples/22_telemetry.mjs` | OpenTelemetry export: the OTLP envelope, the gen_ai span tree, redaction, batching |
-| **23** | `examples/23_evals.mjs` | Evals: a scored suite, a recorded cassette, an LLM judge, the failure taxonomy |
+| **15** | `examples/15_delegation.mjs` | The `task` tool, the spawn roster and registry, one context-transfer policy, `SessionService`/`TeamService` roster settlement |
+| **16** | `examples/16_plan_and_execute.mjs` | Plan → approve → execute with a durable handoff, delegated checkpoints and a REA trajectory |
+| **17** | `examples/17_dag_workflow.mjs` | DAG workflow: plan → execute → evaluate → replan → nested child DAG, REA records and `TaskState.reaRunId` |
+| **18** | `examples/18_state_machine.mjs` | State machine: a node verify gate + a contract completion gate, REA trajectory and save/load provenance |
+| **19** | `examples/19_discussion.mjs` | A decision group: task DAG → debate → judge → conclude, versioned save/load and REA trajectory |
+| **20** | `examples/20_durability.mjs` | Checkpoints, the at-most-once execution journal, `SessionService` fork/cleanup and a durable REA trajectory |
+| **21** | `examples/21_observability.mjs` | Correlation (`runId`/`parentRunId`), hooks, phases, custom observer, typed errors, abort, REA kernel/event trail |
+| **22** | `examples/22_telemetry.mjs` | OpenTelemetry export: the OTLP envelope, the gen_ai span tree, redaction, batching, safe REA span-event attributes |
+| **23** | `examples/23_evals.mjs` | Evals: a scored suite, a recorded cassette, an LLM judge, the failure taxonomy, REA result attribution |
 | **24** | `examples/24_mcp_client.mjs` | An MCP stdio server's tools inside a live session: client capabilities, resources, prompts (+ `24_mcp_server.mjs`) |
-| **25** | `examples/25_mcp_server_http.mjs` | Your SDK as an MCP server over Streamable HTTP: capabilities, artifacts, loadable components |
-| **26** | `examples/26_a2a.mjs` | Discover an A2A v1.0 peer, delegate to it, drive its task lifecycle (+ `26_a2a_server.mjs`) |
-| **27** | `examples/27_acp_agent.mjs` | The ACP v1 agent: the session lifecycle, a turn as session updates, the fail-closed permission model |
-| **28** | `examples/28_workspace_isolation.mjs` | One worktree per item, path confinement, `withWorkspace`, a todo store as a scheduler source |
+| **25** | `examples/25_mcp_server_http.mjs` | Your SDK as an MCP server over Streamable HTTP: capabilities, artifacts, loadable components, MCP session records |
+| **26** | `examples/26_a2a.mjs` | Discover an A2A v1.0 peer, delegate to it, drive its task lifecycle, mirror `a2a:` session records (+ `26_a2a_server.mjs`) |
+| **27** | `examples/27_acp_agent.mjs` | The ACP v1 agent: the session lifecycle, a turn as session updates, the fail-closed permission model, fork/load/close records |
+| **28** | `examples/28_workspace_isolation.mjs` | One worktree per item, path confinement, `withWorkspace`, `WorkspaceRegistry` binding, a todo store as a scheduler source |
 | **29** | `examples/29_workflow_contract.mjs` | `WORKFLOW.md`: strict parsing, the template subset, the scheduler/workspace mapping, last-known-good reload |
-| **30** | `examples/30_scheduler.mjs` | Work sources, claims, the single-flight tick, retry/park, the durable attempt store, four engines |
-| **31** | `examples/31_orchestration.mjs` | `createOrchestration`: policy, scheduler, workspace, operator, and one attempt's spend ledger |
-| **32** | `examples/32_agent_files.mjs` | `*.agent.yaml`: load, freeze, resolve the toolset, run live, delegate live |
+| **30** | `examples/30_scheduler.mjs` | Work sources, claims, the single-flight tick, retry/park, the durable attempt store, four engines, runner REA options and opt-in discussion resume |
+| **31** | `examples/31_orchestration.mjs` | `createOrchestration`: policy, scheduler, workspace, services, operator, REA snapshot routes, and one attempt's spend ledger |
+| **32** | `examples/32_agent_files.mjs` | `*.agent.yaml`: load, freeze, resolve the toolset, run live, delegate live, persist agent metadata |
 
 The **29 lesson guides** (`docs/lessons/lesson_1.html` .. `lesson_29.html`) go
 deeper on individual concepts; each references the closest runnable example above.
@@ -317,6 +318,7 @@ Visit the interactive web documentation in the `docs/` folder:
 - **`docs/api_reference.html`** — Complete SDK export and method catalog (its export surface is generated from the built declarations).
 - **`docs/PROVIDERS.md`** — Which provider and which engine: the decision guide for the four standards and eight providers, the execution engines and the protocol layer.
 - **`docs/ORCHESTRATION.md`** — The coordination layer: the one composition root, the five seams it owns, the lifecycle, and what the operator can see. Start here, then read the four contracts below.
+- **`docs/REA.md`** — The shared REA loop contract: phases, record/event schema, stop precedence, Sessions/Teams/Workspaces, engine/surface mapping, migration notes, and carried residual caveats.
 - **`docs/LIMITS.md`** — Every bounded number: the registry, the four-level precedence, `merci-limits.json`, `MERCI_LIMIT_*`, the kill switch, safety guards, and the CI gate that stops a new unregistered limit declaration.
 - **`docs/WORKSPACES.md`** — Per-item workspace isolation: the two strategies, the lifecycle, the hook trust boundary, artifacts, and the worktree caveats.
 - **`docs/SCHEDULER.md`** — The external work-item scheduler: the tick, claims, retries, parking, reconciliation, workspaces, budgets, and live reconfiguration.

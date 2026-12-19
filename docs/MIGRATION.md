@@ -12,6 +12,57 @@ is nothing to migrate — this is version one. For a consumer tracking the
 repository (or a fork of it), the "Before" column is the state you may be on,
 and the "What to do" column says what to change.
 
+## 0.31.0 — REA loop kernel, services and workspace registry
+
+REA is additive: every new option and subpath is opt-in, and existing chat,
+DAG, StateMachine, Discussion, scheduler, operator, protocol and checkpoint
+callers that omit them keep their previous behavior. The new public surfaces
+are `merci-sdk/rea`, `merci-sdk/session-service`, `merci-sdk/team`, and the
+registry exports of `merci-sdk/workspace` (plus stable REA/session/team names
+on the root entry).
+
+```js
+import { createSessionService } from 'merci-sdk/session-service';
+import { createTeamService } from 'merci-sdk/team';
+import { WorkspaceRegistry } from 'merci-sdk/workspace';
+import { createReaRun } from 'merci-sdk/rea';
+```
+
+- **Chat and engines.** Opt into the shared loop with `.withRea({...})` on a
+  session, or `rea: { trajectoryStore, ... }` on DAG / StateMachine /
+  Discussion / scheduler runs. `getLastReaRun()` reads the latest chat run.
+  Persisted trajectories are inspected with `trajectoryStore.load(runId)`;
+  `RunState.trajectoryRef` is still `null` in the current implementation.
+- **Services.** `SessionService` adds durable session records, leases, fork and
+  removal reservations. `SessionStore` gains an optional `remove({ threadId })`
+  implemented by the built-in file and memory stores. `SessionService` keeps
+  checkpoint/journal files on removal by default; pass
+  `cleanupCheckpointsOnRemove: true` to opt into best-effort cleanup when the
+  store supports `remove`. Runtime checkpoint writes delegate through the
+  service when it owns the session store and the record thread matches the
+  session thread, updating `lastRevision`; other configurations keep the direct
+  path.
+- **Teams and workspaces.** `TeamService` stores rosters, assignments,
+  append-only decisions, reports and handovers, and settles spawn usage.
+  `WorkspaceRegistry` wraps the existing workspace manager with project-scoped
+  records, claims and explicit session binding (`bindSession` /
+  `unbindSession` / `moveSession`); there is no automatic session close hook.
+- **Discussion checkpoints.** `DiscussionSession.save()` returns a versioned
+  JSON string and `DiscussionSession.load({ json, options, agents })` restores
+  it. The scheduler keeps discussion resume disabled unless
+  `discussionResume: true` is supplied together with `engine: 'discussion'`,
+  `store` and `resume: true`.
+- **Operator and protocols.** The `/api/v1/rea/*` routes exist only when
+  `getReaSnapshot` is supplied; without it they are ordinary `404`s. Ring
+  defaults append `rea:` and `team:`. ACP, MCP and A2A changes are opt-in via
+  `sessionService` / `trajectoryStore` and change no wire payloads.
+- **Counts and boundaries.** The registry now has 314 events and 319 bounded
+  numbers. Legacy `run()` / `finishReason` / checkpoint shapes are unchanged.
+  See `docs/REA.md` §4–§5 for every migration note and accepted residual
+  boundary (including old/unshared-claim writers, legacy non-expiring removal
+  tokens, minimal stores without `remove`, and the bounded frozen-remover
+  window).
+
 ## 0.30.0 — BM25 is a channel, not a second index
 
 BM25 is now the built-in lexical channel of the knowledge graph. Nothing changes

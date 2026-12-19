@@ -1,7 +1,7 @@
 ---
 name: merci-sdk
 description: Build AI agents with the Merci SDK npm package — multi-provider chat sessions (OpenAI, Anthropic, Google, OpenRouter, OpenCode, local), streaming tool loop, DAG workflows, state machines, subagent delegation, MCP/A2A/ACP protocols, memory, and policy guardrails. Use when the user asks to use, integrate, install, or write code with merci-sdk.
-version: 0.30.0
+version: 0.31.0
 ---
 
 # Merci SDK
@@ -22,12 +22,15 @@ pnpm add merci-sdk
 ## The core loop (learn this first)
 
 ```js
-import { createUserMessage, initializeClient, loadCredentials, resolveProvider } from 'merci-sdk';
+import {
+    createUserMessage, getDefaultModel, initializeClient, loadCredentials, resolveProvider
+} from 'merci-sdk';
 
 const provider = resolveProvider(); // reads PROVIDER from secret.env
+const model = getDefaultModel({ provider }); // tier id from secret.env, never hardcoded
 const { client } = await initializeClient({ provider, options: loadCredentials({ provider }) });
 
-const session = client.session('gpt-4o').withSystemMessage('You are terse.');
+const session = client.session(model).withSystemMessage('You are terse.');
 const stream = session.step({ messages: [createUserMessage({ provider, content: 'Hello!' })] });
 
 for await (const event of stream) {

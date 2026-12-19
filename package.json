@@ -1,6 +1,6 @@
 {
   "name": "merci-sdk",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "description": "Merci SDK - Agentic SDK for OpenAI, Gemini and Anthropic compatible endpoints",
   "type": "module",
   "main": "lib/index.mjs",
@@ -70,6 +70,21 @@
       "types": "./dist/types/lib/agentic/sessions.d.mts",
       "import": "./lib/agentic/sessions.mjs",
       "default": "./lib/agentic/sessions.mjs"
+    },
+    "./rea": {
+      "types": "./dist/types/lib/agentic/rea/index.d.mts",
+      "import": "./lib/agentic/rea/index.mjs",
+      "default": "./lib/agentic/rea/index.mjs"
+    },
+    "./session-service": {
+      "types": "./dist/types/lib/agentic/session-service.d.mts",
+      "import": "./lib/agentic/session-service.mjs",
+      "default": "./lib/agentic/session-service.mjs"
+    },
+    "./team": {
+      "types": "./dist/types/lib/agentic/team/index.d.mts",
+      "import": "./lib/agentic/team/index.mjs",
+      "default": "./lib/agentic/team/index.mjs"
     },
     "./inbox": {
       "types": "./dist/types/lib/agentic/inbox-store.d.mts",

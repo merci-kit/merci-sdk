@@ -241,6 +241,67 @@ export function wireClient({ client }) {
     attachEventLogger({ emitter, level: 'info', filter: ({ name }) => !WIRE_HANDLED.has(name) });
 }
 
+
+/**
+ * Wires a generic SDK emitter (engine, StateMachine, DiscussionSession or
+ * session) to the canonical `rea:*` events. `wireClient` already covers chat
+ * events on the client emitter; use this helper where the engine owns its own
+ * emitter.
+ * @param {{emitter: Record<string, any>, level?: string}} arg0
+ * @returns {() => void} unsubscribe function
+ */
+export function wireReaEvents({ emitter, level = 'info' }) {
+    if (!emitter || typeof emitter.on !== 'function') return () => {};
+    return attachEventLogger({ emitter, level, filter: ({ name }) => String(name).startsWith('rea:') });
+}
+
+
+/**
+ * Renders a `{ state, records }` REA snapshot (from `run.snapshot()` or
+ * `getLastReaRun()`) into concise progress-log lines without dropping records.
+ * @param {{label?: string, snapshot?: any}} [arg0]
+ * @returns {void}
+ */
+export function logReaSnapshot({ label = 'REA', snapshot = null } = {}) {
+    const state = snapshot && typeof snapshot === 'object' ? snapshot.state : null;
+    if (!state || typeof state !== 'object') {
+        log.warn({ m: `${label}: no REA snapshot available` });
+        return;
+    }
+    const records = Array.isArray(snapshot.records) ? snapshot.records : [];
+    const verification = state.verification && typeof state.verification === 'object'
+        ? (state.verification.passed === true ? 'passed' : state.verification.passed === false ? 'failed' : 'present')
+        : 'none';
+    log.option({ name: `${label} run`, value: String(state.runId ?? '(none)'), source: 'RunState.runId' });
+    log.option({ name: `${label} status`, value: `${String(state.status ?? 'unknown')} / ${String(state.stopReason ?? '(none)')}`, source: 'RunState.status / stopReason' });
+    log.option({ name: `${label} phase`, value: String(state.phase ?? '(none)'), source: 'RunState.phase' });
+    log.option({ name: `${label} verification`, value: verification, source: 'RunState.verification' });
+    log.list({
+        title: `${label} records`,
+        items: records.map((/** @type {any} */ record) => {
+            const detail = record?.decisionKind ?? record?.kind;
+            return `#${String(record?.seq ?? '?')} ${String(record?.phase ?? '—')} ${String(record?.type ?? '?')}${detail ? ` · ${String(detail)}` : ''}`;
+        }),
+    });
+}
+
+
+/**
+ * Flattens a chat `{ state, records }` snapshot into the synchronous operator
+ * `RunSnapshot` shape (`{ ...state, records }`), dropping the pending-approvals
+ * wrapper. Returns `null` for malformed snapshots.
+ * @param {{snapshot?: any}} [arg0]
+ * @returns {Record<string, any>|null}
+ */
+export function reaRunSnapshot({ snapshot = null } = {}) {
+    const state = snapshot && typeof snapshot === 'object' ? snapshot.state : null;
+    if (!state || typeof state !== 'object' || Array.isArray(state)) return null;
+    return {
+        ...state,
+        records: Array.isArray(snapshot.records) ? snapshot.records : [],
+    };
+}
+
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
 

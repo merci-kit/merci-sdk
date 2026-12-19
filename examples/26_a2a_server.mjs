@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * A2A child agent — spawned by `25_a2a_client.mjs`.
+ * A2A child agent — spawned by `examples/26_a2a.mjs`.
  *
  * Serves one skill from an in-memory ticket table over the **A2A v1.0.0**
  * protocol:
@@ -15,6 +15,9 @@
  * `input-required` (the SDK reads `outcome.state`), so the parent gets a live
  * task id to read, cancel and read again.
  *
+ * When the parent supplies `A2A_SESSION_INDEX`, every task mirrors its
+ * lifecycle into an `a2a:<taskId>` SessionRecord in that shared index.
+ *
  * stdout carries ONLY the `PORT:<n>` handshake line; all SDK logging goes to
  * stderr via `childLog()`. Kept alive by `process.stdin.resume()` until the
  * parent kills it.
@@ -22,10 +25,12 @@
  * @version 0.23.0
  */
 import { createServer } from 'node:http';
+import { createSessionService } from 'merci-sdk';
 import { createA2AServer, createA2AHttpHandler } from 'merci-sdk/tools';
 import { childLog } from './_shared/example-utils.mjs';
 
 const log = childLog();
+const sessionService = createSessionService({ indexFile: process.env.A2A_SESSION_INDEX ?? null });
 
 const TICKETS = new Map([
     ['T-42', { ticketId: 'T-42', status: 'escalated', owner: 'on-call' }],
@@ -34,6 +39,7 @@ const TICKETS = new Map([
 
 const server = createA2AServer({
     name: 'ticket-agent',
+    sessionService,
     description: 'Looks up support tickets in an in-memory queue.',
     version: '1.0.0',
     skills: [{

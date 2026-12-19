@@ -719,6 +719,17 @@ A tool side effect from an earlier attempt can repeat when the conversation is
 continued. For side-effecting work, use the DAG or state-machine engine, whose
 execution journal and checkpoint are persisted across attempts.
 
+Discussion checkpoints are opt-in: with a store and default options
+`discussion_no_resume` still refuses resume (`discussion` has no checkpoint
+unless opted in). `discussionResume: true` (requires `resume: true` and a store)
+saves versioned `DiscussionSession` checkpoints after settled turns and in
+`finally`, restores them with journal sibling merge on resume, and fails the
+attempt on corrupt/mismatched checkpoints without silently restarting.
+`resume: false` skips checkpoint loading and keeps the journal-only retry path.
+`discussionResume: true` on a non-discussion engine fails with
+`discussionResume_engine`; missing store or `resume: false` fails with
+`discussion_resume_unavailable`.
+
 ---
 
 ## 12. Live reconfiguration

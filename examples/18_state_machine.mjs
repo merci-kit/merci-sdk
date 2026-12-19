@@ -15,18 +15,34 @@
  *   C — durability : `save()` / `StateMachine.load()` round-trips phase,
  *       current node, visited counts, history, context and verify attempts, so
  *       a restart resumes the machine where it stopped.
+ *   REA — trajectory : the run persists a kernel REA trajectory under
+ *       `scratchpad/examples/18-state-machine/rea-runs/`; `save()` carries its
+ *       `reaRunId` and `StateMachine.load()` restores that provenance while a
+ *       resumed run creates its own kernel run.
  *
- * Public API: `StateMachine`, `wireStateMachineEvents`, `judgeArtifact`.
+ * Public API: `StateMachine`, `wireStateMachineEvents`, `judgeArtifact`,
+ * `LocalFileRunTrajectoryStore`.
  *
  * Run: `node examples/18_state_machine.mjs`
  * Needs: `PROVIDER` + provider credentials in `secret.env`.
  *
  * @version 0.23.0
  */
-import { StateMachine, initializeClient, loadCredentials, log } from 'merci-sdk';
-import { judgeArtifact, reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient, wireStateMachineEvents } from './_shared/example-utils.mjs';
+import { join } from 'node:path';
+import { EVENTS, LocalFileRunTrajectoryStore, REA_RECORD_TYPE, REA_RUN_STATUS, REA_STOP_REASON, StateMachine, initializeClient, loadCredentials, log } from 'merci-sdk';
+import { SCRATCH_DIR } from './_shared/real-tools.mjs';
+import { judgeArtifact, logReaSnapshot, reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient, wireReaEvents, wireStateMachineEvents } from './_shared/example-utils.mjs';
 
 const OBJECTIVE = 'Write a database-migration preflight checklist with exactly three bullet items, plus a one-line risk note.';
+const REA_DIR = join(SCRATCH_DIR, '18-state-machine', 'rea-runs');
+const PROVENANCE_GRAPH = {
+    entry: 'first',
+    nodes: [
+        { id: 'first', execute: () => 'first' },
+        { id: 'second', execute: () => 'second', terminal: true },
+    ],
+    edges: [{ from: 'first', to: 'second' }],
+};
 
 const DRAFT_CRITERIA = [
     { name: 'the artifact is a preflight checklist with exactly three bullet items' },
@@ -99,8 +115,14 @@ async function main() {
         return verdict;
     };
 
-    const sm = new StateMachine({ graph, options: { client, defaultModel: model } });
+    const trajectoryStore = new LocalFileRunTrajectoryStore({ dir: REA_DIR });
+    log.option({ name: 'REA trajectory dir', value: REA_DIR, source: 'new LocalFileRunTrajectoryStore({ dir })' });
+    const sm = new StateMachine({ graph, options: { client, defaultModel: model, rea: { trajectoryStore } } });
     wireStateMachineEvents({ sm });
+    wireReaEvents({ emitter: sm });
+    /** @type {string[]} */
+    const reaRunIds = [];
+    sm.on(EVENTS.REA.RUN_STARTED, (e) => { reaRunIds.push(String(e.runId)); });
 
     // ── A/B: run with the node gate + the contract completion gate ──────────
     log.section({ t: 'A/B · run with verify gate + completion criteria' });
@@ -115,13 +137,71 @@ async function main() {
     check({ name: 'the completion criteria accept the final context', passed: recheck.passed, detail: recheck.evidence });
 
     // ── C: durability — save/load round-trip ────────────────────────────────
-    log.section({ t: 'C · save() → StateMachine.load()' });
+    log.section({ t: 'C · save() → StateMachine.load() + REA trajectory' });
     const json = sm.save();
-    const resumed = StateMachine.load({ json, graph: sm.graph, options: { client, defaultModel: model } });
+    const savedPayload = /** @type {Record<string, any>} */ (JSON.parse(json));
+    const reaRunId = savedPayload.reaRunId;
+    check({
+        name: 'save() records a string reaRunId for the kernel run',
+        passed: typeof reaRunId === 'string' && reaRunId.length > 0 && reaRunIds[0] === reaRunId,
+        detail: `reaRunId=${String(reaRunId ?? 'null')} rootRuns=${reaRunIds.length}`,
+    });
+    const trajectory = typeof reaRunId === 'string' ? await trajectoryStore.load(reaRunId) : null;
+    logReaSnapshot({ label: '18 state machine', snapshot: trajectory });
+    const trajectoryRecords = trajectory ? trajectory.records : [];
+    const hasVerificationReflection = trajectoryRecords.some((r) => {
+        const record = /** @type {Record<string, any>} */ (r);
+        const kind = record.kind ?? record.reflection?.kind;
+        const passed = record.passed ?? record.reflection?.passed;
+        return record.type === REA_RECORD_TYPE.REFLECTION && kind === 'verification' && passed === true;
+    });
+    const hasStopDecision = trajectoryRecords.some((r) => {
+        const record = /** @type {Record<string, any>} */ (r);
+        return record.type === REA_RECORD_TYPE.DECISION && (record.decisionKind === 'stop' || record.kind === 'stop');
+    });
+    const hasRunEnded = trajectoryRecords.some((r) => r.type === REA_RECORD_TYPE.RUN_ENDED);
+    check({
+        name: 'the run persisted a done/completed REA trajectory',
+        passed: Boolean(trajectory) && trajectory?.state.status === REA_RUN_STATUS.DONE && trajectory?.state.stopReason === REA_STOP_REASON.COMPLETED,
+        detail: trajectory ? `status=${String(trajectory.state.status)}/${String(trajectory.state.stopReason)} records=${trajectory.records.length}` : 'no trajectory',
+    });
+    check({
+        name: 'the REA trajectory records a passing verification reflection, stop decision and run.ended',
+        passed: hasVerificationReflection && hasStopDecision && hasRunEnded,
+        detail: `verification=${hasVerificationReflection} stopDecision=${hasStopDecision} runEnded=${hasRunEnded}`,
+    });
+
+    const resumed = StateMachine.load({ json, graph: sm.graph, options: { client, defaultModel: model, rea: { trajectoryStore } } });
     check({
         name: 'load() restores phase, current node and context',
         passed: resumed.phase === sm.phase && resumed.current === sm.current && String(resumed.context.getAll().draft ?? '') === draft,
         detail: `phase=${resumed.phase} current=${resumed.current} history=${resumed.history.length}`,
+    });
+    check({
+        name: 'load() preserves saved reaRunId provenance in save()',
+        passed: /** @type {Record<string, any>} */ (JSON.parse(resumed.save())).reaRunId === reaRunId,
+        detail: `saved=${String(reaRunId)} restored=${String(/** @type {Record<string, any>} */ (JSON.parse(resumed.save())).reaRunId)}`,
+    });
+
+    const provenance = new StateMachine({ graph: PROVENANCE_GRAPH, options: { rea: { trajectoryStore } } });
+    await provenance.step();
+    const midJson = provenance.save();
+    const midPayload = /** @type {Record<string, any>} */ (JSON.parse(midJson));
+    const midResumed = StateMachine.load({ json: midJson, graph: PROVENANCE_GRAPH, options: { rea: { trajectoryStore } } });
+    /** @type {string[]} */
+    const resumedRunIds = [];
+    midResumed.on(EVENTS.REA.RUN_STARTED, (e) => { resumedRunIds.push(String(e.runId)); });
+    const provenanceBeforeRun = /** @type {Record<string, any>} */ (JSON.parse(midResumed.save())).reaRunId;
+    await midResumed.run();
+    const provenanceAfterRun = /** @type {Record<string, any>} */ (JSON.parse(midResumed.save())).reaRunId;
+    check({
+        name: 'a resumed run keeps saved provenance and uses its own kernel run id',
+        passed: typeof midPayload.reaRunId === 'string'
+            && provenanceBeforeRun === midPayload.reaRunId
+            && typeof provenanceAfterRun === 'string'
+            && provenanceAfterRun !== midPayload.reaRunId
+            && resumedRunIds.includes(provenanceAfterRun),
+        detail: `saved=${String(midPayload.reaRunId)} before=${String(provenanceBeforeRun)} after=${String(provenanceAfterRun)} runs=${resumedRunIds.length}`,
     });
 
     const rejected = await contract.criteria[0].check({ getAll: () => ({}) });

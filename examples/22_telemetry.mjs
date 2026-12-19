@@ -10,6 +10,9 @@
  *   A — the span tree      : the run exports `invoke_agent` with one CLIENT
  *       `chat {model}` span under it (the `ApiObserver` seam), gen_ai attributes
  *       and a duration, and the whole envelope is a file we can read.
+ *   A2 — REA telemetry     : the same exported stream carries REA lifecycle
+ *       events (span events or standalone spans) with allowlisted scalar and
+ *       technical `rea.action.*` attributes only — no prompts, args or reasons.
  *   B — the attribute rules: `otelAttribute` encodes a string / int / double /
  *       bool, drops a non-scalar, and caps a long string.
  *   C — what never leaves : the prompt, the answer and a leaked key are not in
@@ -86,7 +89,7 @@ async function readEnvelopes({ file }) {
 }
 
 /** The spans of an OTLP envelope. @param {any} body */
-const spansOf = (body) => body?.resourceSpans?.[0]?.scopeSpans?.[0]?.spans ?? [];
+const spansOf = (body) => (body?.resourceSpans ?? []).flatMap((/** @type {any} */ rs) => (rs?.scopeSpans ?? []).flatMap((/** @type {any} */ ss) => ss?.spans ?? []));
 
 /** One attribute value of a span. @param {{span: any, key: string}} arg0 */
 const attrOf = ({ span, key }) => (span?.attributes ?? []).find((/** @type {any} */ a) => a?.key === key)?.value ?? null;
@@ -158,6 +161,56 @@ async function main() {
         name: 'A: the envelope says which service produced it',
         ok: envelopes[0]?.resourceSpans?.[0]?.resource?.attributes?.some((/** @type {any} */ a) => a?.key === 'service.name' && a?.value?.stringValue === 'merci-desk'),
         detail: `scope=${envelopes[0]?.resourceSpans?.[0]?.scopeSpans?.[0]?.scope?.name ?? '?'}`,
+    });
+
+    // ── A2: REA events in the same export ────────────────────────────────────
+    log.section({ t: 'A2 — REA events and safe attributes in the exported stream' });
+    const spanEvents = liveSpans.flatMap((/** @type {any} */ span) => (Array.isArray(span?.events) ? span.events : []).map((/** @type {any} */ event) => ({ name: String(event?.name ?? ''), attributes: event?.attributes ?? [] })));
+    const standaloneReaSpans = liveSpans.filter((/** @type {any} */ span) => String(span?.name ?? '').startsWith('rea:'));
+    const reaEventEntries = [
+        ...spanEvents.filter((entry) => entry.name.startsWith('rea:')),
+        ...standaloneReaSpans.map((/** @type {any} */ span) => ({ name: String(span.name), attributes: span.attributes ?? [] })),
+    ];
+    const reaEventNames = [...new Set(reaEventEntries.map((entry) => entry.name))];
+    const reaSerialized = JSON.stringify({
+        spans: standaloneReaSpans,
+        events: spanEvents.filter((entry) => entry.name.startsWith('rea:')),
+    });
+    const actionEntries = reaEventEntries.filter((entry) => entry.name === EVENTS.REA.ACTION_SELECTED || entry.name === EVENTS.REA.ACTION_STARTED);
+    const actionAttr = (/** @type {{entry: any, key: string}} */ { entry, key }) => attrOf({ span: entry, key })?.stringValue ?? null;
+    const allowedReaKeys = new Set([
+        'runId', 'parentRunId', 'sessionId', 'threadId', 'id', 'callId', 'itemId', 'stepId', 'attemptId', 'toolCallId',
+        'op', 'operation', 'tool', 'model', 'provider', 'vendor', 'era', 'protocol', 'protocolVersion',
+        'status', 'ok', 'success', 'failed', 'aborted', 'finishReason', 'truncated',
+        'durationMs', 'latencyMs', 'attempt', 'attempts', 'retryCount', 'index', 'round', 'count', 'tokens',
+        'prompt_tokens', 'completion_tokens', 'total_tokens',
+        'seq', 'phase', 'iteration', 'stopReason', 'decisionKind', 'failureClass',
+        'rea.action.type', 'rea.action.tool',
+    ]);
+    const reaKeys = [...new Set(reaEventEntries.flatMap((entry) => entry.attributes.map((/** @type {any} */ attribute) => String(attribute?.key))))];
+    log.list({ title: 'REA events on disk', items: reaEventNames.sort() });
+    check({
+        name: 'A2: the export carries the REA lifecycle events across its spans/events',
+        ok: reaEventNames.includes(EVENTS.REA.RUN_STARTED)
+            && (reaEventNames.includes(EVENTS.REA.ACTION_SELECTED) || reaEventNames.includes(EVENTS.REA.ACTION_STARTED))
+            && reaEventNames.includes(EVENTS.REA.DECISION)
+            && reaEventNames.includes(EVENTS.REA.RUN_ENDED),
+        detail: reaEventNames.join(', ') || 'none',
+    });
+    check({
+        name: 'A2: technical action events carry only safe rea.action.* attributes',
+        ok: actionEntries.length > 0 && actionEntries.every((entry) => actionAttr({ entry, key: 'rea.action.type' }) === 'model_step'
+            && (actionAttr({ entry, key: 'rea.action.tool' }) === null || /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/.test(String(actionAttr({ entry, key: 'rea.action.tool' }))))),
+        detail: actionEntries.map((entry) => `${entry.name}:${String(actionAttr({ entry, key: 'rea.action.type' }))}/${String(actionAttr({ entry, key: 'rea.action.tool' }) ?? '—')}`).join(', '),
+    });
+    check({
+        name: 'A2: REA attributes stay allowlisted and free text stays home',
+        ok: reaKeys.length > 0 && reaKeys.every((key) => allowedReaKeys.has(key))
+            && !reaKeys.includes('reason') && !reaKeys.includes('prompt') && !reaKeys.includes('args')
+            && !reaSerialized.includes(LEAK)
+            && !reaSerialized.includes(MARKER) && !reaSerialized.includes('deploy key')
+            && !reaSerialized.includes('one short sentence') && !/https?:\/\//i.test(reaSerialized),
+        detail: `${reaKeys.join(',')} · reasonKey=${reaKeys.includes('reason')} prompt=${reaSerialized.includes('one short sentence')} leak=${reaSerialized.includes(LEAK)}`,
     });
 
     // ── B: the attribute encoding ────────────────────────────────────────────

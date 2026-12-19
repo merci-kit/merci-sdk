@@ -79,15 +79,15 @@ A base URL resolves in this order, highest first: `options.baseURL` (a non-empty
 string) → the provider's URL env key (`OPENAI_BASE_URL`, `ANTHROPIC_BASE_URL`,
 `OPENROUTER_URL`, `LM_STUDIO_URL`, `OPENCODE_URL`; trimmed, blank ignored) →
 the descriptor default (for `opencode`, `OPENCODE_TIER=zen` picks
-`https://opencode.ai/zen/v1` instead of the `zen/go/v1` default) → the vendor
-SDK default. `null` means "unset". This holds for `initializeClient`,
+`https://opencode.ai/zen/v1` instead of the `zen/go/v1` default) → the
+standard's built-in default endpoint. `null` means "unset". This holds for `initializeClient`,
 `loadCredentials` and direct client construction; `loadCredentials` keeps a
 `baseURL` key whose value is `undefined` when the env var is unset or blank
 (`opencode` resolves to its tier URL instead). Any other explicit `baseURL` —
-empty, whitespace-only or non-string — throws `ConfigurationError`. On
-`anthropic`, `options.anthropicOptions.baseURL` is the vendor SDK's own option
-bag: it wins over the flat option for a directly constructed `AaiClient`;
-`initializeClient` does not forward it.
+empty, whitespace-only or non-string — throws `ConfigurationError`.
+`options.anthropicOptions` is rejected: the Anthropic transport is a native
+`fetch` connector, so pass the endpoint as `options.baseURL` and the transport
+values as `options.transportOptions` (`fetch`, `defaultHeaders`, `timeout`).
 
 ## Model tiers and roles (no hardcoded ids)
 
@@ -148,7 +148,9 @@ call-level transport seam is `client.transport` (replaceable in tests and
 cassettes). For the `oai` standard it is the SDK's built-in `fetch` connector,
 not a vendor SDK object — the four `oai` providers need no vendor SDK. Configure
 it with `transportOptions` (`fetch`, `defaultHeaders`, `timeout`, `maxRetries`).
-The `aai` and `gai` clients expose their vendor SDK object in the same slot.
+The `aai` and `gai` clients use the same native `fetch` pattern and expose their
+connector in that slot; no vendor SDK object is involved on any of the three
+standards.
 Prefer the unified methods; drop to the seam only for a call no unified method
 covers.
 

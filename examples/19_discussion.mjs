@@ -16,19 +16,31 @@
  *                  turn sees an explicit "[Earlier discussion entries omitted]"
  *                  marker, and appended − retained must equal the announced
  *                  drops — eviction is never silent.
+ *   F — save/load + REA : `save()` is version 1 with a `reaRunId`; `load()`
+ *                  restores the ledger/pruning state and that run provenance,
+ *                  while the trajectory under
+ *                  `scratchpad/examples/19-discussion/rea-runs/` holds plan,
+ *                  action, observation, reflection, decision and run.ended.
  *
- * Public API: `DiscussionSession`, `initializeClient`, `loadCredentials`,
- * `log`.
+ * Public API: `DiscussionSession`, `LocalFileRunTrajectoryStore`, `EVENTS`,
+ * `initializeClient`, `loadCredentials`, `log`.
  *
  * Run: `node examples/19_discussion.mjs`
  * Needs: `PROVIDER` + provider credentials in `secret.env`.
  *
  * @version 0.23.0
  */
-import { DiscussionSession, initializeClient, loadCredentials, log } from 'merci-sdk';
-import { reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient, wireDiscussionEvents } from './_shared/example-utils.mjs';
+import { join } from 'node:path';
+import {
+    DiscussionSession, EVENTS, LocalFileRunTrajectoryStore,
+    REA_RECORD_TYPE, REA_RUN_STATUS, REA_STOP_REASON,
+    initializeClient, loadCredentials, log,
+} from 'merci-sdk';
+import { SCRATCH_DIR } from './_shared/real-tools.mjs';
+import { logReaSnapshot, reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient, wireDiscussionEvents, wireReaEvents } from './_shared/example-utils.mjs';
 
 const OBJECTIVE = 'Decide whether the v2 billing API ships this Friday and name the conditions that must hold before it does.';
+const REA_DIR = join(SCRATCH_DIR, '19-discussion', 'rea-runs');
 
 /** Deliberately tiny — section E exists to watch the memory-safety valve fire. */
 const LEDGER_CAP = 5;
@@ -60,11 +72,23 @@ async function main() {
     wireClient({ client });
     const usage = trackUsage({ client });
 
+    const AGENT_CONFIGS = [
+        { name: 'product', persona: 'You are the product lead. Argue from customer value; at most 50 words.', model: defaultModel, provider },
+        { name: 'sre', persona: 'You are the SRE. Attack operational risk with concrete constraints; at most 50 words.', model: toolModel, provider },
+        { name: 'lead', persona: 'You are the engineering lead and mediator. Weigh both sides and drive to a decision; at most 50 words.', model: defaultModel, provider },
+    ];
+    const trajectoryStore = new LocalFileRunTrajectoryStore({ dir: REA_DIR });
+    const rea = { trajectoryStore };
+    log.option({ name: 'REA trajectory dir', value: REA_DIR, source: 'new LocalFileRunTrajectoryStore({ dir })' });
     const group = new DiscussionSession({
         client,
-        options: { objective: OBJECTIVE, maxLedgerEntries: LEDGER_CAP, ledgerPruneMode: 'marker' },
+        options: { objective: OBJECTIVE, maxLedgerEntries: LEDGER_CAP, ledgerPruneMode: 'marker', rea },
     });
     wireDiscussionEvents({ group });
+    wireReaEvents({ emitter: group });
+    /** @type {string[]} */
+    const reaRunIds = [];
+    group.on(EVENTS.REA.RUN_STARTED, (e) => { reaRunIds.push(String(e.runId)); });
 
     /** @type {Array<{ dropped: number, prunedTotal: number, cap: number, summarized: boolean }>} */
     const prunes = [];
@@ -78,10 +102,7 @@ async function main() {
         log.warn({ m: `ledger eviction announced: dropped ${e.dropped} (total ${e.prunedTotal}/${e.cap}, summarized=${e.summarized}) — the next turn sees the omission marker` });
     });
 
-    group
-        .addAgent({ name: 'product', persona: 'You are the product lead. Argue from customer value; at most 50 words.', model: defaultModel, provider })
-        .addAgent({ name: 'sre', persona: 'You are the SRE. Attack operational risk with concrete constraints; at most 50 words.', model: toolModel, provider })
-        .addAgent({ name: 'lead', persona: 'You are the engineering lead and mediator. Weigh both sides and drive to a decision; at most 50 words.', model: defaultModel, provider });
+    for (const agent of AGENT_CONFIGS) group.addAgent(agent);
     log.list({ title: 'agents', items: group.getAgents().map((a) => a.name) });
 
     // ── A: the task DAG seeds the ledger ─────────────────────────────────────
@@ -157,6 +178,59 @@ async function main() {
         detail: `appended=${appended} retained=${retained} announced=${dropped} events=${prunes.length} cap=${LEDGER_CAP}`,
     });
     log.list({ title: 'retained ledger', items: finalLedger.map((e) => `${e.author} (${e.type}): ${log.truncate({ text: String(e.content).replace(/\s+/g, ' '), n: 70 })}`) });
+
+    // ── F: save/load restores ledger/prune state and REA provenance ─────────
+    log.section({ t: 'F — save()/load() + REA trajectory' });
+    const savedJson = group.save();
+    const saved = /** @type {Record<string, any>} */ (JSON.parse(savedJson));
+    const reaRunId = saved.reaRunId;
+    check({
+        name: 'save() is version 1 with a string reaRunId',
+        ok: saved.version === 1 && typeof reaRunId === 'string' && reaRunId.length > 0 && reaRunIds.at(-1) === reaRunId,
+        detail: `version=${saved.version} reaRunId=${String(reaRunId ?? 'null')} rootRuns=${reaRunIds.length}`,
+    });
+    const restored = DiscussionSession.load({
+        json: savedJson,
+        options: { client, objective: OBJECTIVE, maxLedgerEntries: LEDGER_CAP, ledgerPruneMode: 'marker', rea },
+        agents: AGENT_CONFIGS,
+    });
+    const restoredLedger = /** @type {Array<any>} */ (restored.getLedger());
+    const restoredSaved = /** @type {Record<string, any>} */ (JSON.parse(restored.save()));
+    check({
+        name: 'load() restores the ledger, pruning state and saved reaRunId',
+        ok: restoredLedger.length === retained
+            && restoredLedger.every((e, i) => e.author === finalLedger[i].author && e.content === finalLedger[i].content && e.type === finalLedger[i].type)
+            && restoredSaved.version === 1
+            && restoredSaved.prunedCount === saved.prunedCount
+            && restoredSaved.prunedCap === saved.prunedCap
+            && restoredSaved.ledgerPruneMode === saved.ledgerPruneMode
+            && restoredSaved.reaRunId === saved.reaRunId,
+        detail: `ledger=${restoredLedger.length} pruned=${String(restoredSaved.prunedCount)}/${String(restoredSaved.prunedCap)} mode=${String(restoredSaved.ledgerPruneMode)} reaRunId=${String(restoredSaved.reaRunId)}`,
+    });
+    const trajectory = typeof reaRunId === 'string' ? await trajectoryStore.load(reaRunId) : null;
+    logReaSnapshot({ label: '19 discussion', snapshot: trajectory });
+    const recordTypes = trajectory ? trajectory.records.map((r) => String(r.type)) : [];
+    const requiredTypes = [
+        REA_RECORD_TYPE.PLAN_UPDATED,
+        REA_RECORD_TYPE.ACTION_SELECTED,
+        REA_RECORD_TYPE.ACTION_STARTED,
+        REA_RECORD_TYPE.OBSERVATION,
+        REA_RECORD_TYPE.REFLECTION,
+        REA_RECORD_TYPE.DECISION,
+        REA_RECORD_TYPE.RUN_ENDED,
+    ];
+    check({
+        name: 'the conclude run persisted a REA trajectory matching the judge outcome with plan/action/observation/reflection/decision/run.ended',
+        ok: Boolean(trajectory)
+            && (conclusion?.accepted === true
+                ? trajectory?.state.status === REA_RUN_STATUS.DONE && trajectory?.state.stopReason === REA_STOP_REASON.COMPLETED
+                : trajectory?.state.status === REA_RUN_STATUS.FAILED
+                    && (trajectory?.state.stopReason === REA_STOP_REASON.VERIFICATION || trajectory?.state.stopReason === REA_STOP_REASON.ERROR))
+            && requiredTypes.every((type) => recordTypes.includes(type)),
+        detail: trajectory
+            ? `accepted=${conclusion?.accepted} status=${String(trajectory.state.status)}/${String(trajectory.state.stopReason)} records=${trajectory.records.length} missing=${requiredTypes.filter((type) => !recordTypes.includes(type)).join(', ') || 'none'}`
+            : 'no trajectory',
+    });
 
     reportUsage({ provider, usage });
     log.success({ m: 'Discussion decision group complete.' });

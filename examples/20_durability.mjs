@@ -20,14 +20,19 @@
  *   D — interrupted work  : a row left in `JOURNAL_STATUS.INTENT` (the process
  *       died mid-call) fails closed for a non-idempotent tool; only a tool
  *       that declares `idempotent: true` is re-run.
- *   E — the fork          : `forkCheckpoint` branches the thread; the branch
- *       takes its own turn and the source history does not move.
+ *   E — the fork          : `SessionService.fork` branches the thread record
+ *       and checkpoint; the branch takes its own turn and the source history
+ *       does not move.
+ *   F — the cleanup       : archive + `remove` deletes the branch record and,
+ *       with `cleanupCheckpointsOnRemove: true`, its checkpoint; the source
+ *       record and history stay intact.
  *
  * What this shows:
  *   - at-most-once side effects across a process restart
  *   - `withSessionStore` + `withExecutionJournal` on one session
  *   - `toolJournalKey` as the identity a replay is matched on
- *   - `forkCheckpoint` as the branch point for a second attempt
+ *   - `SessionService` records, `fork` and opt-in checkpoint cleanup
+ *   - `.withRea({ trajectoryStore })` persisting the live run under scratch
  *
  * Run: `node examples/20_durability.mjs`
  * Needs: `PROVIDER` + provider credentials in `secret.env`.
@@ -37,8 +42,8 @@
 import { appendFile, mkdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-    ConfigurationError, ExecutionJournal, JOURNAL_STATUS,
-    createUserMessage, defaultDisplay, initializeClient, loadCredentials, log, toolJournalKey,
+    ConfigurationError, ExecutionJournal, JOURNAL_STATUS, LocalFileRunTrajectoryStore,
+    createSessionService, createUserMessage, defaultDisplay, initializeClient, loadCredentials, log, toolJournalKey,
 } from 'merci-sdk';
 import { CHECKPOINT_KIND, restoreCheckpoint, saveCheckpoint } from 'merci-sdk/planning';
 import { LocalFileSessionStore } from 'merci-sdk/sessions';
@@ -127,8 +132,16 @@ async function main() {
     await mkdir(STORE_DIR, { recursive: true });
 
     const store = new LocalFileSessionStore({ dir: STORE_DIR });
+    const sessionService = createSessionService({
+        indexFile: join(RUN_DIR, 'sessions-index.json'),
+        sessionStore: store,
+        cleanupCheckpointsOnRemove: true,
+    });
+    const trajectoryStore = new LocalFileRunTrajectoryStore({ dir: join(RUN_DIR, 'rea-runs') });
     log.option({ name: 'store.dir', value: STORE_DIR, source: 'new LocalFileSessionStore({ dir })' });
-    log.option({ name: 'thread', value: THREAD, source: 'withSessionStore({ store, threadId })' });
+    log.option({ name: 'thread', value: THREAD, source: 'withSessionStore({ store, threadId }) + withSessionService({ service, sessionId, threadId })' });
+    log.option({ name: 'session service', value: `index=${join(RUN_DIR, 'sessions-index.json')} cleanupCheckpointsOnRemove=true`, source: 'createSessionService({ indexFile, sessionStore })' });
+    log.option({ name: 'rea trajectory', value: join(RUN_DIR, 'rea-runs'), source: 'new LocalFileRunTrajectoryStore({ dir })' });
     log.option({ name: 'ledger', value: LEDGER, source: 'deploy_release appends one line per real execution' });
     log.option({ name: 'model', value: toolModel, source: 'resolveExample().toolModel' });
 
@@ -148,6 +161,8 @@ async function main() {
     const counter = { n: 0 };
     const session = client.session(toolModel)
         .withSessionStore({ store, threadId: THREAD })
+        .withSessionService({ service: sessionService, sessionId: THREAD, threadId: THREAD })
+        .withRea({ trajectoryStore })
         .withExecutionJournal({ journal })
         .withTools({ tools: [deployTool({ ledgerPath: LEDGER, counter })] })
         .withSystemMessage('You are a release agent. Use the tools you are given; do not describe what you would do instead of doing it.');
@@ -155,6 +170,38 @@ async function main() {
     const answer = String(await session.run({ initialInput: DEPLOY_PROMPT, options: { ...defaultDisplay(), maxIterations: 4 } }));
     warnEmptyAnswer({ answer, label: 'the live deploy turn' });
     await session.saveCheckpoint();
+
+    const liveRea = /** @type {any} */ (session.getLastReaRun());
+    const liveState = /** @type {Record<string, any>} */ (liveRea?.state ?? {});
+    const liveRecords = Array.isArray(liveRea?.records) ? liveRea.records : [];
+    const liveRunId = typeof liveState.runId === 'string' && liveState.runId.trim() !== '' ? liveState.runId : null;
+    const liveTrajectory = /** @type {any} */ (liveRunId ? await trajectoryStore.load(liveRunId) : null);
+    const liveRecord = await sessionService.get({ sessionId: THREAD });
+    const liveOutcome = /** @type {any} */ (liveRecord?.outcome);
+    check({
+        name: 'A: the SessionService owns the store and settles an idle outcome',
+        ok: sessionService.usesSessionStore({ store }) === true
+            && liveRecord?.threadId === THREAD
+            && liveRecord?.status === 'idle'
+            && liveRecord?.lease === null
+            && liveRecord?.lastRevision !== null
+            && liveRecord?.lastRevision !== undefined
+            && typeof liveOutcome?.runId === 'string' && liveOutcome.runId.length > 0
+            && liveOutcome?.status === liveState.status
+            && liveOutcome?.stopReason === liveState.stopReason,
+        detail: `usesStore=${sessionService.usesSessionStore({ store })} status=${liveRecord?.status ?? 'none'} lastRevision=${liveRecord?.lastRevision ?? 'null'} outcome=${liveOutcome?.status ?? 'none'}/${liveOutcome?.stopReason ?? 'none'}`,
+    });
+    check({
+        name: 'A: the live REA run persists to the trajectory store',
+        ok: Boolean(liveRunId && liveTrajectory)
+            && liveTrajectory?.runId === liveRunId
+            && liveTrajectory?.state?.status === liveState.status
+            && liveTrajectory?.state?.stopReason === liveState.stopReason
+            && Array.isArray(liveTrajectory?.records)
+            && liveTrajectory.records.length === liveRecords.length
+            && liveTrajectory.records.every((/** @type {any} */ record, /** @type {number} */ index) => record?.type === liveRecords[index]?.type),
+        detail: liveTrajectory ? `run=${liveTrajectory.runId} status=${String(liveTrajectory.state?.status)} records=${liveTrajectory.records.length}` : 'no trajectory loaded',
+    });
 
     const deployRow = journal.entries().find((row) => row.name === 'deploy_release' && row.status === JOURNAL_STATUS.DONE);
     check({ name: 'A: the model deployed through the journaled tool', ok: counter.n >= 1, detail: `executions=${counter.n}` });
@@ -183,6 +230,8 @@ async function main() {
     log.section({ t: 'C — the crash: a fresh session replays, it does not re-run' });
     const resumed = client.session(toolModel)
         .withSessionStore({ store, threadId: THREAD })
+        .withSessionService({ service: sessionService, sessionId: THREAD, threadId: THREAD })
+        .withRea({ trajectoryStore })
         .withSystemMessage('You are a release agent resuming after a restart.');
     const checkpoint = /** @type {any} */ (await resumed.loadCheckpoint());
     const history = Array.isArray(checkpoint?.messages) ? [...checkpoint.messages] : [];
@@ -238,8 +287,16 @@ async function main() {
 
     // ── E: the fork takes its own turn ──────────────────────────────────────
     log.section({ t: 'E — fork: the branch and the source diverge' });
-    const branch = /** @type {any} */ (await resumed.forkCheckpoint({ newThreadId: FORK_THREAD }));
-    log.option({ name: 'fork.thread', value: FORK_THREAD, source: 'forkCheckpoint({ newThreadId })' });
+    const branchRecord = await sessionService.fork({ sessionId: THREAD, newSessionId: FORK_THREAD, newThreadId: FORK_THREAD });
+    const branch = /** @type {any} */ (await sessionService.loadCheckpoint({ sessionId: FORK_THREAD }));
+    log.option({ name: 'fork.thread', value: FORK_THREAD, source: 'service.fork({ sessionId, newSessionId, newThreadId })' });
+    check({
+        name: 'E: the service fork creates a branch record linked to the source',
+        ok: branchRecord?.id === FORK_THREAD
+            && branchRecord?.threadId === FORK_THREAD
+            && branchRecord?.metadata?.forkedFrom === THREAD,
+        detail: `id=${branchRecord?.id ?? 'none'} thread=${branchRecord?.threadId ?? 'none'} from=${String(branchRecord?.metadata?.forkedFrom ?? 'none')}`,
+    });
     check({
         name: 'E: the branch holds the original transcript',
         ok: Array.isArray(branch?.messages) && branch.messages.length === history.length,
@@ -249,6 +306,11 @@ async function main() {
         .withSessionStore({ store, threadId: FORK_THREAD })
         .withSystemMessage('You are a terse release assistant. Answer with exactly what is asked.');
     const branchCheckpoint = /** @type {any} */ (await branchSession.loadCheckpoint());
+    // loadCheckpoint() restores the source checkpoint's sessionId; re-pin the
+    // branch identity before attaching the service so the run stays on FORK_THREAD.
+    branchSession
+        .withSessionService({ service: sessionService, sessionId: FORK_THREAD, threadId: FORK_THREAD })
+        .withRea({ trajectoryStore });
     const branchHistory = Array.isArray(branchCheckpoint?.messages) ? [...branchCheckpoint.messages] : [];
     branchHistory.push(createUserMessage({ provider, content: ROLLBACK_PROMPT }));
     log.user({ m: ROLLBACK_PROMPT });
@@ -266,6 +328,47 @@ async function main() {
         name: 'E: the source thread did not move',
         ok: sourceAfter?.messages?.length === history.length,
         detail: `${sourceAfter?.messages?.length ?? 0} message(s)`,
+    });
+    const rawForkThread = `${FORK_THREAD}-raw`;
+    await sessionService.forkCheckpoint({ sessionId: THREAD, newThreadId: rawForkThread });
+    const rawFork = /** @type {any} */ (await store.load(rawForkThread));
+    log.option({ name: 'raw fork.thread', value: rawForkThread, source: 'service.forkCheckpoint({ sessionId, newThreadId })' });
+    check({
+        name: 'E: the unit-level forkCheckpoint copies the transcript to a raw thread',
+        ok: Array.isArray(rawFork?.messages) && rawFork.messages.length === history.length,
+        detail: `${rawFork?.messages?.length ?? 0} message(s)`,
+    });
+    await store.remove({ threadId: rawForkThread });
+    const rawForkGone = await store.load(rawForkThread);
+    check({
+        name: 'E: the raw fork checkpoint can be removed cleanly',
+        ok: rawForkGone === null,
+        detail: `${rawForkThread} removed=${rawForkGone === null}`,
+    });
+
+    // ── F: cleanup removes the branch and keeps the source ──────────────────
+    log.section({ t: 'F — cleanup: archive + remove the branch, keep the source' });
+    const archivedBranch = await sessionService.archive({ sessionId: FORK_THREAD });
+    const removal = await sessionService.remove({ sessionId: FORK_THREAD });
+    const branchRecordAfter = await sessionService.get({ sessionId: FORK_THREAD });
+    const branchCheckpointAfter = await store.load(FORK_THREAD);
+    check({
+        name: 'F: archive + remove deletes the branch record and its checkpoint',
+        ok: archivedBranch?.status === 'archived'
+            && removal?.removed === true
+            && branchRecordAfter === null
+            && branchCheckpointAfter === null,
+        detail: `archived=${archivedBranch?.status ?? 'none'} removed=${removal?.removed} record=${branchRecordAfter === null ? 'gone' : 'present'} checkpoint=${branchCheckpointAfter === null ? 'gone' : 'present'}`,
+    });
+    const sourceRecordAfter = await sessionService.get({ sessionId: THREAD });
+    const sourceCheckpointAfter = /** @type {any} */ (await store.load(THREAD));
+    check({
+        name: 'F: the source record and checkpoint stay intact',
+        ok: sourceRecordAfter?.id === THREAD
+            && sourceRecordAfter?.threadId === THREAD
+            && Array.isArray(sourceCheckpointAfter?.messages)
+            && sourceCheckpointAfter.messages.length === history.length,
+        detail: `record=${sourceRecordAfter?.id ?? 'gone'} messages=${Array.isArray(sourceCheckpointAfter?.messages) ? sourceCheckpointAfter.messages.length : 0} expected=${history.length}`,
     });
 
     reportUsage({ provider, usage });

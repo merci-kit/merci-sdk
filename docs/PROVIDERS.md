@@ -541,6 +541,12 @@ The SDK ships four execution engines. They are different shapes of control
 flow, not different levels of quality: pick the one whose control flow matches
 the problem.
 
+All four engines share one REA loop contract — phases, canonical records,
+ordered stop precedence, verification/approval/budget signals, and trajectory
+persistence — while keeping their existing public APIs; the chat adapter and
+the scheduler map onto the same kernel. See [`docs/REA.md`](REA.md) for the loop
+contract and the engine/surface inventory.
+
 | Engine | Shape | Module | Entry point |
 |---|---|---|---|
 | The agentic loop | the model decides its own next step | `lib/agentic/agentic-core.mjs` (`runAgenticLoop`) | `client.session(model).run({ initialInput })` |

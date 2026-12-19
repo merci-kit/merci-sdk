@@ -4,18 +4,23 @@
  *
  *   1–3 — deterministic, NO provider: the `{ runId, parentRunId, sessionId, ts }`
  *          envelope (`RunContext`/`stampEvent`/`stampStreamEvent`), a custom
- *          `EventEmitterApiObserver` driven by hand, and the typed-error layer
- *          (`isAbortError`, `wrapError` → `AbortedError` / `BackendError`).
+ *          `EventEmitterApiObserver` driven by hand, the typed-error layer
+ *          (`isAbortError`, `wrapError` → `AbortedError` / `BackendError`), and
+ *          a REA kernel run proving record/event correlation, trajectory
+ *          persistence and `evaluateStop` first-match precedence.
  *   4–7 — LIVE (needs a backend): subscribe to the client event families and
- *          read the run→step correlation trail; route one session through a
- *          custom observer via `.withApiObserver({ observer })`; watch an
- *          unknown model become a typed `BackendError`; abort a run and collect
- *          the `aborted` event.
+ *          read the run→step correlation trail, including REA events and the
+ *          `getLastReaRun()` snapshot; route one session through a custom
+ *          observer via `.withApiObserver({ observer })`; watch an unknown
+ *          model become a typed `BackendError`; abort a run and collect the
+ *          `aborted` event.
  *
  * Public API: `EVENTS`, `RunContext`, `stampEvent`, `stampStreamEvent`,
  * `EventEmitterApiObserver`, `BackendError`, `AbortedError`, `isAbortError`,
  * `wrapError`, `.withApiObserver({ observer })`, `MerciEventEmitter`,
- * `createHooks`, `STOP`, `PHASES`, `enterPhase`.
+ * `createHooks`, `STOP`, `PHASES`, `enterPhase`, `createReaRun`,
+ * `InMemoryRunTrajectoryStore`, `evaluateStop`, `REA_RECORD_TYPE`,
+ * `REA_RUN_STATUS`, `REA_STOP_REASON`, `getLastReaRun`.
  *
  * Run: `node examples/21_observability.mjs`
  * Needs: `PROVIDER` + provider credentials in `secret.env` (only for sections 4–7).
@@ -24,11 +29,12 @@
  */
 import { EventEmitter } from 'node:events';
 import {
-    AbortedError, BackendError, EVENTS, EventEmitterApiObserver, MerciEventEmitter,
-    PHASES, RunContext, STOP, createHooks, enterPhase,
-    initializeClient, isAbortError, loadCredentials, log, stampEvent, stampStreamEvent, wrapError,
+    AbortedError, BackendError, EVENTS, EventEmitterApiObserver, InMemoryRunTrajectoryStore, MerciEventEmitter,
+    PHASES, REA_RECORD_TYPE, REA_RUN_STATUS, REA_STOP_REASON, RunContext, STOP, createHooks, createReaRun,
+    enterPhase, evaluateStop, initializeClient, isAbortError, loadCredentials, log, stampEvent, stampStreamEvent,
+    wrapError,
 } from 'merci-sdk';
-import { resolveExample, reportUsage, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
+import { logReaSnapshot, resolveExample, reportUsage, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
 
 let failures = 0;
 /** @param {{name: string, passed: boolean, detail?: string}} arg0 */
@@ -108,6 +114,69 @@ async function main() {
     const hooked = await hooks.runWaterfall({ name: 'demo', value: 0 });
     check({ name: 'hooks run in priority order; STOP vetoes', passed: hooked === STOP && hookOrder.join(',') === 'high,low', detail: `order=${hookOrder.join(' → ')} veto=${hooked === STOP}` });
 
+    // ── 3c · REA kernel: records, trajectory and stop precedence (deterministic) ─
+    log.section({ t: '3c · REA kernel: correlated records, trajectory, stop precedence' });
+    const kernelRunId = 'example-21-rea-kernel';
+    const kernelContext = new RunContext({ runId: kernelRunId, sessionId: 'example-21-rea-kernel-session' });
+    const kernelStore = new InMemoryRunTrajectoryStore();
+    const kernelEmitter = new MerciEventEmitter();
+    /** @type {Array<Record<string, any>>} */
+    const kernelEvents = [];
+    kernelEmitter.on('rea:*', (/** @type {any} */ e) => kernelEvents.push(e));
+    const kernelRun = createReaRun({
+        runId: kernelRunId,
+        sessionId: kernelContext.sessionId,
+        runContext: kernelContext,
+        emitter: kernelEmitter,
+        trajectoryStore: kernelStore,
+        verifiers: [{ name: 'kernel-verifier', verify: () => ({ passed: true }) }],
+    });
+    await kernelRun.start({ input: { goal: 'verify REA kernel correlation' } });
+    await kernelRun.setPlan({ plan: { steps: ['act', 'observe', 'verify'] }, reason: 'kernel demo' });
+    const kernelAction = { type: 'tool_call', tool: 'kernel_probe' };
+    await kernelRun.selectAction({ action: kernelAction });
+    await kernelRun.startAction({ action: kernelAction });
+    await kernelRun.observe({ observation: { actionType: kernelAction.type, tool: kernelAction.tool, ok: true, usage: { prompt_tokens: 3, completion_tokens: 2 } } });
+    const kernelVerification = await kernelRun.runVerifiers({ context: { ok: true } });
+    const kernelDecision = /** @type {any} */ (await kernelRun.decide({ proposal: { kind: 'stop', reason: 'done', verified: true } }));
+    const kernelSnapshot = /** @type {any} */ (kernelRun.snapshot());
+    const kernelTrajectory = await kernelStore.load(kernelRunId);
+    const kernelRecords = /** @type {Array<Record<string, any>>} */ (kernelSnapshot.records ?? []);
+    const kernelTypes = new Set(kernelRecords.map((r) => String(r.type)));
+    const expectedKernelTypes = [
+        REA_RECORD_TYPE.RUN_STARTED, REA_RECORD_TYPE.INTENT_CAPTURED, REA_RECORD_TYPE.PLAN_UPDATED,
+        REA_RECORD_TYPE.ACTION_SELECTED, REA_RECORD_TYPE.ACTION_STARTED, REA_RECORD_TYPE.OBSERVATION,
+        REA_RECORD_TYPE.REFLECTION, REA_RECORD_TYPE.DECISION, REA_RECORD_TYPE.RUN_ENDED,
+    ];
+    logReaSnapshot({ label: 'REA kernel', snapshot: kernelSnapshot });
+    check({
+        name: 'REA kernel: records and events share the run context',
+        passed: kernelRecords.length > 0
+            && kernelRecords.every((r) => r.runId === kernelContext.runId && r.sessionId === kernelContext.sessionId)
+            && kernelEvents.length > 0
+            && kernelEvents.every((e) => e?.runId === kernelContext.runId && e?.sessionId === kernelContext.sessionId),
+        detail: `${kernelRecords.length} record(s) · ${kernelEvents.length} event(s) · runId=${short(kernelContext.runId)}`,
+    });
+    check({
+        name: 'REA kernel: verified stop ends done/completed with expected records and trajectory',
+        passed: kernelDecision.stop === true && kernelVerification.passed === true
+            && kernelSnapshot.state.status === REA_RUN_STATUS.DONE
+            && kernelSnapshot.state.stopReason === REA_STOP_REASON.COMPLETED
+            && kernelTrajectory?.state?.status === REA_RUN_STATUS.DONE
+            && kernelTrajectory?.state?.stopReason === REA_STOP_REASON.COMPLETED
+            && expectedKernelTypes.every((type) => kernelTypes.has(type)),
+        detail: `status=${String(kernelSnapshot.state.status)}/${String(kernelSnapshot.state.stopReason)} records=${[...kernelTypes].join(',')}`,
+    });
+    const precedence = /** @type {any} */ (evaluateStop({
+        run: {},
+        signals: { aborted: true, safetyBlocked: true, budgetExceeded: true, proposal: { kind: 'stop', verified: true } },
+    }));
+    check({
+        name: 'REA kernel: evaluateStop first-match precedence (abort wins)',
+        passed: precedence.stop === true && precedence.status === REA_RUN_STATUS.ABORTED && precedence.stopReason === REA_STOP_REASON.ABORTED,
+        detail: `status=${String(precedence.status)}/${String(precedence.stopReason)}`,
+    });
+
     // ══ LIVE sections 4–7 (need a backend) ══════════════════════════════════
     const { provider, defaultModel } = resolveExample();
     log.header({ t: `Example 21 — Live observability (${provider})` });
@@ -122,11 +191,12 @@ async function main() {
     const TRACKED = [
         EVENTS.CLIENT.RUN_START, EVENTS.CLIENT.SESSION_STEP_START, EVENTS.CLIENT.API_REQUEST,
         EVENTS.CLIENT.STREAM_FIRST_TOKEN, EVENTS.CLIENT.API_RESPONSE, EVENTS.CLIENT.SESSION_STEP_END, EVENTS.CLIENT.RUN_END,
+        EVENTS.REA.RUN_STARTED, EVENTS.REA.ACTION_SELECTED, EVENTS.REA.DECISION, EVENTS.REA.RUN_ENDED,
     ];
     for (const name of TRACKED) client.on(name, (/** @type {any} */ e) => trail.push({ event: e?.event ?? name, runId: e?.runId ?? null, parentRunId: e?.parentRunId ?? null }));
-    const answer = await client.session(defaultModel)
-        .withSystemMessage('Answer in one short sentence.')
-        .run({ initialInput: 'Name the capital of France.', options: { maxIterations: 2 } });
+    const liveSession = client.session(defaultModel)
+        .withSystemMessage('Answer in one short sentence.');
+    const answer = await liveSession.run({ initialInput: 'Name the capital of France.', options: { maxIterations: 2 } });
     log.assistant({ m: String(answer) });
     warnEmptyAnswer({ answer, label: 'the correlation run' });
     const root = trail.find((e) => e.event === EVENTS.CLIENT.RUN_START);
@@ -145,6 +215,32 @@ async function main() {
     const runScoped = trail.filter((e) => !e.event.startsWith('api_'));
     check({ name: 'every run-scoped tracked event carries a runId', passed: runScoped.length > 0 && runScoped.every((e) => typeof e.runId === 'string'), detail: `${trail.length} event(s)` });
     check({ name: 'the live run answered', passed: answer.trim().length > 0, detail: log.truncate({ text: answer.trim(), n: 80 }) });
+    const liveRea = /** @type {any} */ (liveSession.getLastReaRun());
+    const liveReaRecords = Array.isArray(liveRea?.records) ? liveRea.records : [];
+    const liveReaTypes = new Set(liveReaRecords.map((/** @type {any} */ r) => String(r?.type)));
+    const liveReaEvents = trail.filter((e) => e.event.startsWith('rea:'));
+    const expectedLiveReaEvents = [EVENTS.REA.RUN_STARTED, EVENTS.REA.ACTION_SELECTED, EVENTS.REA.DECISION, EVENTS.REA.RUN_ENDED];
+    logReaSnapshot({ label: 'live REA', snapshot: liveRea });
+    check({
+        name: '4 · REA events join the run correlation trail',
+        passed: expectedLiveReaEvents.every((name) => liveReaEvents.some((e) => e.event === name))
+            && liveReaEvents.every((e) => e.runId === root?.runId),
+        detail: liveReaEvents.map((e) => `${e.event}·${short(e.runId)}`).join(', '),
+    });
+    check({
+        name: '4 · getLastReaRun matches the live run (default unverified completion)',
+        passed: Boolean(liveRea)
+            && liveRea?.state?.runId === root?.runId
+            && liveRea?.state?.status === REA_RUN_STATUS.UNVERIFIED
+            && liveRea?.state?.stopReason === REA_STOP_REASON.UNVERIFIED_COMPLETION,
+        detail: `runId=${short(liveRea?.state?.runId)} status=${String(liveRea?.state?.status)}/${String(liveRea?.state?.stopReason)}`,
+    });
+    check({
+        name: '4 · live REA records cover start, action, observation, decision and end',
+        passed: [REA_RECORD_TYPE.RUN_STARTED, REA_RECORD_TYPE.INTENT_CAPTURED, REA_RECORD_TYPE.ACTION_SELECTED, REA_RECORD_TYPE.ACTION_STARTED, REA_RECORD_TYPE.OBSERVATION, REA_RECORD_TYPE.DECISION, REA_RECORD_TYPE.RUN_ENDED].every((type) => liveReaTypes.has(type))
+            && liveReaRecords.every((/** @type {any} */ r) => r?.runId === liveRea?.state?.runId),
+        detail: `${liveReaRecords.length} record(s): ${[...liveReaTypes].join(',')}`,
+    });
 
     // ── 5 · a custom observer on a live session ──────────────────────────────
     log.section({ t: '5 · .withApiObserver: swap the telemetry sink' });

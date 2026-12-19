@@ -18,10 +18,12 @@
  * ends a task in the interrupted state `input-required`, so the delegation
  * hands back the task id instead of a result. That id is read with
  * `getA2ATask`, cancelled with `cancelA2ATask` and read again — the state
- * moves from `TASK_STATE_INPUT_REQUIRED` to `TASK_STATE_CANCELED`.
+ * moves from `TASK_STATE_INPUT_REQUIRED` to `TASK_STATE_CANCELED`. The child
+ * shares a scratch SessionService index through `A2A_SESSION_INDEX`, so the
+ * parent can inspect the `a2a:<taskId>` records after each task settles.
  *
  * Public API: `loadA2ATool`, `getA2ATask`, `cancelA2ATask`, `A2A_COMPLETED_STATES` from
- * `merci-sdk/tools`; `initializeClient`,
+ * `merci-sdk/tools`; `createSessionService`, `initializeClient`,
  * `client.session(model).withSystemMessage(...).withTools(...).run(...)`.
  *
  * Run: `node examples/26_a2a.mjs`
@@ -30,14 +32,20 @@
  * @version 0.23.0
  */
 import { once } from 'node:events';
+import { mkdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { initializeClient, loadCredentials, log } from 'merci-sdk';
+import { createSessionService, initializeClient, loadCredentials, log } from 'merci-sdk';
 import { loadA2ATool, getA2ATask, cancelA2ATask, A2A_COMPLETED_STATES } from 'merci-sdk/tools';
+import { SCRATCH_DIR } from './_shared/real-tools.mjs';
 import { reportUsage, resolveExample, runMain, spawnChild, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
 
 const SERVER_PATH = join(dirname(fileURLToPath(import.meta.url)), '26_a2a_server.mjs');
 const DEAD_PEER_URL = 'http://127.0.0.1:1';
+const RUN_DIR = join(SCRATCH_DIR, '26-a2a');
+const SESSION_INDEX = join(RUN_DIR, 'sessions-index.json');
+const LOOKUP_TASK_ID = 'lookup-task-26';
+const LOOKUP_CONTEXT_ID = 'lookup-context-26';
 
 /**
  * Prints the check and fails the run (non-zero exit) when it does not hold.
@@ -55,6 +63,9 @@ async function main() {
     log.option({ name: 'provider', value: provider, source: 'resolveProvider()' });
     log.option({ name: 'model', value: toolModel, source: 'getToolModel({ backend }) — the leaf that delegates' });
     log.option({ name: 'child', value: SERVER_PATH, source: 'spawnChild({ script }) PORT handshake' });
+    await rm(RUN_DIR, { recursive: true, force: true });
+    await mkdir(RUN_DIR, { recursive: true });
+    log.option({ name: 'session.index', value: SESSION_INDEX, source: 'A2A_SESSION_INDEX shared with the child' });
 
     const { client } = await initializeClient({ provider, options: loadCredentials({ provider }) });
     wireClient({ client });
@@ -66,7 +77,7 @@ async function main() {
     /** @type {{ proc: import('node:child_process').ChildProcess, port: number }|null} */
     let child = null;
     try {
-        child = await spawnChild({ script: SERVER_PATH });
+        child = await spawnChild({ script: SERVER_PATH, env: { A2A_SESSION_INDEX: SESSION_INDEX } });
         const agentUrl = `http://127.0.0.1:${child.port}`;
         log.info({ m: `child announced ${agentUrl}` });
 
@@ -78,7 +89,7 @@ async function main() {
         const lookup = tools.find((t) => t.name === 'ticket_lookup');
         check({ name: 'agent card materialized the advertised tool', ok: Boolean(lookup), detail: tools.map((t) => t.name).join(', ') || '(none)' });
 
-        const direct = await lookup.execute({ args: { ticketId: 'T-42' }, signal: null });
+        const direct = await lookup.execute({ args: { ticketId: 'T-42', taskId: LOOKUP_TASK_ID, contextId: LOOKUP_CONTEXT_ID }, signal: null });
         log.event({ type: 'direct delegation', payload: { tool: lookup.name, result: direct } });
         check({
             name: 'direct delegation returns the remote ticket',
@@ -138,6 +149,44 @@ async function main() {
             detail: `state=${afterCancel.state} taskId=${afterCancel.taskId}`,
         });
 
+        const sessionService = createSessionService({ indexFile: SESSION_INDEX });
+        const lookupRecord = await sessionService.get({ sessionId: `a2a:${LOOKUP_TASK_ID}` });
+        const escalationRecord = await sessionService.get({ sessionId: `a2a:${taskId}` });
+        const persistedRecords = await sessionService.list();
+        const lookupMeta = /** @type {Record<string, any>} */ (lookupRecord?.metadata ?? {});
+        const escalationMeta = /** @type {Record<string, any>} */ (escalationRecord?.metadata ?? {});
+        log.list({ title: 'A2A session records', items: persistedRecords.map((record) => `${record.id} — ${record.status}/${String(record.outcome ?? '(none)')}`) });
+        check({
+            name: 'the completed lookup mirrored an a2a:<taskId> SessionRecord',
+            ok: Boolean(lookupRecord)
+                && lookupRecord?.threadId === `a2a:${LOOKUP_TASK_ID}`
+                && lookupMeta.a2aTaskId === LOOKUP_TASK_ID
+                && lookupMeta.contextId === LOOKUP_CONTEXT_ID
+                && lookupMeta.skillId === 'ticket_lookup'
+                && lookupRecord?.status === 'completed'
+                && lookupRecord?.outcome === 'completed'
+                && lookupRecord?.archivedAt === null,
+            detail: `status=${lookupRecord?.status} outcome=${String(lookupRecord?.outcome)} metadata=${JSON.stringify(lookupRecord?.metadata ?? null)}`,
+        });
+        check({
+            name: 'the cancelled escalation mirrored an interrupted/canceled a2a:<taskId> SessionRecord',
+            ok: Boolean(escalationRecord)
+                && escalationRecord?.threadId === `a2a:${taskId}`
+                && escalationMeta.a2aTaskId === taskId
+                && typeof escalationMeta.contextId === 'string' && escalationMeta.contextId.length > 0
+                && escalationMeta.skillId === 'escalation_request'
+                && escalationRecord?.status === 'interrupted'
+                && escalationRecord?.outcome === 'canceled'
+                && escalationRecord?.archivedAt === null,
+            detail: `status=${escalationRecord?.status} outcome=${String(escalationRecord?.outcome)} metadata=${JSON.stringify(escalationRecord?.metadata ?? null)}`,
+        });
+        check({
+            name: 'settled A2A records persist after completion and cancel',
+            ok: persistedRecords.some((record) => record.id === `a2a:${LOOKUP_TASK_ID}`)
+                && persistedRecords.some((record) => record.id === `a2a:${taskId}`),
+            detail: persistedRecords.map((record) => `${record.id}:${record.status}`).join(', '),
+        });
+
         const malformed = await fetch(`${agentUrl}/a2a`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"jsonrpc": "2.0", "id": 7, ' });
         const malformedBody = /** @type {any} */ (await malformed.json());
         check({
@@ -171,6 +220,7 @@ async function main() {
             });
             log.info({ m: `child pid ${proc.pid} killed` });
         }
+        await rm(RUN_DIR, { recursive: true, force: true });
     }
 
     reportUsage({ provider, usage });

@@ -19,11 +19,18 @@
  *   6 — `withWorkspace({ workspace })` lets an ordinary session join the same
  *       handle, no hand-built tool belt;
  *   7 — the SDK `TodoComponent` store is a scheduler work source: one tick
- *       dispatches the open todo and never the completed one.
+ *       dispatches the open todo and never the completed one;
+ *   8 — `WorkspaceRegistry` wraps the manager: durable project records, a
+ *       cross-process claim that refuses a second `beforeRun` as `in_use`,
+ *       `withSessionService`/`withWorkspaceRegistry` binding on a live session,
+ *       and registry-only `refresh`/`recover` that never adopt an unregistered
+ *       directory.
  *
- * Public API: `WorkspaceManager`, `WORKSPACE_STRATEGIES`, `createWorkspaceTools`,
- * `workspaceKeyFor`, `isInsideRoot`, `resolveWorkspacePath`, `WORKSPACE_HOOKS`,
- * `EVENTS`, `log`.
+ * Public API: `WorkspaceManager`, `WorkspaceRegistry`,
+ * `LocalFileWorkspaceRegistryStore`, `WORKSPACE_STRATEGIES`,
+ * `createWorkspaceTools`, `workspaceKeyFor`, `isInsideRoot`,
+ * `resolveWorkspacePath`, `WORKSPACE_HOOKS`, `createSessionService`, `EVENTS`,
+ * `log`.
  *
  * Run: `node examples/28_workspace_isolation.mjs`
  * Needs: `PROVIDER` + provider credentials in `secret.env`.
@@ -34,16 +41,18 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
-import { EVENTS, TodoComponent, initializeClient, loadCredentials, log } from 'merci-sdk';
-import { WorkScheduler, createMemoryClaimStore, createTodoWorkSource } from 'merci-sdk/scheduler';
+import { EVENTS, TodoComponent, WorkspaceError, createSessionService, initializeClient, loadCredentials, log } from 'merci-sdk';
+import { WorkScheduler, createFileClaimStore, createMemoryClaimStore, createTodoWorkSource } from 'merci-sdk/scheduler';
 import {
-    WORKSPACE_HOOKS, WORKSPACE_STRATEGIES, WorkspaceManager, createWorkspaceTools, isInsideRoot,
-    resolveWorkspacePath, workspaceKeyFor,
+    LocalFileWorkspaceRegistryStore, WORKSPACE_HOOKS, WORKSPACE_STRATEGIES, WorkspaceManager, WorkspaceRegistry,
+    createWorkspaceTools, isInsideRoot, resolveWorkspacePath, workspaceKeyFor,
 } from 'merci-sdk/workspace';
 import { reportUsage, resolveExample, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
 
 /** The external ticket id the scheduler passes in — the worktree key derives from it. */
 const ITEM = 'MER-28';
+const SESSION_ID = 'example-28-session';
+const THREAD_ID = 'example-28-thread';
 
 /** @param {unknown} err @returns {string} */
 const messageOf = (err) => String(/** @type {any} */ (err)?.message ?? err);
@@ -121,6 +130,9 @@ async function main() {
 
     try {
         const repo = makeRepo({ dir });
+        const registryDir = join(dir, 'registry');
+        const claimStore = createFileClaimStore({ dir: join(registryDir, 'claims'), hostId: 'example-28' });
+        const service = createSessionService({ indexFile: join(dir, 'sessions-index.json'), eventEmitter: client });
         const manager = new WorkspaceManager({
             root: join(dir, 'root'),
             strategy: WORKSPACE_STRATEGIES.GIT_WORKTREE,
@@ -128,13 +140,22 @@ async function main() {
             hooks: { beforeRun: 'printf before > before-run.txt', afterRun: 'printf after > after-run.txt' },
             eventEmitter: client,
         });
+        const registry = new WorkspaceRegistry({
+            manager: /** @type {any} */ (manager),
+            store: new LocalFileWorkspaceRegistryStore({ dir: join(registryDir, 'workspaces'), eventEmitter: client }),
+            registryDir,
+            claimStore,
+            sessionService: service,
+            eventEmitter: client,
+        });
         log.option({ name: 'strategy', value: WORKSPACE_STRATEGIES.GIT_WORKTREE, source: 'new WorkspaceManager({ strategy })' });
+        log.option({ name: 'registry', value: registryDir, source: 'new WorkspaceRegistry({ manager, store, registryDir, claimStore, sessionService, eventEmitter })' });
 
         // ── 1 · one work item, one worktree ─────────────────────────────────
         log.section({ t: '1 · the item gets its own worktree' });
         log.info({ m: `The scheduler passes "${ITEM}". The manager derives a filesystem-safe key, creates a branch from HEAD and checks the tree out under its root.` });
-        const workspace = await manager.ensure({ workItemId: ITEM });
-        const reused = await manager.ensure({ workItemId: ITEM });
+        const workspace = await registry.ensure({ workItemId: ITEM, identifier: ITEM });
+        const reused = await registry.ensure({ workItemId: ITEM, identifier: ITEM });
         log.list({
             title: 'workspace handle',
             items: [
@@ -154,6 +175,26 @@ async function main() {
                 && statSync(join(workspace.path, '.git')).isFile()
                 && workspace.createdNow === true && reused.createdNow === false && reused.path === workspace.path,
             detail: `${workspace.branch} · .git is a file · created ${workspace.createdNow} then ${reused.createdNow} · same path ${reused.path === workspace.path}`,
+        });
+
+        const initialRecord = await registry.get({ workspaceId: workspace.key });
+        const projectId = initialRecord?.projectId ?? '';
+        log.list({
+            title: 'workspace registry record',
+            items: [
+                `projectId   ${projectId}`,
+                `workspaceId ${String(initialRecord?.workspaceId)} · status ${String(initialRecord?.status)}`,
+                `owner       ${String(initialRecord?.ownerId)} · ownerSessionId ${String(initialRecord?.ownerSessionId)}`,
+                `path        ${String(initialRecord?.path)}`,
+            ],
+        });
+        check({
+            name: 'the registry recorded the project identity and a ready workspace record',
+            passed: initialRecord !== null && initialRecord.workspaceId === workspace.key
+                && projectId.startsWith('git_') && initialRecord.path === workspace.path
+                && initialRecord.branch === workspace.branch && initialRecord.identifier === ITEM
+                && initialRecord.status === 'ready' && initialRecord.ownerSessionId === null,
+            detail: `projectId ${projectId} · workspaceId ${String(initialRecord?.workspaceId)} · status ${String(initialRecord?.status)} · ownerSessionId ${String(initialRecord?.ownerSessionId)}`,
         });
 
         // The path guards are public on purpose: a host that builds its own
@@ -227,7 +268,12 @@ async function main() {
 
         // ── 3 · beforeRun → the model does the work → afterRun ──────────────
         log.section({ t: '3 · beforeRun → the live model works inside the tree → afterRun' });
-        await manager.beforeRun({ workspace });
+        await registry.beforeRun({ workspace });
+        const claimKey = `workspace:${projectId}:${workspace.key}`;
+        const claimRefused = await probe({ fn: () => registry.beforeRun({ workspace }) });
+        const claimedDuringRun = await claimStore.isClaimed({ workItemId: claimKey });
+        const inUse = !claimRefused.ok && claimRefused.error instanceof WorkspaceError
+            && /** @type {any} */ (claimRefused.error).reason === 'in_use';
         log.info({ m: 'beforeRun ran with the worktree as cwd and left its marker there — the item is now active.' });
 
         const prompt = 'Use the glob tool on "notes/**/*.md", read notes/checklist.md, grep for OPEN-, then run ls with the shell tool. Reply with exactly one line: RELEASE-28: <the open item id and its text>';
@@ -259,13 +305,15 @@ async function main() {
         const saved = await tools.artifactTool.execute({ args: { name: 'report.md', content: `${answer}\n` } });
         writeFileSync(join(workspace.path, 'RELEASE.md'), `${answer}\n`);
         const marker = existsSync(join(workspace.path, 'before-run.txt'));
-        const after = await manager.afterRun({ workspace, outcome: 'succeeded' });
+        const after = /** @type {any} */ (await registry.afterRun({ workspace, outcome: 'succeeded' }));
+        const releasedAfterRun = await claimStore.isClaimed({ workItemId: claimKey });
         log.list({
             title: 'the work',
             items: [
                 `artifact  ${saved}`,
                 `note      ${join(workspace.path, 'RELEASE.md')}`,
                 `beforeRun marker ${marker} · afterRun ${after?.skipped === true ? `skipped (${after.reason})` : 'ran, guard cleared'}`,
+                `claim     ${claimedDuringRun ? 'held during run' : 'not held'} · second beforeRun ${inUse ? 'refused in_use' : 'accepted'} · released ${!releasedAfterRun}`,
             ],
         });
         check({
@@ -274,6 +322,11 @@ async function main() {
                 && toolCalls.includes('read') && toolCalls.includes('grep') && toolCalls.includes('glob') && toolCalls.includes('execute_shell_command')
                 && apiCalls > 0,
             detail: `${apiCalls} api_request · calls ${toolCalls.join(', ') || '(none)'} · answer ${log.truncate({ text: answer.trim(), n: 120 })}`,
+        });
+        check({
+            name: 'beforeRun claims the workspace, a second beforeRun is refused as in_use, and afterRun releases it',
+            passed: claimedDuringRun === true && inUse && releasedAfterRun === false,
+            detail: `claimed ${claimedDuringRun} · second beforeRun ${inUse ? 'in_use' : claimRefused.ok ? 'accepted' : messageOf(claimRefused.error)} · released ${releasedAfterRun === false}`,
         });
 
         // ── 4 · the artifact boundary ───────────────────────────────────────
@@ -294,9 +347,12 @@ async function main() {
         // ── 5 · the reverse seam: a plain session joins the handle ───────────
         log.section({ t: '5 · withWorkspace — an ordinary session joins the same handle' });
         log.info({ m: 'You do not have to build the tool belt yourself: `withWorkspace({ workspace })` binds the context tools, the shell and the artifact tool to one handle.' });
+        await service.ensureSession({ sessionId: SESSION_ID, threadId: THREAD_ID });
         const joined = client.session(toolModel)
             .withSystemMessage('You are scoped to one worktree. Answer only from the files you read.')
             .withApproval({ fn: () => false })
+            .withSessionService({ service, sessionId: SESSION_ID, threadId: THREAD_ID })
+            .withWorkspaceRegistry({ registry })
             .withWorkspace({ workspace });
         const joinedAnswer = String(await joined.run({
             initialInput: 'Read base.txt with the read tool and reply with exactly: JOINED-28: <file content>.',
@@ -308,6 +364,61 @@ async function main() {
             name: 'withWorkspace bound a live session to the same worktree and the model read the real file',
             passed: joinedAnswer.includes('JOINED-28') && joinedAnswer.includes('base'),
             detail: log.truncate({ text: joinedAnswer.trim(), n: 120 }),
+        });
+
+        const joinedSession = await service.get({ sessionId: SESSION_ID });
+        const boundRecord = await registry.get({ workspaceId: workspace.key });
+        const forSession = await registry.forSession({ sessionId: SESSION_ID });
+        const sessionForWorkspace = await registry.sessionFor({ workspaceId: workspace.key });
+        log.list({
+            title: 'session and workspace binding',
+            items: [
+                `session  ${SESSION_ID} · workspaceId ${String(joinedSession?.workspaceId)} · status ${String(joinedSession?.status)}`,
+                `record   ${String(boundRecord?.workspaceId)} · projectId ${String(boundRecord?.projectId)} · status ${String(boundRecord?.status)} · ownerSessionId ${String(boundRecord?.ownerSessionId)}`,
+                `round-trip forSession ${String(forSession?.workspaceId)} · sessionFor ${String(sessionForWorkspace)}`,
+            ],
+        });
+        check({
+            name: 'withSessionService + withWorkspaceRegistry bound the session and the registry record',
+            passed: boundRecord !== null && joinedSession !== null
+                && boundRecord.projectId === projectId && boundRecord.status === 'ready'
+                && boundRecord.ownerSessionId === SESSION_ID && joinedSession.workspaceId === workspace.key
+                && joinedSession.status === 'idle' && joinedSession.lease === null
+                && forSession?.workspaceId === workspace.key && sessionForWorkspace === SESSION_ID,
+            detail: `record ownerSessionId ${String(boundRecord?.ownerSessionId)} · session workspaceId ${String(joinedSession?.workspaceId)} · forSession ${String(forSession?.workspaceId)} · sessionFor ${String(sessionForWorkspace)}`,
+        });
+
+        const unbound = await registry.unbindSession({ sessionId: SESSION_ID });
+        const afterUnbindSession = await service.get({ sessionId: SESSION_ID });
+        const afterUnbindRecord = await registry.get({ workspaceId: workspace.key });
+        check({
+            name: 'unbindSession clears the session workspaceId and the record owner',
+            passed: unbound.length === 1 && unbound[0].ownerSessionId === null
+                && afterUnbindSession?.workspaceId === null && afterUnbindRecord?.ownerSessionId === null,
+            detail: `cleared ${unbound.length} record(s) · session workspaceId ${String(afterUnbindSession?.workspaceId)} · record ownerSessionId ${String(afterUnbindRecord?.ownerSessionId)}`,
+        });
+
+        const unregisteredDir = join(manager.root, 'not-registered');
+        mkdirSync(unregisteredDir, { recursive: true });
+        const refreshed = await registry.refresh({ projectId });
+        const recovered = await registry.recover({ projectId });
+        const recordsAfterHousekeeping = await registry.list({ projectId });
+        const refreshOutcome = refreshed[0] ?? null;
+        log.list({
+            title: 'registry housekeeping',
+            items: [
+                `refresh  kept ${String(refreshOutcome?.kept)} · removed ${String(refreshOutcome?.removed)} · failed ${String(refreshOutcome?.failed)}`,
+                `recover  released ${recovered.released} · reclaimed ${recovered.reclaimed} · kept ${recovered.kept} · removed ${recovered.removed}`,
+                `records  ${recordsAfterHousekeeping.map((record) => record.workspaceId).join(', ') || '(none)'}`,
+            ],
+        });
+        check({
+            name: 'refresh and recover reconcile registry records only and never adopt an unregistered directory',
+            passed: refreshOutcome?.kept === 1 && refreshOutcome?.removed === 0 && refreshOutcome?.failed === 0
+                && recovered.kept === 1 && recovered.removed === 0 && recovered.failed === 0
+                && recordsAfterHousekeeping.length === 1 && recordsAfterHousekeeping[0].workspaceId === workspace.key
+                && existsSync(unregisteredDir),
+            detail: `refresh kept ${String(refreshOutcome?.kept)} · recover kept ${recovered.kept} · records ${recordsAfterHousekeeping.length} · unregistered dir kept on disk ${existsSync(unregisteredDir)}`,
         });
 
         // ── 6 · the same todo list is the scheduler's board ─────────────────
@@ -360,16 +471,18 @@ async function main() {
 
         // ── 7 · handing the tree back ───────────────────────────────────────
         log.section({ t: '7 · remove — a dirty tree is refused, force overrides the guard' });
-        const refused = await manager.remove({ workspace });
-        log.option({ name: 'remove without force', value: JSON.stringify(refused), source: 'manager.remove({ workspace })' });
-        const forced = await manager.remove({ workspace, force: true });
-        log.option({ name: 'remove with force', value: JSON.stringify(forced), source: 'manager.remove({ workspace, force: true })' });
+        const refused = await registry.remove({ workspace });
+        log.option({ name: 'remove without force', value: JSON.stringify(refused), source: 'registry.remove({ workspace })' });
+        const forced = await registry.remove({ workspace, force: true });
+        const removedRecord = await registry.get({ workspaceId: workspace.key });
+        log.option({ name: 'remove with force', value: JSON.stringify(forced), source: 'registry.remove({ workspace, force: true })' });
         check({
             name: 'the lifecycle ran end to end and removal respected the dirty guard',
             passed: marker === true && after?.skipped !== true
                 && refused.removed === false && refused.reason === 'dirty'
-                && forced.removed === true && !existsSync(workspace.path),
-            detail: `marker=${marker} · refused=${JSON.stringify(refused)} · forced=${JSON.stringify(forced)} · gone=${!existsSync(workspace.path)}`,
+                && forced.removed === true && !existsSync(workspace.path)
+                && removedRecord === null,
+            detail: `marker=${marker} · refused=${JSON.stringify(refused)} · forced=${JSON.stringify(forced)} · gone=${!existsSync(workspace.path)} · record=${removedRecord === null ? 'removed' : 'retained'}`,
         });
     } finally {
         rmSync(dir, { recursive: true, force: true });

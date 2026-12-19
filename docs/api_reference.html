@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>API Reference — Merci SDK v0.30.0</title>
+    <title>API Reference — Merci SDK v0.31.0</title>
 
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -27,7 +27,7 @@
                     <img src="merci-sdk-logo.png" alt="Merci SDK Logo" class="h-8 w-12 object-contain">
                     <div class="flex items-center gap-2">
                         <h1 class="text-xl font-bold text-[var(--text-primary)] tracking-tight">Merci SDK</h1>
-                        <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">v0.30.0</span>
+                        <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">v0.31.0</span>
                     </div>
                 </a>
             </div>
@@ -61,7 +61,7 @@
                 <div>
                     <h1 class="text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">Merci SDK API Reference</h1>
                     <p class="mt-4 text-lg text-[var(--text-secondary)]">
-                        The TypeScript surface of Merci SDK v0.30.0, grouped by task. Signatures below use the SDK's single-object argument convention. The full generated export table (§8) is authoritative; §§1–7 explain the calls you actually make.
+                        The TypeScript surface of Merci SDK v0.31.0, grouped by task. Signatures below use the SDK's single-object argument convention. The full generated export table (§8) is authoritative; §§1–7 explain the calls you actually make.
                     </p>
                     <p class="mt-2 text-sm text-[var(--text-secondary)]">Start: <a href="getting_started.html">Getting Started</a> · runnable calls in <a href="https://github.com/merci-kit/merci-sdk/tree/main/examples">examples/ (01–32)</a> · concepts in <a href="tutorials.html">Tutorials (01–42)</a> · provider/engine picks in <a href="PROVIDERS.md">PROVIDERS.md</a>.</p>
                 </div>
@@ -356,7 +356,7 @@ client.session(model)
                         <h3 class="font-bold text-[var(--text-primary)] !mt-0">Every named export of <code class="inline">merci-sdk</code> (main entry)</h3>
                         <input id="export-filter" class="search-input" style="display:block;width:100%;max-width:320px;margin-top:8px;padding:0.375rem 0.75rem;border-radius:0.5rem;font-size:0.8125rem" placeholder="Filter exports… (e.g. withBudget)" aria-label="Filter exports"/>
                         <div class="space-y-4 mt-4 text-sm text-[var(--text-secondary)]">
-                            <div class="export-chips"><code class="inline">AbortedError</code><code class="inline">AbstractMethodError</code><code class="inline">AGENT_EXECUTE</code><code class="inline">AGENT_PLAN</code><code class="inline">AgentContext</code><code class="inline">AgentFileError</code><code class="inline">AgentLauncher</code><code class="inline">attachEventLogger</code><code class="inline">BackendError</code><code class="inline">BaseChatSession</code><code class="inline">baseClientOf</code><code class="inline">BODY_TIMEOUT_CODE</code><code class="inline">BREAKER_OPEN_CODE</code><code class="inline">BrowserComponent</code><code class="inline">BudgetExceededError</code><code class="inline">buildDecisionRequest</code><code class="inline">buildEnvironmentBlock</code><code class="inline">canonicalEventNames</code><code class="inline">CAPABILITY</code><code class="inline">CASSETTE_MODES</code><code class="inline">cassetteKey</code><code class="inline">certaintyOf</code><code class="inline">ChatSessionBuilder</code><code class="inline">choiceQuestion</code><code class="inline">CircuitBreaker</code><code class="inline">claimReplan</code><code class="inline">classifyFailure</code><code class="inline">CLIENT_VIEW_BASE</code><code class="inline">ClientRole</code><code class="inline">compactHistory</code><code class="inline">compareProgress</code><code class="inline">CompositeApiObserver</code><code class="inline">CompositeMemoryProvider</code><code class="inline">ConfigurationError</code><code class="inline">configureSdkLog</code><code class="inline">contextFromMerciEnvelope</code><code class="inline">continueSpawn</code><code class="inline">countConversationTurns</code><code class="inline">createAgenticRuntime</code><code class="inline">createAssistantMessage</code><code class="inline">createCassette</code><code class="inline">createDecisionGate</code><code class="inline">createDecisionReranker</code><code class="inline">createDecisionsClient</code><code class="inline">createGuardrails</code><code class="inline">createHooks</code><code class="inline">createKeyedLock</code><code class="inline">createLimiter</code><code class="inline">createLlmJudge</code><code class="inline">createOtlpExporter</code><code class="inline">createPlanStageFollowUp</code><code class="inline">createRoleClients</code><code class="inline">createSaveArtifactTool</code><code class="inline">createScoredJudge</code><code class="inline">createStreamingRetryPolicy</code><code class="inline">createStreamLogger</code><code class="inline">createSystemMessage</code><code class="inline">createTaskTool</code><code class="inline">createToolCallMessage</code><code class="inline">createToolCallMessages</code><code class="inline">createToolResultMessage</code><code class="inline">createUnifiedMediaMessages</code><code class="inline">createUserMessage</code><code class="inline">CurlEngine</code><code class="inline">currentRunContext</code><code class="inline">DECISION_QUESTION_TYPE</code><code class="inline">decisionCalibration</code><code class="inline">decisionTest</code><code class="inline">dedupeMessages</code><code class="inline">defaultDisplay</code><code class="inline">DIRECTIVE_TAG</code><code class="inline">discoverInstructions</code><code class="inline">DiscussionSession</code><code class="inline">emitEvent</code><code class="inline">enterPhase</code><code class="inline">ERROR_CODES</code><code class="inline">EVAL_SCORERS</code><code class="inline">EventEmitterApiObserver</code><code class="inline">EVENTS</code><code class="inline">ExecutionJournal</code><code class="inline">ExponentialBackoffPolicy</code><code class="inline">extractUserText</code><code class="inline">FailureClass</code><code class="inline">failureFingerprint</code><code class="inline">FALLBACK_MESSAGE</code><code class="inline">fallbackKind</code><code class="inline">foldContext</code><code class="inline">forkSpawn</code><code class="inline">getAvailableModels</code><code class="inline">getBudgetPool</code><code class="inline">getCircuitBreaker</code><code class="inline">getDecisionModel</code><code class="inline">getDefaultModel</code><code class="inline">getEmbeddingDimensions</code><code class="inline">getEmbeddingModel</code><code class="inline">getLimits</code><code class="inline">getSpawn</code><code class="inline">getSpawnRegistry</code><code class="inline">getToolCallArguments</code><code class="inline">getToolCallName</code><code class="inline">getToolModel</code><code class="inline">goalBlockForHandoff</code><code class="inline">GraphError</code><code class="inline">GuardrailViolationError</code><code class="inline">HANDOFF_CONTEXT_MODES</code><code class="inline">HANDOFF_GOAL_MODES</code><code class="inline">HANDOFF_MODERATED_MARKER</code><code class="inline">hasTimeoutCode</code><code class="inline">HEADER_TIMEOUT_CODE</code><code class="inline">HookRegistry</code><code class="inline">HOOKS</code><code class="inline">InactivityTimeoutPolicy</code><code class="inline">ingestDocument</code><code class="inline">initializeClient</code><code class="inline">INTERACTIVE_ACTIONS</code><code class="inline">isAbortError</code><code class="inline">isEditTool</code><code class="inline">isInjection</code><code class="inline">isSdkFallbackOutput</code><code class="inline">isStandard</code><code class="inline">isToolPermitted</code><code class="inline">isTransientError</code><code class="inline">isTransientFallbackKind</code><code class="inline">JOURNAL_STATUS</code><code class="inline">journalKey</code><code class="inline">LIMIT_DEFAULTS</code><code class="inline">LIMIT_REGISTRY</code><code class="inline">LIMITS</code><code class="inline">lintObjective</code><code class="inline">listSpawns</code><code class="inline">LoadableComponent</code><code class="inline">loadCredentials</code><code class="inline">LocalFileMemoryProvider</code><code class="inline">log</code><code class="inline">MAX_BROWSER_URLS</code><code class="inline">MaxTurnsExceededError</code><code class="inline">MemoryComponent</code><code class="inline">MemoryError</code><code class="inline">MemoryManager</code><code class="inline">MemoryProvider</code><code class="inline">merciEnvelope</code><code class="inline">MerciError</code><code class="inline">MerciEventEmitter</code><code class="inline">NoRetryPolicy</code><code class="inline">normalizeDelegationEnvelope</code><code class="inline">normalizeHandoff</code><code class="inline">normalizeHistory</code><code class="inline">normalizePermissionRules</code><code class="inline">noulQuestion</code><code class="inline">OBJECTIVE_AUTHORITY_NOTE</code><code class="inline">OBJECTIVE_TAG</code><code class="inline">ObscuraEngine</code><code class="inline">OrchestrationError</code><code class="inline">OrchestrationExhaustedError</code><code class="inline">OrchestrationFailedError</code><code class="inline">otelAttribute</code><code class="inline">PARENT_HISTORY_TAG_PREFIX</code><code class="inline">PDF_MEDIA_PROVIDERS</code><code class="inline">PERMISSION_MODES</code><code class="inline">PHASES</code><code class="inline">PlaywrightSession</code><code class="inline">PolicyError</code><code class="inline">ProtocolType</code><code class="inline">providerDescriptorFor</code><code class="inline">ProviderMemoryEngine</code><code class="inline">PROVIDERS</code><code class="inline">providersForStandard</code><code class="inline">ProviderType</code><code class="inline">readDecisionAnswer</code><code class="inline">reloadLimits</code><code class="inline">resetLimits</code><code class="inline">resolveAgentClient</code><code class="inline">resolveBrowserMode</code><code class="inline">resolveLimit</code><code class="inline">resolveProvider</code><code class="inline">resolveRole</code><code class="inline">resolveScrapeMode</code><code class="inline">resolveSearchMode</code><code class="inline">RetryLedger</code><code class="inline">REVIEW_STAGE_REMINDER</code><code class="inline">ROLE_REGISTRY</code><code class="inline">runBatch</code><code class="inline">RunContext</code><code class="inline">runDueSteps</code><code class="inline">runEvals</code><code class="inline">runGuardedStep</code><code class="inline">runStep</code><code class="inline">runWithRunContext</code><code class="inline">SchedulerError</code><code class="inline">scoreQuestion</code><code class="inline">sendToSpawn</code><code class="inline">setLimits</code><code class="inline">shouldInheritGoal</code><code class="inline">spawnThreadId</code><code class="inline">SqliteMemoryProvider</code><code class="inline">stampEvent</code><code class="inline">stampStreamEvent</code><code class="inline">standardFor</code><code class="inline">STANDARDS</code><code class="inline">StandardType</code><code class="inline">stateFingerprint</code><code class="inline">StateMachine</code><code class="inline">stillRequiresApproval</code><code class="inline">STOP</code><code class="inline">stopSpawn</code><code class="inline">stripInjectionMeta</code><code class="inline">stripParentFraming</code><code class="inline">sumSpawnUsage</code><code class="inline">TASK_TOOL_NAME</code><code class="inline">TavilyEngine</code><code class="inline">TavilyExtractEngine</code><code class="inline">TIMEOUT_CODES</code><code class="inline">TodoComponent</code><code class="inline">toolJournalKey</code><code class="inline">toUnified</code><code class="inline">toUnifiedScrape</code><code class="inline">VerificationError</code><code class="inline">WebScrapeComponent</code><code class="inline">WebSearchComponent</code><code class="inline">withAgentDelegation</code><code class="inline">withFileLock</code><code class="inline">withTaskAgents</code><code class="inline">WorkSourceError</code><code class="inline">WorkspaceError</code><code class="inline">wrapError</code></div>
+                            <div class="export-chips"><code class="inline">AbortedError</code><code class="inline">AbstractMethodError</code><code class="inline">AGENT_EXECUTE</code><code class="inline">AGENT_PLAN</code><code class="inline">AgentContext</code><code class="inline">AgentFileError</code><code class="inline">AgentLauncher</code><code class="inline">attachEventLogger</code><code class="inline">BackendError</code><code class="inline">BaseChatSession</code><code class="inline">baseClientOf</code><code class="inline">BODY_TIMEOUT_CODE</code><code class="inline">BREAKER_OPEN_CODE</code><code class="inline">BrowserComponent</code><code class="inline">BudgetExceededError</code><code class="inline">buildDecisionRequest</code><code class="inline">buildEnvironmentBlock</code><code class="inline">canonicalEventNames</code><code class="inline">CAPABILITY</code><code class="inline">CASSETTE_MODES</code><code class="inline">cassetteKey</code><code class="inline">certaintyOf</code><code class="inline">chatIntentFromMessages</code><code class="inline">ChatSessionBuilder</code><code class="inline">choiceQuestion</code><code class="inline">CircuitBreaker</code><code class="inline">claimReplan</code><code class="inline">classifyFailure</code><code class="inline">CLIENT_VIEW_BASE</code><code class="inline">ClientRole</code><code class="inline">compactHistory</code><code class="inline">compareProgress</code><code class="inline">CompositeApiObserver</code><code class="inline">CompositeMemoryProvider</code><code class="inline">ConfigurationError</code><code class="inline">configureSdkLog</code><code class="inline">contextFromMerciEnvelope</code><code class="inline">continueSpawn</code><code class="inline">countConversationTurns</code><code class="inline">createAgenticRuntime</code><code class="inline">createApprovalRequest</code><code class="inline">createAssistantMessage</code><code class="inline">createCassette</code><code class="inline">createChatReaRun</code><code class="inline">createContractVerifier</code><code class="inline">createDecisionGate</code><code class="inline">createDecisionReranker</code><code class="inline">createDecisionsClient</code><code class="inline">createDeliverableVerifier</code><code class="inline">createGuardrails</code><code class="inline">createHooks</code><code class="inline">createKeyedLock</code><code class="inline">createLimiter</code><code class="inline">createLlmJudge</code><code class="inline">createLoopBudgetHandle</code><code class="inline">createLoopRecord</code><code class="inline">createOtlpExporter</code><code class="inline">createPlanStageFollowUp</code><code class="inline">createReaRun</code><code class="inline">createRoleClients</code><code class="inline">createRunState</code><code class="inline">createSaveArtifactTool</code><code class="inline">createScoredJudge</code><code class="inline">createSessionService</code><code class="inline">createStreamingRetryPolicy</code><code class="inline">createStreamLogger</code><code class="inline">createSystemMessage</code><code class="inline">createTaskTool</code><code class="inline">createTeamService</code><code class="inline">createToolCallMessage</code><code class="inline">createToolCallMessages</code><code class="inline">createToolResultMessage</code><code class="inline">createUnifiedMediaMessages</code><code class="inline">createUserMessage</code><code class="inline">CurlEngine</code><code class="inline">currentRunContext</code><code class="inline">DECISION_QUESTION_TYPE</code><code class="inline">decisionCalibration</code><code class="inline">decisionTest</code><code class="inline">dedupeMessages</code><code class="inline">defaultDisplay</code><code class="inline">DIRECTIVE_TAG</code><code class="inline">discoverInstructions</code><code class="inline">DiscussionSession</code><code class="inline">emitEvent</code><code class="inline">enterPhase</code><code class="inline">ERROR_CODES</code><code class="inline">EVAL_SCORERS</code><code class="inline">evaluateStop</code><code class="inline">EventEmitterApiObserver</code><code class="inline">EVENTS</code><code class="inline">ExecutionJournal</code><code class="inline">ExponentialBackoffPolicy</code><code class="inline">extractUserText</code><code class="inline">FailureClass</code><code class="inline">failureFingerprint</code><code class="inline">FALLBACK_MESSAGE</code><code class="inline">fallbackKind</code><code class="inline">findPendingApprovals</code><code class="inline">finishChatRun</code><code class="inline">foldContext</code><code class="inline">forkSpawn</code><code class="inline">getAvailableModels</code><code class="inline">getBudgetPool</code><code class="inline">getCircuitBreaker</code><code class="inline">getDecisionModel</code><code class="inline">getDefaultModel</code><code class="inline">getEmbeddingDimensions</code><code class="inline">getEmbeddingModel</code><code class="inline">getLimits</code><code class="inline">getSpawn</code><code class="inline">getSpawnRegistry</code><code class="inline">getToolCallArguments</code><code class="inline">getToolCallName</code><code class="inline">getToolModel</code><code class="inline">goalBlockForHandoff</code><code class="inline">GraphError</code><code class="inline">GuardrailViolationError</code><code class="inline">HANDOFF_CONTEXT_MODES</code><code class="inline">HANDOFF_GOAL_MODES</code><code class="inline">HANDOFF_MODERATED_MARKER</code><code class="inline">hasTimeoutCode</code><code class="inline">HEADER_TIMEOUT_CODE</code><code class="inline">HookRegistry</code><code class="inline">HOOKS</code><code class="inline">InactivityTimeoutPolicy</code><code class="inline">ingestDocument</code><code class="inline">initializeClient</code><code class="inline">InMemoryRunTrajectoryStore</code><code class="inline">INTERACTIVE_ACTIONS</code><code class="inline">isAbortError</code><code class="inline">isEditTool</code><code class="inline">isInjection</code><code class="inline">isSdkFallbackOutput</code><code class="inline">isStandard</code><code class="inline">isToolPermitted</code><code class="inline">isTransientError</code><code class="inline">isTransientFallbackKind</code><code class="inline">JOURNAL_STATUS</code><code class="inline">journalKey</code><code class="inline">legacyFinishReasonFor</code><code class="inline">LIMIT_DEFAULTS</code><code class="inline">LIMIT_REGISTRY</code><code class="inline">LIMITS</code><code class="inline">lintObjective</code><code class="inline">listSpawns</code><code class="inline">LoadableComponent</code><code class="inline">loadCredentials</code><code class="inline">LocalFileMemoryProvider</code><code class="inline">LocalFileRunTrajectoryStore</code><code class="inline">LocalFileTeamStore</code><code class="inline">log</code><code class="inline">MAX_BROWSER_URLS</code><code class="inline">MaxTurnsExceededError</code><code class="inline">MemoryComponent</code><code class="inline">MemoryError</code><code class="inline">MemoryManager</code><code class="inline">MemoryProvider</code><code class="inline">merciEnvelope</code><code class="inline">MerciError</code><code class="inline">MerciEventEmitter</code><code class="inline">NoRetryPolicy</code><code class="inline">normalizeDelegationEnvelope</code><code class="inline">normalizeHandoff</code><code class="inline">normalizeHistory</code><code class="inline">normalizePermissionRules</code><code class="inline">noulQuestion</code><code class="inline">OBJECTIVE_AUTHORITY_NOTE</code><code class="inline">OBJECTIVE_TAG</code><code class="inline">ObscuraEngine</code><code class="inline">OrchestrationError</code><code class="inline">OrchestrationExhaustedError</code><code class="inline">OrchestrationFailedError</code><code class="inline">otelAttribute</code><code class="inline">PARENT_HISTORY_TAG_PREFIX</code><code class="inline">PDF_MEDIA_PROVIDERS</code><code class="inline">PERMISSION_MODES</code><code class="inline">PHASES</code><code class="inline">PlaywrightSession</code><code class="inline">PolicyError</code><code class="inline">ProtocolType</code><code class="inline">providerDescriptorFor</code><code class="inline">ProviderMemoryEngine</code><code class="inline">PROVIDERS</code><code class="inline">providersForStandard</code><code class="inline">ProviderType</code><code class="inline">REA_COMPLETION_POLICY</code><code class="inline">REA_DECISION_KIND</code><code class="inline">REA_PHASE</code><code class="inline">REA_RECORD_TYPE</code><code class="inline">REA_RUN_STATUS</code><code class="inline">REA_STOP_REASON</code><code class="inline">readDecisionAnswer</code><code class="inline">reloadLimits</code><code class="inline">resetLimits</code><code class="inline">resolveAgentClient</code><code class="inline">resolveApprovalRecord</code><code class="inline">resolveBrowserMode</code><code class="inline">resolveLimit</code><code class="inline">resolveProvider</code><code class="inline">resolveRole</code><code class="inline">resolveScrapeMode</code><code class="inline">resolveSearchMode</code><code class="inline">RetryLedger</code><code class="inline">REVIEW_STAGE_REMINDER</code><code class="inline">ROLE_REGISTRY</code><code class="inline">runBatch</code><code class="inline">RunContext</code><code class="inline">runDueSteps</code><code class="inline">runEvals</code><code class="inline">runGuardedStep</code><code class="inline">runStep</code><code class="inline">runVerifiers</code><code class="inline">runWithRunContext</code><code class="inline">SchedulerError</code><code class="inline">scoreQuestion</code><code class="inline">sendToSpawn</code><code class="inline">SESSION_ROLE</code><code class="inline">SESSION_STATUS</code><code class="inline">SessionService</code><code class="inline">setLimits</code><code class="inline">shouldInheritGoal</code><code class="inline">spawnThreadId</code><code class="inline">SqliteMemoryProvider</code><code class="inline">stampEvent</code><code class="inline">stampStreamEvent</code><code class="inline">standardFor</code><code class="inline">STANDARDS</code><code class="inline">StandardType</code><code class="inline">stateFingerprint</code><code class="inline">StateMachine</code><code class="inline">stillRequiresApproval</code><code class="inline">STOP</code><code class="inline">stopSpawn</code><code class="inline">storeFileNameFor</code><code class="inline">stripInjectionMeta</code><code class="inline">stripParentFraming</code><code class="inline">sumSpawnUsage</code><code class="inline">TASK_TOOL_NAME</code><code class="inline">TavilyEngine</code><code class="inline">TavilyExtractEngine</code><code class="inline">TEAM_STATUS</code><code class="inline">TeamService</code><code class="inline">throwForReaStop</code><code class="inline">TIMEOUT_CODES</code><code class="inline">TodoComponent</code><code class="inline">toolJournalKey</code><code class="inline">toUnified</code><code class="inline">toUnifiedScrape</code><code class="inline">TRAJECTORY_STORE_VERSION</code><code class="inline">VerificationError</code><code class="inline">WebScrapeComponent</code><code class="inline">WebSearchComponent</code><code class="inline">withAgentDelegation</code><code class="inline">withFileLock</code><code class="inline">withTaskAgents</code><code class="inline">WorkSourceError</code><code class="inline">WorkspaceError</code><code class="inline">wrapError</code></div>
                         </div>
                         <div class="space-y-4 mt-4 text-sm text-[var(--text-secondary)]">
                             <div class="overflow-x-auto">
@@ -503,6 +503,12 @@ client.session(model)
                                             <td class="py-1 text-sm">The certainty an answer carries, 0..1, or null when it cannot be calibrated.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">chatIntentFromMessages</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/chat-adapter.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">chatIntentFromMessages({ messages, intent }): { goal: string; constraints: unknown[]; successCriteria: unknown[]; origin: string; }</td>
+                                            <td class="py-1 text-sm">Derive a chat intent from messages unless an explicit intent is supplied.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">ChatSessionBuilder</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/chat-session-builder.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class ChatSessionBuilder</td>
@@ -605,6 +611,12 @@ client.session(model)
                                             <td class="py-1 text-sm">The composition root for the decision layer: resolve the three client roles, then hand back one gate (and a per-seam gate factory) plus the option fragments every flow already accepts.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createApprovalRequest</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/approval.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createApprovalRequest({ run, kind, payload, timeoutMs, idFactory, now }): { id: string; runId: string; kind: string; payload: unknown; timeoutMs: number | null; status: 'pending'; requestedAt: number; }</td>
+                                            <td class="py-1 text-sm">Creates a pending approval request tied to a run.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createAssistantMessage</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/messaging/messages.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createAssistantMessage({ provider, content, thoughtSignature, reasoningContent, redactedThinking }): MessageRow</td>
@@ -615,6 +627,18 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/support/cassette.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createCassette({ path, script }): Cassette</td>
                                             <td class="py-1 text-sm">Creates a cassette.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createChatReaRun</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/chat-adapter.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createChatReaRun({ session, opts, runCtx, runState, runUsage }): ReaRun</td>
+                                            <td class="py-1 text-sm">Create the REA controller for one chat run.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createContractVerifier</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/verification.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createContractVerifier({ contract, name }): Verifier</td>
+                                            <td class="py-1 text-sm">Wraps a completion contract (`{ criteria, judge }`) around runCriteriaChecks.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createDecisionGate</td>
@@ -633,6 +657,12 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/backends/decisions/client.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createDecisionsClient({ provider, apiKey, baseURL, defaultHeaders, fetchImpl, timeoutMs, emitter }): DecisionsClient</td>
                                             <td class="py-1 text-sm">Creates the decision client for one provider.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createDeliverableVerifier</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/verification.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createDeliverableVerifier({ session, name, correctionPrefix }): Verifier</td>
+                                            <td class="py-1 text-sm">Wraps validateDeliverable for the session's `_outputSchema`.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createGuardrails</td>
@@ -665,6 +695,18 @@ client.session(model)
                                             <td class="py-1 text-sm">Returns `(ctx) =&gt; ({ passed, evidence })` ready for a LoopContract `judge`.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createLoopBudgetHandle</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/budget.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createLoopBudgetHandle({ controller, run, onStop }): { admitStep: (arg0?: { messages?: Array&lt;unknown&gt;; signal?: AbortSignal | null; }) =&gt; Promise&lt;StepBudgetHandle&gt;; settle: (arg0?: { usage?: unknown; content?: string; st…</td>
+                                            <td class="py-1 text-sm">Wraps a loop budget controller.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createLoopRecord</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createLoopRecord({ run, type, payload, phase, seq, now }): Record&lt;string, unknown&gt;</td>
+                                            <td class="py-1 text-sm">Builds an append-only LoopRecord correlated to the run and phase.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createOtlpExporter</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/support/otel-exporter.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createOtlpExporter({ endpoint, serviceName, serviceVersion, headers, batchSize, flushIntervalMs, resourceAttributes, fetchImpl }): OtlpExporter</td>
@@ -677,10 +719,22 @@ client.session(model)
                                             <td class="py-1 text-sm">until plan_exit has been called this run.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createReaRun</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/controller.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createReaRun(options?: { runId?: string; parentRunId?: string | null; sessionId?: string | null; threadId?: string | null; ownerRunId?: string | null; leaseId?: string | null; leadId?: string | null; workspaceId?: string…</td>
+                                            <td class="py-1 text-sm">Create a REA run controller.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createRoleClients</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/index.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createRoleClients({ roles, options, clientFactory }): Promise&lt;Record&lt;string, RoleClient&gt;&gt;</td>
                                             <td class="py-1 text-sm">Builds one client per distinct provider + per-role options pair and returns one entry per role: the client, its provider and model, and the role's bound surface (`session`, `embed`, or `ask`). Each role resolves independently, so chat, embe…</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createRunState</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createRunState({ runId, parentRunId, sessionId, threadId, ownerRunId, leaseId, leadId, workspaceId, objective, intent, plan, limits, completionPolicy, now }): Record&lt;string, unknown&gt;</td>
+                                            <td class="py-1 text-sm">Creates a plain serializable RunState with every default filled.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createSaveArtifactTool</td>
@@ -693,6 +747,12 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/loops/judge.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createScoredJudge({ client, model, schema, systemMessage, scoreField, aggregate }): Function</td>
                                             <td class="py-1 text-sm">A typed, scored grader.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createSessionService</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/session-service.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createSessionService(options?: ConstructorParameters&lt;typeof SessionService&gt;[0]): SessionService</td>
+                                            <td class="py-1 text-sm">Creates a SessionService.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createStreamingRetryPolicy</td>
@@ -717,6 +777,12 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/task.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createTaskTool({ session, origin }): Object</td>
                                             <td class="py-1 text-sm">on. Reads the client registry and parent model lazily at call time, so the tool can be registered in the ChatSessionBuilder constructor before the session fields are populated.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createTeamService</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/service.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createTeamService(options?: ConstructorParameters&lt;typeof TeamService&gt;[0]): TeamService</td>
+                                            <td class="py-1 text-sm">Creates a TeamService.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createToolCallMessage</td>
@@ -833,6 +899,12 @@ client.session(model)
                                             <td class="py-1 text-sm">The built-in scorers.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">evaluateStop</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/stop-policy.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">evaluateStop({ run, signals, verification }): { stop: true; status: string; stopReason: string; detail?: string; } | { stop: false; decisionKind: string; }</td>
+                                            <td class="py-1 text-sm">Evaluates the ordered REA stop policy.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">EventEmitterApiObserver</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/support/api-observer.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class EventEmitterApiObserver</td>
@@ -885,6 +957,18 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/outcomes.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">fallbackKind({ text }): 'max_iterations' | 'empty' | 'schema' | 'filtered' | null</td>
                                             <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">findPendingApprovals</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/approval.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">findPendingApprovals({ records, runId }): Array&lt;Record&lt;string, unknown&gt;&gt;</td>
+                                            <td class="py-1 text-sm">Replays trajectory records and returns unresolved approval requests.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">finishChatRun</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/chat-adapter.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">finishChatRun({ reaRun, finishReason, runState, deliverable, verification, session, elapsedMs, maxElapsedMs, messages }): Promise&lt;Record&lt;string, unknown&gt;&gt;</td>
+                                            <td class="py-1 text-sm">Finalize a successful chat run through the kernel.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">foldContext</td>
@@ -1055,6 +1139,12 @@ client.session(model)
                                             <td class="py-1 text-sm">Builds one backend client.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">InMemoryRunTrajectoryStore</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/trajectory.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class InMemoryRunTrajectoryStore</td>
+                                            <td class="py-1 text-sm">Process-local trajectory store with the same contract and deep copies.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">INTERACTIVE_ACTIONS</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/browser/component.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">INTERACTIVE_ACTIONS: readonly string[]</td>
@@ -1121,6 +1211,12 @@ client.session(model)
                                             <td class="py-1 text-sm">A stable 16-character key for a journal entry, derived from its parts.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">legacyFinishReasonFor</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/chat-adapter.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">legacyFinishReasonFor({ decision, finishReason }): string | null</td>
+                                            <td class="py-1 text-sm">Map a canonical decision back to the legacy finishReason vocabulary.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">LIMIT_DEFAULTS</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/core/constants/limits.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">LIMIT_DEFAULTS: Readonly&lt;{ [k: string]: number; }&gt;</td>
@@ -1167,6 +1263,18 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/memory/providers.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class LocalFileMemoryProvider extends MemoryProvider</td>
                                             <td class="py-1 text-sm">File-backed memory bank: one JSON file of facts with atomic saves.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">LocalFileRunTrajectoryStore</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/trajectory.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class LocalFileRunTrajectoryStore</td>
+                                            <td class="py-1 text-sm">File-backed trajectory store: one atomic JSON file per run.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">LocalFileTeamStore</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/store.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class LocalFileTeamStore</td>
+                                            <td class="py-1 text-sm">File-backed team store: one atomic JSON file per lead.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">log</td>
@@ -1379,6 +1487,42 @@ client.session(model)
                                             <td class="py-1 text-sm">Every concrete provider the SDK can target.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">REA_COMPLETION_POLICY</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">REA_COMPLETION_POLICY: Readonly&lt;{ VERIFIED_REQUIRED: "verified_required"; ALLOW_UNVERIFIED: "allow_unverified"; }&gt;</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">REA_DECISION_KIND</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">REA_DECISION_KIND: Readonly&lt;{ CONTINUE: "continue"; RETRY: "retry"; REPLAN: "replan"; COMPACT: "compact"; REGROUND: "reground"; AWAIT_APPROVAL: "await_approval"; STOP: "stop"; }&gt;</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">REA_PHASE</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">REA_PHASE: Readonly&lt;{ INTENT: "intent"; REASON: "reason"; ACT: "act"; OBSERVE: "observe"; ADJUST: "adjust"; ENDED: "ended"; }&gt;</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">REA_RECORD_TYPE</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">REA_RECORD_TYPE: Readonly&lt;{ RUN_STARTED: "run.started"; INTENT_CAPTURED: "intent.captured"; PLAN_UPDATED: "plan.updated"; ACTION_SELECTED: "action.selected"; ACTION_STARTED: "action.started"; OBSERVATION: "observation";…</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">REA_RUN_STATUS</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">REA_RUN_STATUS: Readonly&lt;{ RUNNING: "running"; DONE: "done"; UNVERIFIED: "unverified"; FAILED: "failed"; ABORTED: "aborted"; AWAITING_HUMAN: "awaiting_human"; }&gt;</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">REA_STOP_REASON</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">REA_STOP_REASON: Readonly&lt;{ HUMAN_STOP: "human_stop"; ABORTED: "aborted"; SAFETY_BLOCK: "safety_block"; BUDGET: "budget"; TIMEOUT: "timeout"; MAX_TURNS: "max_turns"; MAX_STEPS: "max_steps"; MAX_REPLANS: "max_replans"; MA…</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">readDecisionAnswer</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/messaging/decision.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">readDecisionAnswer({ answers, name, type }): DecisionAnswer</td>
@@ -1401,6 +1545,12 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/task.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">resolveAgentClient({ parent, agent, fallbackRegistry }): TaskClient</td>
                                             <td class="py-1 text-sm">Resolves the client that should execute an agent/profile on. This is the one place that turns a profile's `client`/`provider` into a transport, so every delegation path (task tool, MAA subagents, planForEach) agrees.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">resolveApprovalRecord</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/approval.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">resolveApprovalRecord({ request, approved, resolution, now }): Record&lt;string, unknown&gt;</td>
+                                            <td class="py-1 text-sm">Builds the resolved approval payload from a pending request.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">resolveBrowserMode</td>
@@ -1477,7 +1627,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">runEvals</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/evals.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">runEvals({ cases, makeSession, scorers, concurrency, signal }): Promise&lt;{ results: Array&lt;EvalResult&gt;; passRate: number; }&gt;</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">runEvals({ cases, makeSession, scorers, concurrency, signal, rea }): Promise&lt;{ results: Array&lt;EvalResult&gt;; passRate: number; }&gt;</td>
                                             <td class="py-1 text-sm">Runs a suite: every case on a fresh session, every scorer on every run.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
@@ -1491,6 +1641,12 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/step.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">runStep({ step, deps }): Promise&lt;{ result: string; messages: Array&lt;import('./chat-session.mjs').ChatRow&gt;; deltaMessages: Array&lt;import('./chat-session.mjs').ChatRow&gt;; compacted: boolean; turnMessages: Array&lt;import('./chat…</td>
                                             <td class="py-1 text-sm">Runs ONE agentic step attempt in a fresh session: builds the session with the glue's policy/capabilities, runs the agentic loop, forwards stream events through the glue's event names, and captures the step's full message row + reasoning sig…</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">runVerifiers</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/verification.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">runVerifiers({ verifiers, run, context, signal }): Promise&lt;{ passed: boolean; results: Array&lt;VerifierResult&gt;; }&gt;</td>
+                                            <td class="py-1 text-sm">Runs verifiers sequentially and normalizes their verdicts.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">runWithRunContext</td>
@@ -1515,6 +1671,24 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/task.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">sendToSpawn({ client, id, prompt, signal, origin }): Promise&lt;Object&gt;</td>
                                             <td class="py-1 text-sm">`client.send({id, prompt})` — the addressing form of `continueWith`.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">SESSION_ROLE</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/session-service.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">SESSION_ROLE: Readonly&lt;Record&lt;'SESSION' | 'LEAD' | 'WORKER', 'session' | 'lead' | 'worker'&gt;&gt;</td>
+                                            <td class="py-1 text-sm">The roles a session record may carry.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">SESSION_STATUS</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/session-service.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">SESSION_STATUS: Readonly&lt;Record&lt;'IDLE' | 'RUNNING' | 'INTERRUPTED' | 'COMPLETED' | 'FAILED' | 'ARCHIVED', 'idle' | 'running' | 'interrupted' | 'completed' | 'failed' | 'archived'&gt;&gt;</td>
+                                            <td class="py-1 text-sm">The lifecycle statuses a session record may carry.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">SessionService</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/session-service.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class SessionService</td>
+                                            <td class="py-1 text-sm">—</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">setLimits</td>
@@ -1601,6 +1775,12 @@ client.session(model)
                                             <td class="py-1 text-sm">Stops one running spawn by spawn id or background task id without aborting its parent.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">storeFileNameFor</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/support/store-id.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">storeFileNameFor({ id, kind }): string</td>
+                                            <td class="py-1 text-sm">Safe deterministic file name for a new file-per-entity store.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">stripInjectionMeta</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/messaging/messages.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">stripInjectionMeta({ messages, keepNative }): Array&lt;MessageRow&gt;</td>
@@ -1637,6 +1817,24 @@ client.session(model)
                                             <td class="py-1 text-sm">Tavily extract engine — raw global `fetch` POST to https://api.tavily.com/extract.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">TEAM_STATUS</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">TEAM_STATUS: Readonly&lt;{ RUNNING: "running"; DONE: "done"; ERROR: "error"; WAITING: "waiting"; }&gt;</td>
+                                            <td class="py-1 text-sm">Lifecycle statuses a roster member may carry.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">TeamService</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/service.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class TeamService</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">throwForReaStop</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/chat-adapter.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">throwForReaStop({ decision, errorFactory }): undefined</td>
+                                            <td class="py-1 text-sm">Throw only for hard stop reasons produced by the kernel.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">TIMEOUT_CODES</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/core/constants/limits.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">TIMEOUT_CODES: ReadonlySet&lt;string&gt;</td>
@@ -1665,6 +1863,12 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/webscrape/engines.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">toUnifiedScrape({ url, raw, includeVendorMetadata }): UnifiedScrapeResult</td>
                                             <td class="py-1 text-sm">Curl plain text) to the unified `{ url, content, truncated, _vendor? }` shape.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">TRAJECTORY_STORE_VERSION</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/trajectory.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">TRAJECTORY_STORE_VERSION = 1</td>
+                                            <td class="py-1 text-sm">Version of the persisted trajectory payload.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">VerificationError</td>
@@ -1791,7 +1995,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createAcpAgent</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/acp-agent.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createAcpAgent({ session, createSession, name, version, onTurnContext }): import('@agentclientprotocol/sdk/unstable').AgentApp</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createAcpAgent({ session, createSession, name, version, onTurnContext, sessionService, trajectoryStore, loadSession }): import('@agentclientprotocol/sdk/unstable').AgentApp</td>
                                             <td class="py-1 text-sm">Wraps a merci ChatSession as an ACP agent app.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
@@ -2013,7 +2217,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">runEvals</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/evals.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">runEvals({ cases, makeSession, scorers, concurrency, signal }): Promise&lt;{ results: Array&lt;EvalResult&gt;; passRate: number; }&gt;</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">runEvals({ cases, makeSession, scorers, concurrency, signal, rea }): Promise&lt;{ results: Array&lt;EvalResult&gt;; passRate: number; }&gt;</td>
                                             <td class="py-1 text-sm">Runs a suite: every case on a fresh session, every scorer on every run.</td>
                                         </tr>
                                     </tbody>
@@ -3061,7 +3265,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createOperatorHttpHandler</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/operator/http.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createOperatorHttpHandler({ getSnapshot, getPolicySnapshot, refresh, recentEvents, basePath, statusPath, allowedHosts, allowAnyHost, maxBodyBytes, recentEventsLimit, statusMaxRows, now }): (req: import('node:http').Incom…</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createOperatorHttpHandler({ getSnapshot, getPolicySnapshot, getReaSnapshot, refresh, recentEvents, basePath, statusPath, allowedHosts, allowAnyHost, maxBodyBytes, recentEventsLimit, statusMaxRows, now }): (req: import('n…</td>
                                             <td class="py-1 text-sm">Create a `(req, res) =&gt; Promise&lt;void&gt;` operator handler (§3.3). `queued: true` means this request invoked `refresh()`; `coalesced: true` means another handler request was already invoking it. A scheduler-internal in-flight tick is invisible…</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
@@ -3187,7 +3391,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">CHECKPOINT_KIND</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/planning/checkpoint.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">CHECKPOINT_KIND: Readonly&lt;{ CHAT: "chat"; STATE_MACHINE: "stateMachine"; WORKFLOW: "workflow"; }&gt;</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">CHECKPOINT_KIND: Readonly&lt;{ CHAT: "chat"; STATE_MACHINE: "stateMachine"; WORKFLOW: "workflow"; DISCUSSION: "discussion"; }&gt;</td>
                                             <td class="py-1 text-sm">Checkpoint payload kinds.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
@@ -3247,7 +3451,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">structuredLlmCall</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/planning/planner-utils.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">structuredLlmCall&lt;T&gt;({ client, model, systemMessage, schema, prompt, label, schemaName, useToolCapture, maxAttempts, timeoutMs, sessionId, signal, onUsage }): Promise&lt;T&gt;</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">structuredLlmCall&lt;T&gt;({ client, model, systemMessage, schema, prompt, label, schemaName, useToolCapture, maxAttempts, timeoutMs, sessionId, signal, onUsage, reaRun, runContext }): Promise&lt;T&gt;</td>
                                             <td class="py-1 text-sm">Calls the LLM and returns structured data matching `schema`. Retries parse failures with fresh sessions up to maxAttempts; aborts rethrow immediately.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
@@ -3291,6 +3495,184 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/planning/checkpoint.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">wrapCheckpoint({ kind, payload }): CheckpointEnvelope</td>
                                             <td class="py-1 text-sm">Tags a payload string with its kind.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="api-card">
+                        <h3 class="font-bold text-[var(--text-primary)] !mt-0">Named exports of <code class="inline">merci-sdk/rea</code></h3>
+                        <div class="space-y-4 mt-4 text-sm text-[var(--text-secondary)]">
+                            <div class="export-chips"><code class="inline">chatIntentFromMessages</code><code class="inline">createApprovalRequest</code><code class="inline">createChatReaRun</code><code class="inline">createContractVerifier</code><code class="inline">createDeliverableVerifier</code><code class="inline">createLoopBudgetHandle</code><code class="inline">createLoopRecord</code><code class="inline">createReaRun</code><code class="inline">createRunState</code><code class="inline">evaluateStop</code><code class="inline">findPendingApprovals</code><code class="inline">finishChatRun</code><code class="inline">InMemoryRunTrajectoryStore</code><code class="inline">legacyFinishReasonFor</code><code class="inline">LocalFileRunTrajectoryStore</code><code class="inline">REA_COMPLETION_POLICY</code><code class="inline">REA_DECISION_KIND</code><code class="inline">REA_PHASE</code><code class="inline">REA_RECORD_TYPE</code><code class="inline">REA_RUN_STATUS</code><code class="inline">REA_STOP_REASON</code><code class="inline">resolveApprovalRecord</code><code class="inline">runVerifiers</code><code class="inline">storeFileNameFor</code><code class="inline">throwForReaStop</code><code class="inline">TRAJECTORY_STORE_VERSION</code></div>
+                        </div>
+                        <div class="space-y-4 mt-4 text-sm text-[var(--text-secondary)]">
+                            <div class="overflow-x-auto">
+                                <table class="w-full min-w-[760px] text-left table-fixed">
+                                    <thead>
+                                        <tr class="border-b border-[var(--border-color)]">
+                                            <th class="w-[16%] py-2 pr-4 font-bold text-[var(--text-primary)]">Export</th>
+                                            <th class="w-[20%] py-2 pr-4 font-bold text-[var(--text-primary)]">Module</th>
+                                            <th class="w-[34%] py-2 pr-4 font-bold text-[var(--text-primary)]">Signature</th>
+                                            <th class="w-[30%] py-2 font-bold text-[var(--text-primary)]">Summary</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">chatIntentFromMessages</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/chat-adapter.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">chatIntentFromMessages({ messages, intent }): { goal: string; constraints: unknown[]; successCriteria: unknown[]; origin: string; }</td>
+                                            <td class="py-1 text-sm">Derive a chat intent from messages unless an explicit intent is supplied.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createApprovalRequest</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/approval.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createApprovalRequest({ run, kind, payload, timeoutMs, idFactory, now }): { id: string; runId: string; kind: string; payload: unknown; timeoutMs: number | null; status: 'pending'; requestedAt: number; }</td>
+                                            <td class="py-1 text-sm">Creates a pending approval request tied to a run.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createChatReaRun</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/chat-adapter.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createChatReaRun({ session, opts, runCtx, runState, runUsage }): ReaRun</td>
+                                            <td class="py-1 text-sm">Create the REA controller for one chat run.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createContractVerifier</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/verification.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createContractVerifier({ contract, name }): Verifier</td>
+                                            <td class="py-1 text-sm">Wraps a completion contract (`{ criteria, judge }`) around runCriteriaChecks.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createDeliverableVerifier</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/verification.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createDeliverableVerifier({ session, name, correctionPrefix }): Verifier</td>
+                                            <td class="py-1 text-sm">Wraps validateDeliverable for the session's `_outputSchema`.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createLoopBudgetHandle</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/budget.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createLoopBudgetHandle({ controller, run, onStop }): { admitStep: (arg0?: { messages?: Array&lt;unknown&gt;; signal?: AbortSignal | null; }) =&gt; Promise&lt;StepBudgetHandle&gt;; settle: (arg0?: { usage?: unknown; content?: string; st…</td>
+                                            <td class="py-1 text-sm">Wraps a loop budget controller.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createLoopRecord</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createLoopRecord({ run, type, payload, phase, seq, now }): Record&lt;string, unknown&gt;</td>
+                                            <td class="py-1 text-sm">Builds an append-only LoopRecord correlated to the run and phase.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createReaRun</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/controller.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createReaRun(options?: { runId?: string; parentRunId?: string | null; sessionId?: string | null; threadId?: string | null; ownerRunId?: string | null; leaseId?: string | null; leadId?: string | null; workspaceId?: string…</td>
+                                            <td class="py-1 text-sm">Create a REA run controller.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createRunState</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createRunState({ runId, parentRunId, sessionId, threadId, ownerRunId, leaseId, leadId, workspaceId, objective, intent, plan, limits, completionPolicy, now }): Record&lt;string, unknown&gt;</td>
+                                            <td class="py-1 text-sm">Creates a plain serializable RunState with every default filled.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">evaluateStop</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/stop-policy.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">evaluateStop({ run, signals, verification }): { stop: true; status: string; stopReason: string; detail?: string; } | { stop: false; decisionKind: string; }</td>
+                                            <td class="py-1 text-sm">Evaluates the ordered REA stop policy.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">findPendingApprovals</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/approval.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">findPendingApprovals({ records, runId }): Array&lt;Record&lt;string, unknown&gt;&gt;</td>
+                                            <td class="py-1 text-sm">Replays trajectory records and returns unresolved approval requests.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">finishChatRun</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/chat-adapter.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">finishChatRun({ reaRun, finishReason, runState, deliverable, verification, session, elapsedMs, maxElapsedMs, messages }): Promise&lt;Record&lt;string, unknown&gt;&gt;</td>
+                                            <td class="py-1 text-sm">Finalize a successful chat run through the kernel.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">InMemoryRunTrajectoryStore</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/trajectory.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class InMemoryRunTrajectoryStore</td>
+                                            <td class="py-1 text-sm">Process-local trajectory store with the same contract and deep copies.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">legacyFinishReasonFor</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/chat-adapter.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">legacyFinishReasonFor({ decision, finishReason }): string | null</td>
+                                            <td class="py-1 text-sm">Map a canonical decision back to the legacy finishReason vocabulary.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">LocalFileRunTrajectoryStore</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/trajectory.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class LocalFileRunTrajectoryStore</td>
+                                            <td class="py-1 text-sm">File-backed trajectory store: one atomic JSON file per run.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">REA_COMPLETION_POLICY</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">REA_COMPLETION_POLICY: Readonly&lt;{ VERIFIED_REQUIRED: "verified_required"; ALLOW_UNVERIFIED: "allow_unverified"; }&gt;</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">REA_DECISION_KIND</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">REA_DECISION_KIND: Readonly&lt;{ CONTINUE: "continue"; RETRY: "retry"; REPLAN: "replan"; COMPACT: "compact"; REGROUND: "reground"; AWAIT_APPROVAL: "await_approval"; STOP: "stop"; }&gt;</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">REA_PHASE</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">REA_PHASE: Readonly&lt;{ INTENT: "intent"; REASON: "reason"; ACT: "act"; OBSERVE: "observe"; ADJUST: "adjust"; ENDED: "ended"; }&gt;</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">REA_RECORD_TYPE</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">REA_RECORD_TYPE: Readonly&lt;{ RUN_STARTED: "run.started"; INTENT_CAPTURED: "intent.captured"; PLAN_UPDATED: "plan.updated"; ACTION_SELECTED: "action.selected"; ACTION_STARTED: "action.started"; OBSERVATION: "observation";…</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">REA_RUN_STATUS</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">REA_RUN_STATUS: Readonly&lt;{ RUNNING: "running"; DONE: "done"; UNVERIFIED: "unverified"; FAILED: "failed"; ABORTED: "aborted"; AWAITING_HUMAN: "awaiting_human"; }&gt;</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">REA_STOP_REASON</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">REA_STOP_REASON: Readonly&lt;{ HUMAN_STOP: "human_stop"; ABORTED: "aborted"; SAFETY_BLOCK: "safety_block"; BUDGET: "budget"; TIMEOUT: "timeout"; MAX_TURNS: "max_turns"; MAX_STEPS: "max_steps"; MAX_REPLANS: "max_replans"; MA…</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">resolveApprovalRecord</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/approval.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">resolveApprovalRecord({ request, approved, resolution, now }): Record&lt;string, unknown&gt;</td>
+                                            <td class="py-1 text-sm">Builds the resolved approval payload from a pending request.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">runVerifiers</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/verification.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">runVerifiers({ verifiers, run, context, signal }): Promise&lt;{ passed: boolean; results: Array&lt;VerifierResult&gt;; }&gt;</td>
+                                            <td class="py-1 text-sm">Runs verifiers sequentially and normalizes their verdicts.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">storeFileNameFor</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/support/store-id.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">storeFileNameFor({ id, kind }): string</td>
+                                            <td class="py-1 text-sm">Safe deterministic file name for a new file-per-entity store.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">throwForReaStop</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/chat-adapter.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">throwForReaStop({ decision, errorFactory }): undefined</td>
+                                            <td class="py-1 text-sm">Throw only for hard stop reasons produced by the kernel.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">TRAJECTORY_STORE_VERSION</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/rea/trajectory.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">TRAJECTORY_STORE_VERSION = 1</td>
+                                            <td class="py-1 text-sm">Version of the persisted trajectory payload.</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -3410,6 +3792,58 @@ client.session(model)
                         </div>
                     </div>
                     <div class="api-card">
+                        <h3 class="font-bold text-[var(--text-primary)] !mt-0">Named exports of <code class="inline">merci-sdk/session-service</code></h3>
+                        <div class="space-y-4 mt-4 text-sm text-[var(--text-secondary)]">
+                            <div class="export-chips"><code class="inline">attachSessionLease</code><code class="inline">createSessionService</code><code class="inline">SESSION_ROLE</code><code class="inline">SESSION_STATUS</code><code class="inline">SessionService</code></div>
+                        </div>
+                        <div class="space-y-4 mt-4 text-sm text-[var(--text-secondary)]">
+                            <div class="overflow-x-auto">
+                                <table class="w-full min-w-[760px] text-left table-fixed">
+                                    <thead>
+                                        <tr class="border-b border-[var(--border-color)]">
+                                            <th class="w-[16%] py-2 pr-4 font-bold text-[var(--text-primary)]">Export</th>
+                                            <th class="w-[20%] py-2 pr-4 font-bold text-[var(--text-primary)]">Module</th>
+                                            <th class="w-[34%] py-2 pr-4 font-bold text-[var(--text-primary)]">Signature</th>
+                                            <th class="w-[30%] py-2 font-bold text-[var(--text-primary)]">Summary</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">attachSessionLease</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/session-service.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">attachSessionLease({ session, sessionService, lease }): Record&lt;string, unknown&gt; | null | undefined</td>
+                                            <td class="py-1 text-sm">Attaches a borrowed session-service token (and the service) to a session object for delegated/group runs.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createSessionService</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/session-service.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createSessionService(options?: ConstructorParameters&lt;typeof SessionService&gt;[0]): SessionService</td>
+                                            <td class="py-1 text-sm">Creates a SessionService.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">SESSION_ROLE</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/session-service.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">SESSION_ROLE: Readonly&lt;Record&lt;'SESSION' | 'LEAD' | 'WORKER', 'session' | 'lead' | 'worker'&gt;&gt;</td>
+                                            <td class="py-1 text-sm">The roles a session record may carry.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">SESSION_STATUS</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/session-service.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">SESSION_STATUS: Readonly&lt;Record&lt;'IDLE' | 'RUNNING' | 'INTERRUPTED' | 'COMPLETED' | 'FAILED' | 'ARCHIVED', 'idle' | 'running' | 'interrupted' | 'completed' | 'failed' | 'archived'&gt;&gt;</td>
+                                            <td class="py-1 text-sm">The lifecycle statuses a session record may carry.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">SessionService</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/session-service.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class SessionService</td>
+                                            <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="api-card">
                         <h3 class="font-bold text-[var(--text-primary)] !mt-0">Named exports of <code class="inline">merci-sdk/sessions</code></h3>
                         <div class="space-y-4 mt-4 text-sm text-[var(--text-secondary)]">
                             <div class="export-chips"><code class="inline">InMemorySessionStore</code><code class="inline">LocalFileSessionStore</code></div>
@@ -3437,6 +3871,88 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/sessions.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class LocalFileSessionStore</td>
                                             <td class="py-1 text-sm">File-backed checkpoint store.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="api-card">
+                        <h3 class="font-bold text-[var(--text-primary)] !mt-0">Named exports of <code class="inline">merci-sdk/team</code></h3>
+                        <div class="space-y-4 mt-4 text-sm text-[var(--text-secondary)]">
+                            <div class="export-chips"><code class="inline">createTeamService</code><code class="inline">InMemoryTeamStore</code><code class="inline">LocalFileTeamStore</code><code class="inline">normalizeTeamRecord</code><code class="inline">registerSpawnWorker</code><code class="inline">settleSpawnServices</code><code class="inline">TEAM_STATUS</code><code class="inline">TEAM_STORE_VERSION</code><code class="inline">TEAM_VERSION</code><code class="inline">TeamService</code></div>
+                        </div>
+                        <div class="space-y-4 mt-4 text-sm text-[var(--text-secondary)]">
+                            <div class="overflow-x-auto">
+                                <table class="w-full min-w-[760px] text-left table-fixed">
+                                    <thead>
+                                        <tr class="border-b border-[var(--border-color)]">
+                                            <th class="w-[16%] py-2 pr-4 font-bold text-[var(--text-primary)]">Export</th>
+                                            <th class="w-[20%] py-2 pr-4 font-bold text-[var(--text-primary)]">Module</th>
+                                            <th class="w-[34%] py-2 pr-4 font-bold text-[var(--text-primary)]">Signature</th>
+                                            <th class="w-[30%] py-2 font-bold text-[var(--text-primary)]">Summary</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createTeamService</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/service.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createTeamService(options?: ConstructorParameters&lt;typeof TeamService&gt;[0]): TeamService</td>
+                                            <td class="py-1 text-sm">Creates a TeamService.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">InMemoryTeamStore</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/store.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class InMemoryTeamStore</td>
+                                            <td class="py-1 text-sm">Process-local team store with the same contract and deep copies.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">LocalFileTeamStore</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/store.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class LocalFileTeamStore</td>
+                                            <td class="py-1 text-sm">File-backed team store: one atomic JSON file per lead.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">normalizeTeamRecord</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">normalizeTeamRecord({ value, now }): TeamRecord</td>
+                                            <td class="py-1 text-sm">Validates, fills defaults and deep-clones a TeamRecord.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">registerSpawnWorker</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/lifecycle.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">registerSpawnWorker({ parentSession, spawn, childSession, profile, teamService, sessionService, onWarning }): Promise&lt;{ attached: boolean; leadId: string | null; childSessionId: string | null; memberKey: string | null; e…</td>
+                                            <td class="py-1 text-sm">Registers a spawned worker session with the team and session services.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">settleSpawnServices</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/lifecycle.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">settleSpawnServices({ spawn, parentSession, teamService, sessionService, outcome, result, error, onWarning }): Promise&lt;{ settled: false; } | { settled: true; errors: Array&lt;{ stage: string; message: string; }&gt;; }&gt;</td>
+                                            <td class="py-1 text-sm">Settles spawn usage and a report through the team service.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">TEAM_STATUS</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">TEAM_STATUS: Readonly&lt;{ RUNNING: "running"; DONE: "done"; ERROR: "error"; WAITING: "waiting"; }&gt;</td>
+                                            <td class="py-1 text-sm">Lifecycle statuses a roster member may carry.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">TEAM_STORE_VERSION</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/store.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">TEAM_STORE_VERSION = 1</td>
+                                            <td class="py-1 text-sm">Version of the persisted TeamStore envelope.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">TEAM_VERSION</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/records.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">TEAM_VERSION = 1</td>
+                                            <td class="py-1 text-sm">Version of the persisted TeamRecord shape.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">TeamService</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/team/service.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class TeamService</td>
+                                            <td class="py-1 text-sm">—</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -3499,7 +4015,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createA2AServer</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/tools/a2a-server.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createA2AServer({ name, description, version, skills, documentationUrl, provider, inputModes, outputModes, now, maxTerminalTasks, taskRetentionMs }): { agentCard: (opts?: { baseUrl?: string; }) =&gt; Record&lt;string, unknown&gt;…</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createA2AServer({ name, description, version, skills, documentationUrl, provider, inputModes, outputModes, now, maxTerminalTasks, taskRetentionMs, sessionService, trajectoryStore }): { agentCard: (opts?: { baseUrl?: stri…</td>
                                             <td class="py-1 text-sm">Creates an A2A server exposing the given skills.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
@@ -3517,7 +4033,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createMcpServer</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/tools/mcp-server.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createMcpServer({ name, version, tools, root, resources, prompts, mcpProtocolVersion, legacy, taskStore, journal, approval, runContext }): Promise&lt;McpServerHandle&gt;</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createMcpServer({ name, version, tools, root, resources, prompts, mcpProtocolVersion, legacy, taskStore, journal, approval, runContext, sessionService, trajectoryStore }): Promise&lt;McpServerHandle&gt;</td>
                                             <td class="py-1 text-sm">Creates an MCP stdio server exposing the given tools, connected to stdin/stdout.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
@@ -3760,7 +4276,7 @@ client.session(model)
                     <div class="api-card">
                         <h3 class="font-bold text-[var(--text-primary)] !mt-0">Named exports of <code class="inline">merci-sdk/workspace</code></h3>
                         <div class="space-y-4 mt-4 text-sm text-[var(--text-secondary)]">
-                            <div class="export-chips"><code class="inline">createWorkspaceTools</code><code class="inline">isInsideRoot</code><code class="inline">resolveWorkspacePath</code><code class="inline">WORKSPACE_HOOKS</code><code class="inline">WORKSPACE_STRATEGIES</code><code class="inline">workspaceKeyFor</code><code class="inline">WorkspaceManager</code></div>
+                            <div class="export-chips"><code class="inline">createWorkspaceTools</code><code class="inline">InMemoryWorkspaceRegistryStore</code><code class="inline">isInsideRoot</code><code class="inline">LocalFileWorkspaceRegistryStore</code><code class="inline">resolveProjectIdentity</code><code class="inline">resolveWorkspacePath</code><code class="inline">WORKSPACE_HOOKS</code><code class="inline">WORKSPACE_REGISTRY_STORE_VERSION</code><code class="inline">WORKSPACE_STRATEGIES</code><code class="inline">workspaceKeyFor</code><code class="inline">WorkspaceManager</code><code class="inline">WorkspaceRegistry</code></div>
                         </div>
                         <div class="space-y-4 mt-4 text-sm text-[var(--text-secondary)]">
                             <div class="overflow-x-auto">
@@ -3781,10 +4297,28 @@ client.session(model)
                                             <td class="py-1 text-sm">Bind `read`/`grep`/`glob`, the shell tool, and the artifact tool to one workspace handle.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">InMemoryWorkspaceRegistryStore</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/workspace/registry-store.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class InMemoryWorkspaceRegistryStore</td>
+                                            <td class="py-1 text-sm">Process-local workspace registry store with the same contract: per-project serialized writes, deep copies in and out, sorted records and project list.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">isInsideRoot</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/support/path-safety.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">isInsideRoot({ root, path }): boolean</td>
                                             <td class="py-1 text-sm">True when `path` is `root` itself or sits below it. A bare string prefix would accept `/root2` for the root `/root`; the separator is part of the test.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">LocalFileWorkspaceRegistryStore</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/workspace/registry-store.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class LocalFileWorkspaceRegistryStore</td>
+                                            <td class="py-1 text-sm">File-backed workspace registry store: one atomic JSON envelope per project.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">resolveProjectIdentity</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/workspace/project-id.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">resolveProjectIdentity({ strategy, root, repoRoot, manager, signal }): Promise&lt;WorkspaceIdentity&gt;</td>
+                                            <td class="py-1 text-sm">Derive the stable project identity for a workspace registry.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">resolveWorkspacePath</td>
@@ -3797,6 +4331,12 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/workspace/hooks.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">WORKSPACE_HOOKS: Readonly&lt;{ AFTER_CREATE: "afterCreate"; BEFORE_RUN: "beforeRun"; AFTER_RUN: "afterRun"; BEFORE_REMOVE: "beforeRemove"; }&gt;</td>
                                             <td class="py-1 text-sm">The four lifecycle hooks, in call order.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">WORKSPACE_REGISTRY_STORE_VERSION</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/workspace/registry-store.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">WORKSPACE_REGISTRY_STORE_VERSION = 1</td>
+                                            <td class="py-1 text-sm">Version of the persisted workspace registry envelope.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">WORKSPACE_STRATEGIES</td>
@@ -3816,12 +4356,55 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class WorkspaceManager</td>
                                             <td class="py-1 text-sm">—</td>
                                         </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">WorkspaceRegistry</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/workspace/registry.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">class WorkspaceRegistry</td>
+                                            <td class="py-1 text-sm">Durable workspace registry: records, cross-process claims, session binding and registry-only reconciliation over a `WorkspaceManager`.</td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
                     <!-- api-reference:generated:end -->
+                    <div class="api-card" id="session-service">
+                        <h3 class="font-bold text-[var(--text-primary)] !mt-0">SessionService API (<code class="inline">merci-sdk/session-service</code>)</h3>
+                        <div class="space-y-4 mt-3 text-sm text-[var(--text-secondary)]">
+                            <div><code class="inline">createSessionService({ indexFile, sessionStore, inboxStore, claimStore, leaseDir, eventEmitter, now, leaseStaleMs, leaseRenewMs })</code> creates a durable session identity registry with checkpoints and leases. <code class="inline">indexFile: null</code> keeps it in process memory; <code class="inline">leaseDir</code> uses a file-backed claim store configured with <code class="inline">leaseStaleMs</code>; without either, the default process-memory claim store coordinates only sessions sharing one store in a single process.</div>
+                            <div>Methods: <code class="inline">ready()</code>, <code class="inline">create()</code>, <code class="inline">ensureSession()</code>, <code class="inline">get()</code>, <code class="inline">resolveId()</code>, <code class="inline">list()</code>, <code class="inline">update()</code>, <code class="inline">setRole()</code>, <code class="inline">relink()</code>, <code class="inline">fork()</code>, <code class="inline">move()</code>, <code class="inline">archive()</code>, <code class="inline">remove()</code>, <code class="inline">hasSessionStore()</code>, checkpoint delegation (<code class="inline">saveCheckpoint()</code>, <code class="inline">loadCheckpoint()</code>, <code class="inline">updateCheckpoint()</code>, <code class="inline">forkCheckpoint()</code>), leases (<code class="inline">acquireLease()</code>, <code class="inline">verifyLease()</code>, <code class="inline">releaseLease()</code>, <code class="inline">recover()</code>) and <code class="inline">snapshot()</code>.</div>
+                            <div><code class="inline">update()</code> accepts an optional <code class="inline">leaseId</code> conditional guard: when supplied, a record whose current lease does not match is returned as a deep copy with no write, timestamp change, or event. An archived record cannot be unarchived by a status patch; archived status and <code class="inline">archivedAt</code> are preserved while other safe fields may still update. <code class="inline">remove()</code> requires an archived record unless <code class="inline">force: true</code>, refuses a record with an active lease even when forced, returns <code class="inline">{removed:false}</code> for a missing record, and clears inbox rows before removing the index record. With an inbox store, the reservation is single-owner and claim-backed: <code class="inline">remove()</code> acquires the shared claim key <code class="inline">session:&lt;canonicalId&gt;</code> (owner <code class="inline">removal:&lt;uuid&gt;</code>) before committing an internal envelope-level <code class="inline">pendingRemovals</code> marker token <code class="inline">rm1.&lt;uuid&gt;.&lt;expiresAtEpochMs&gt;</code>, clears inbox rows outside the index lock, and finalizes by the reserved canonical id/threadId under the lock (never by a caller alias, so reused aliases cannot delete a replacement session). The claim denies older/newer <code class="inline">acquireLease</code> callers sharing the claim store; same-version eligibility refusals happen before any inbox clear. While pending, an unref'd heartbeat refreshes token expiry and the claim; new tokens expire after <code class="inline">leaseStaleMs</code>, while legacy/untimestamped tokens never expire. Concurrent duplicate removes are single-owner: a loser returns <code class="inline">{removed:false}</code> with no inbox clear, marker write, or event; the winner clears once, emits one <code class="inline">session:service_removed</code>, and rollback removes only its own token/claim. A crash after reservation stops the heartbeat, so the token expires after <code class="inline">leaseStaleMs</code> and leases, retry <code class="inline">remove()</code>, or <code class="inline">recover()</code> (silent expired-token cleanup, result shape unchanged) may proceed. Mixed-version writers that ignore <code class="inline">pendingRemovals</code>, rewrite the index dropping it, or use an unshared memory claim store remain unprotected, with no file or wire protocol change; token expiry also cannot distinguish a crashed remover from an event-loop-frozen live remover past the stale window. Checkpoint and journal files remain on disk because SessionStore has no delete — hosts clean them up.</div>
+                        </div>
+                    </div>
+                    <div class="api-card" id="team-service">
+                        <h3 class="font-bold text-[var(--text-primary)] !mt-0">TeamService API (<code class="inline">merci-sdk/team</code>)</h3>
+                        <div class="space-y-4 mt-3 text-sm text-[var(--text-secondary)]">
+                            <div><code class="inline">createTeamService({ store, sessionService, eventEmitter, now })</code> exposes the mechanism-only lead/worker aggregate: roster, assignments, append-only decisions, reports, <code class="inline">objectiveRef</code>, and namespaced <code class="inline">extensions</code>. <code class="inline">LocalFileTeamStore({ dir, eventEmitter, scrubSecrets, now })</code> persists one atomic, locked, secret-scrubbed, byte-capped file per lead via <code class="inline">storeFileNameFor</code>; <code class="inline">InMemoryTeamStore</code> mirrors it in process memory.</div>
+                            <div>Methods: <code class="inline">getTeam()</code>, <code class="inline">listTeam()</code>, <code class="inline">createLead()</code>, <code class="inline">handOver()</code>, <code class="inline">attachWorker()</code>, <code class="inline">recordReport()</code>, <code class="inline">recordUsage()</code>, <code class="inline">assign()</code>, <code class="inline">addDecision()</code>, <code class="inline">updateExtension()</code>, <code class="inline">setObjectiveRef()</code>, async <code class="inline">resolveOwner()</code>, <code class="inline">rosterFor()</code>, and <code class="inline">snapshot()</code>. Mutators write atomically with a monotonically incremented revision; <code class="inline">recordUsage()</code>, <code class="inline">updateExtension()</code>, <code class="inline">setObjectiveRef()</code>, and idempotent <code class="inline">createLead()</code> emit only on actual changes (roster upserts/handover write on each call). <code class="inline">ChatSessionBuilder.withTeam({ service, leadId })</code> attaches the service, and <code class="inline">registerSpawnWorker()</code>/<code class="inline">settleSpawnServices()</code> run in existing async spawn chains without making sync spawn APIs asynchronous. Hedged spawn attempts get distinct child records and each hedged attempt registers/attaches as its own worker roster entry (the child session's own service/explicit id takes precedence over the aggregate spawn id). <code class="inline">spawn.sessionId</code> keeps the first record's id while <code class="inline">spawn.session</code> stays the winner and <code class="inline">spawn.usage</code> the aggregate total; settlement records per-attempt usage (with an additive <code class="inline">usageBySession</code> getter) and the single report uses the winning attempt's session id (falling back to the first-record id). A winner is stamped only after its output passes the usable-output guard (fallback success owns winner/session); late hedged-loser spend is reconciled idempotently into recorded roster usage through non-blocking attempt-completion hooks, with third-party post-completion usage mutation without a later hook/settlement documented as a residual.</div>
+                        </div>
+                    </div>
+                    <div class="api-card" id="workspace-registry">
+                        <h3 class="font-bold text-[var(--text-primary)] !mt-0">Workspace Registry API (<code class="inline">merci-sdk/workspace</code>)</h3>
+                        <div class="space-y-4 mt-3 text-sm text-[var(--text-secondary)]">
+                            <div><code class="inline">new WorkspaceRegistry({ manager, store, registryDir, projectIdentity, sessionService, claimStore, eventEmitter, now })</code> wraps an existing <code class="inline">WorkspaceManager</code> without changing manager files, markers, or hooks. With no <code class="inline">store</code>, it builds <code class="inline">LocalFileWorkspaceRegistryStore({ dir, eventEmitter, scrubSecrets, now })</code> under <code class="inline">join(registryDir, 'workspaces')</code> (or relative <code class="inline">'workspaces'</code> when <code class="inline">registryDir</code> is null); <code class="inline">InMemoryWorkspaceRegistryStore</code> mirrors it in process memory. <code class="inline">registryDir</code> also hosts <code class="inline">locks/</code> for cross-process per-key removal locks. The default <code class="inline">claimStore</code> is process memory (<code class="inline">createMemoryClaimStore()</code>); pass <code class="inline">createFileClaimStore({ dir })</code> for cross-process claims, which coordinate on the same machine/filesystem only. The registry exports are subpath-only: <code class="inline">resolveProjectIdentity</code>, <code class="inline">WORKSPACE_REGISTRY_STORE_VERSION</code>, <code class="inline">LocalFileWorkspaceRegistryStore</code>, <code class="inline">InMemoryWorkspaceRegistryStore</code>, and <code class="inline">WorkspaceRegistry</code> come from <code class="inline">merci-sdk/workspace</code>, not the root entry.</div>
+                            <div><code class="inline">resolveProjectIdentity({ strategy, root, repoRoot, manager, signal })</code> returns <code class="inline">{ projectId, repoRoot, canonicalSource }</code>: a <code class="inline">dir_</code> id hashed from the canonical realpath of a directory root, or a <code class="inline">git_</code> id hashed from the canonical git common directory for <code class="inline">git-worktree</code>. The module keeps no cache; the registry caches identity per manager/config and evicts a rejected probe so a retry re-derives.</div>
+                            <div>Each project store is one file via <code class="inline">storeFileNameFor</code> with envelope <code class="inline">{ version: 1, projectId, revision, updatedAt, records }</code>, written under a per-project file lock with serialized read-modify-write revisioning. Secrets are scrubbed and pretty JSON is capped by <code class="inline">LIMITS.rea_state_max_bytes</code>; corrupt or invalid files are quarantined with a <code class="inline">warning</code> event code <code class="inline">WORKSPACE_REGISTRY_STORE_CORRUPT</code> and treated as missing.</div>
+                            <div>Methods: <code class="inline">ensure()</code>, <code class="inline">beforeRun()</code>, <code class="inline">afterRun()</code>, <code class="inline">remove()</code>, <code class="inline">list()</code>, <code class="inline">get()</code>, <code class="inline">bindSession()</code>, <code class="inline">unbindSession()</code>, <code class="inline">moveSession()</code>, <code class="inline">forSession()</code>, <code class="inline">sessionFor()</code>, <code class="inline">createForSession()</code>, <code class="inline">refresh()</code>, <code class="inline">recover()</code>, and <code class="inline">cleanupOrphans()</code> — emitting <code class="inline">workspace:registered</code>, <code class="inline">workspace:bound</code>, <code class="inline">workspace:unbound</code>, and <code class="inline">workspace:refreshed</code> after the corresponding store write. <code class="inline">ensure()</code> upserts a <code class="inline">WorkspaceRecord</code>; <code class="inline">beforeRun()</code> acquires a <code class="inline">workspace:&lt;projectId&gt;:&lt;key&gt;</code> claim (a denied claim throws <code class="inline">WorkspaceError</code> with reason <code class="inline">in_use</code>) and <code class="inline">afterRun()</code> always releases it in <code class="inline">finally</code>; <code class="inline">remove()</code> drops the record on <code class="inline">removed: true</code> or <code class="inline">missing</code> and retains it on refusal. <code class="inline">bindSession()</code>, <code class="inline">unbindSession()</code>, and <code class="inline">moveSession()</code> update the attached SessionService <code class="inline">workspaceId</code> first and then the registry record (errors propagate without rollback; retry is idempotent).</div>
+                            <div><code class="inline">refresh()</code> reconciles records against the filesystem (and <code class="inline">git worktree list</code> for <code class="inline">git-worktree</code>) without adopting unregistered directories or worktrees; invalid identity/path records are marked <code class="inline">failed</code> with <code class="inline">workspace:path_rejected</code> reason <code class="inline">record_identity_invalid</code>, and only missing paths are dropped (the git union keeps paths listed by either source). Stores with no changes are not rewritten. <code class="inline">recover()</code> releases its own in-memory claims, reclaims stale <code class="inline">workspace:&lt;projectId&gt;:</code> entries allowed by the claim store, then runs <code class="inline">cleanupOrphans()</code>, which calls <code class="inline">manager.prune()</code> first — no stale-marker TTL is added.</div>
+                            <div><code class="inline">ChatSessionBuilder.withWorkspaceRegistry({ registry })</code> attaches a registry independently of <code class="inline">withWorkspace()</code>. <code class="inline">configureWorkspace()</code> stays synchronous but requires a non-empty session id and starts <code class="inline">bindSession({ workspace, sessionId })</code>, storing its promise on <code class="inline">_workspaceBinding</code>. <code class="inline">runSession()</code>, <code class="inline">runSessionOnce()</code>, and <code class="inline">runSessionStreamed()</code> await that binding at the start, so a binding failure surfaces as the original <code class="inline">WorkspaceError</code>/<code class="inline">ConfigurationError</code> before lease or engine work. A successful binding persists after the run until the host calls <code class="inline">unbindSession()</code>/<code class="inline">moveSession()</code>; a rejected binding is not cleared, and a later <code class="inline">withWorkspace()</code> starts a new binding. <code class="inline">createOrchestration({ workspaceRegistry })</code> wraps the policy-built manager (or honors a direct <code class="inline">workspace</code>) and forwards the option to <code class="inline">createEngineRunner</code>; the scheduler's <code class="inline">runAttempt</code> binds <code class="inline">entry.threadId</code> after <code class="inline">ensure</code> and before <code class="inline">beforeRun</code>. Accepted <code class="inline">workspaceRegistry</code> shapes are a boolean, <code class="inline">null</code>, or <code class="inline">{ dir?, claimStore? }</code>; when both top-level and <code class="inline">runner.workspaceRegistry</code> are supplied they must be strictly equal (<code class="inline">workspaceRegistry_conflict</code>).</div>
+                        </div>
+                    </div>
+                    <div class="api-card" id="rea-engine-adoption">
+                        <h3 class="font-bold text-[var(--text-primary)] !mt-0">REA Engine Adoption and Checkpoints (Phase 5)</h3>
+                        <div class="space-y-4 mt-3 text-sm text-[var(--text-secondary)]">
+                            <div>Every remaining engine (<code class="inline">WorkflowExecutor</code>, <code class="inline">StateMachine</code>, <code class="inline">DiscussionSession</code>, <code class="inline">AgentLauncher</code>, memory distillation, and planner/structured-call retries) records the additive REA kernel run/records/decisions alongside its existing behavior; public APIs, events, legacy errors, and checkpoints remain unchanged. <code class="inline">EVENTS.REA</code> stays at 12 names (314 event leaves) with no new limits, dependencies, root exports, or subpaths.</div>
+                            <div>Engine options accept <code class="inline">rea: { trajectoryStore?, trajectoryDir?, completionPolicy?, verifiers? }</code>; validation errors use <code class="inline">ConfigurationError</code> options <code class="inline">rea</code>, <code class="inline">trajectoryStore</code>, <code class="inline">trajectoryDir</code>, <code class="inline">completionPolicy</code>, or <code class="inline">verifiers</code>. Without explicit policy, <code class="inline">verified_required</code> is derived when a contract/verifiers exist, otherwise <code class="inline">allow_unverified</code>. Adopted engines map a passed engine verification/completion gate (or successful completion with no gate) to a verified stop (<code class="inline">done/completed</code>), failed explicit verification to <code class="inline">failed/verification</code>, and budget/abort/structural/no-progress/error to their canonical stop reasons while preserving legacy error objects; chat adapter behavior is unchanged.</div>
+                            <div>Each engine creates its kernel run on its existing <code class="inline">RunContext</code> (<code class="inline">runId</code>/<code class="inline">parentRunId</code>); a scheduler attempt's engine run therefore has <code class="inline">parentRunId === entry.runContext.runId</code>. There is no kernel hydrate/resume API: checkpoints persist optional <code class="inline">reaRunId</code> provenance only (serialized only when non-null for legacy shape compatibility), and resumed executions start fresh runs. <code class="inline">TaskState</code> and <code class="inline">StateMachine</code> save/load accept the optional field without bumping payload versions.</div>
+                            <div><code class="inline">DiscussionSession.save()</code> returns a versioned JSON string <code class="inline">{ version: 1, agentNames, objective, turn, round, lastTurn, ledger, summaryCache: [], prunedCount, prunedCap, prunedSummary, ledgerPruneMode, stopRequested, usageTokens, usageUsd, agentContext, journal, reaRunId }</code> excluding live clients/agents/tools/timers/promises; <code class="inline">static load({ json, options, agents })</code> parses strictly, requires ordered saved agent names to match added agents unless <code class="inline">allowAgentMismatch</code>, restores state silently, restores <code class="inline">agentContext</code> via <code class="inline">AgentContext.fromJSON</code>, and merges saved journal entries into a provided <code class="inline">options.journal</code> (DONE wins). Malformed JSON/version/shape/types/mismatch/journal errors throw <code class="inline">ConfigurationError</code> option <code class="inline">discussion_checkpoint</code>. <code class="inline">CHECKPOINT_KIND.DISCUSSION = 'discussion'</code> stores the raw payload string via <code class="inline">restoreCheckpoint</code>. Runtime options such as <code class="inline">maxLedgerEntries</code>/<code class="inline">ledgerSummarize</code> are supplied to <code class="inline">load</code>, not serialized; <code class="inline">summaryCache</code> is restored empty (pure optimization).</div>
+                            <div><code class="inline">createEngineRunner</code> accepts <code class="inline">reaTrajectoryStore</code>, <code class="inline">reaCompletionPolicy</code>, <code class="inline">teamService</code>, and <code class="inline">discussionResume</code> (default <code class="inline">false</code>, validated boolean with <code class="inline">discussionResume_engine</code> for non-discussion engines and <code class="inline">discussion_resume_unavailable</code> when a store or <code class="inline">resume: true</code> is missing; existing <code class="inline">discussion_no_resume</code> remains for default non-opt-in discussion resume). With <code class="inline">discussionResume: true</code> and a store, <code class="inline">runDiscussion</code> resolves agents first, loads <code class="inline">store.load(threadId)</code> + <code class="inline">restoreCheckpoint(DISCUSSION)</code> + <code class="inline">DiscussionSession.load</code> on resume (corrupt/mismatched checkpoints fail the attempt), merges the journal sibling, saves checkpoints after settled turns and in <code class="inline">finally</code> (durability failures follow the DAG/SM W2C-1 pattern), and performs no checkpoint writes when not opted in. Optional <code class="inline">teamService</code> settles a report/usage non-fatally when a lead resolves. <code class="inline">createOrchestration</code> accepts the same top-level options and rejects mismatched <code class="inline">runner</code> duplicates with <code class="inline">reaTrajectoryStore_conflict</code>, <code class="inline">reaCompletionPolicy_conflict</code>, or <code class="inline">teamService_conflict</code>.</div>
+                            <div><code class="inline">AgentLauncher</code> accepts <code class="inline">rea</code>, <code class="inline">withRea()</code>/<code class="inline">getLastReaRun()</code>, and optional <code class="inline">signal</code> on <code class="inline">processInput</code>; only non-command turns create a kernel run (per-iteration action/observation, verified stop, <code class="inline">maxIterations</code> mapped to structural <code class="inline">max_turns</code> while preserving the warning/return, abort/error failure records while rethrowing). Memory hooks accept optional <code class="inline">reaRun</code> on <code class="inline">maybeDistill</code>/<code class="inline">fireAndForgetDistill</code>, record <code class="inline">memory.updated</code> scheduled/error without changing non-fatal behavior or duplicating the chat scheduled record, and <code class="inline">stepAgentic</code> forwards <code class="inline">reaRun</code>. <code class="inline">structuredLlmCall</code>/<code class="inline">WorkflowPlanner</code>/<code class="inline">StateMachine.plan</code> record retry reflections when given a <code class="inline">reaRun</code> without changing caps or errors.</div>
+                        </div>
+                    </div>
                 </section>
             </div>
 
@@ -3851,7 +4434,7 @@ client.session(model)
                 <div class="flex items-center gap-2">
                     <img src="merci-sdk-logo.png" alt="Merci SDK Logo" class="h-6 w-9 object-contain">
                     <span class="font-bold text-sm text-[var(--text-primary)]">Merci SDK</span>
-                    <span class="text-xs font-mono text-[var(--text-secondary)]">v0.30.0</span>
+                    <span class="text-xs font-mono text-[var(--text-secondary)]">v0.31.0</span>
                 </div>
                 <p class="text-xs text-[var(--text-secondary)]">© 2026 Lukáš Michna (Mobeetle) · Apache-2.0</p>
                 <nav class="flex items-center gap-4 text-xs font-semibold text-[var(--text-secondary)]">

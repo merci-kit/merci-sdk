@@ -1,14 +1,14 @@
 <!-- GENERATED FILE — do not edit by hand. Run `pnpm build:structure` to regenerate. -->
 
-# Merci SDK v0.30.0 — Library Structure & Symbols
+# Merci SDK v0.31.0 — Library Structure & Symbols
 
 > Structural reference: the `lib/` file tree and the symbols each module exports.
 > Generated from the current source by `scripts/build-structure.mjs`.
 
-- **Version:** 0.30.0
-- **Files:** 250 `.mjs`
-- **Exports:** 1294 declared, 527 re-exported
-- **Types:** 711 `@typedef`s
+- **Version:** 0.31.0
+- **Files:** 269 `.mjs`
+- **Exports:** 1359 declared, 602 re-exported
+- **Types:** 805 `@typedef`s
 
 `Kind` is one of `class`, `error class`, `function`, `const`, `default`, `barrel` or a resolved `re-export`. `↩` marks a symbol re-exported from another module.
 
@@ -28,6 +28,9 @@
 | `merci-sdk/evals` | `./lib/agentic/evals.mjs` |
 | `merci-sdk/cassette` | `./lib/support/cassette.mjs` |
 | `merci-sdk/sessions` | `./lib/agentic/sessions.mjs` |
+| `merci-sdk/rea` | `./lib/agentic/rea/index.mjs` |
+| `merci-sdk/session-service` | `./lib/agentic/session-service.mjs` |
+| `merci-sdk/team` | `./lib/agentic/team/index.mjs` |
 | `merci-sdk/inbox` | `./lib/agentic/inbox-store.mjs` |
 | `merci-sdk/otel` | `./lib/support/otel-exporter.mjs` |
 | `merci-sdk/workspace` | `./lib/agentic/workspace/index.mjs` |
@@ -148,6 +151,16 @@ lib/
 │   │   ├── planner.mjs — WorkflowPlanner — LLM DAG plan/replan.
 │   │   └── task-state.mjs — TaskState — the serializable cross-stage carrier for a DAG run.
 │   ├── pooled-client.mjs — A client view that attaches a scheduler attempt's ledger to the sessions an engine creates.
+│   ├── rea/
+│   │   ├── approval.mjs — Approval request/response helpers over trajectory records.
+│   │   ├── budget.mjs — Budget handle adapter over an existing loop budget controller.
+│   │   ├── chat-adapter.mjs — Chat-loop integration helpers + legacy finishReason/status mapping.
+│   │   ├── controller.mjs — REA run controller: phases, records, verification, approvals, decisions, outcome, events, persistence.
+│   │   ├── index.mjs — Public REA kernel surface (`merci-sdk/rea`).
+│   │   ├── records.mjs — Canonical REA kernel constants and record factories.
+│   │   ├── stop-policy.mjs — Pure REA stop-precedence policy.
+│   │   ├── trajectory.mjs — RunTrajectoryStore contract with atomic file and in-memory stores.
+│   │   └── verification.mjs — Verifier interface and contract/deliverable adapters.
 │   ├── scheduler/
 │   │   ├── attempt-store.mjs — Attempt stores: the counters and park state a restart must not lose.
 │   │   ├── claims.mjs — Claim stores: the in-process map and the O_EXCL claim file.
@@ -171,6 +184,7 @@ lib/
 │   │       ├── records.mjs — The list/refresh asymmetry shared by every work source.
 │   │       └── todos.mjs — Work source over the SDK's own todo store.
 │   ├── session-policy.mjs — Shared session-policy carrier.
+│   ├── session-service.mjs — SessionService — durable session identity registry, checkpoints and execution leases.
 │   ├── sessions.mjs — SessionStore — durable conversation checkpoints.
 │   ├── spawn-registry.mjs — The spawn registry (wave 6 / SP1).
 │   ├── state-machine/ — State machine context and execution engine
@@ -182,6 +196,12 @@ lib/
 │   │   └── machine.mjs — `save()`'s payload tag; an absent tag is legacy v1 and still loads.
 │   ├── step.mjs — step — the atomic, engine-agnostic agentic step primitive.
 │   ├── task.mjs — Subagent delegation (task tool).
+│   ├── team/
+│   │   ├── index.mjs — Public Team surface (`merci-sdk/team`).
+│   │   ├── lifecycle.mjs — Async spawn/session/team lifecycle helpers.
+│   │   ├── records.mjs — Canonical team record constants and normalizer.
+│   │   ├── service.mjs — TeamService — mechanism-only lead/worker aggregate.
+│   │   └── store.mjs — TeamStore contract with atomic file and in-memory stores.
 │   ├── thread-ids.mjs — The one thread-id rule shared by the scheduler, the workspace, the engine runner, and spawns.
 │   ├── todos/ — Todo component
 │   │   └── component.mjs
@@ -209,6 +229,9 @@ lib/
 │       ├── keys.mjs — Deterministic workspace keys for per-item workspace directories.
 │       ├── manager.mjs — Per-item workspace lifecycle: `directory` and `git-worktree`.
 │       ├── paths.mjs — Workspace path containment: the root resolver and the guards that keep every workspace path inside it.
+│       ├── project-id.mjs — Canonical project identity for workspace registry scoping.
+│       ├── registry-store.mjs — Workspace registry store: revisioned per-project envelopes on disk or in memory.
+│       ├── registry.mjs — Durable workspace registry layer over `WorkspaceManager` (Phase 4).
 │       └── toolbox.mjs — Bind the built-in context, shell, and artifact tools to one workspace.
 ├── backends/ — Provider clients and public backend entrypoints
 │   ├── aai.mjs — Merci SDK 0.7.2 AAI (Anthropic AI) Anthropic endpoint logic inspired by @anthropic-ai/sdk (Apache-2.0): https: …
@@ -306,6 +329,7 @@ lib/
 │   ├── redact.mjs — The two redaction helpers every sink shares.
 │   ├── retry-policy.mjs — Pluggable retry policies for SDK API calls.
 │   ├── run-command.mjs — Bounded child-process runner for the tools layer.
+│   ├── store-id.mjs — Safe, deterministic file names for new file-per-entity stores.
 │   ├── stream-timeout.mjs — Pluggable stream timeout policies.
 │   ├── utils.mjs — Shared SDK support helpers.
 │   ├── validation.mjs — validation — the shape predicates and the named-string assertion.
@@ -333,10 +357,10 @@ lib/
 | `core` | 35 | 219 | 4 | 31 | Foundation: constant tables, typed errors, events, prompt text, loadable component base |
 | `messaging` | 6 | 40 | 14 | 26 | Unified message model, factories and per-backend history normalizers |
 | `backends` | 24 | 67 | 1 | 45 | Provider clients (OAI, GAI, AAI) and their protocol adapters |
-| `support` | 23 | 111 | 1 | 37 | Cross-cutting utilities: retry, timeouts, JSON, logger, limits |
+| `support` | 24 | 112 | 1 | 37 | Cross-cutting utilities: retry, timeouts, JSON, logger, limits |
 | `tools` | 13 | 52 | 37 | 41 | Tool system: execution, MCP client/server, A2A, shell, skills, context tools |
-| `agentic` | 148 | 800 | 250 | 528 | Orchestration: sessions, loops, planning, memory, state machine, web components |
-| `root` | 1 | 5 | 220 | 3 | Public barrel that defines the package entry surface (lib/index.mjs) |
+| `agentic` | 166 | 864 | 291 | 622 | Orchestration: sessions, loops, planning, memory, state machine, web components |
+| `root` | 1 | 5 | 254 | 3 | Public barrel that defines the package entry surface (lib/index.mjs) |
 
 ## 4. Symbols by area
 
@@ -474,7 +498,7 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `RUNTIME_LIMITS` | const | `const RUNTIME_LIMITS = Object.freeze({ scheduler_poll_interval_ms: defineLimit({ en …` |  |
+| `RUNTIME_LIMITS` | const | `const RUNTIME_LIMITS = Object.freeze({ session_lease_stale_ms: defineLimit({ env: ' …` |  |
 
 #### `lib/core/constants/limits/tools.mjs` — Shell, read/grep, skill, MCP and A2A tool limits.
 
@@ -1199,6 +1223,12 @@ lib/
 | `runCommand` | function | `function runCommand({ command, args = [], signal = null, timeoutMs = 0, maxBuffer = LIMITS.run_command_max_buffer_bytes, spawn = nodeSpawn, cwd, env = null, inheritEnv = false })` | Always resolves with `{ code, stdout, stderr }` — even on non-zero exit — plus `truncated` when the `maxBuffer` cap fired. |
 | `runPipeline` | function | `function runPipeline({ stages = [], signal = null, timeoutMs = 0, maxBuffer = LIMITS.run_command_max_buffer_bytes, spawn = nodeSpawn, cwd, env = null, inheritEnv = false })` | Run stages connected through stdout → stdin, like a shell pipeline but with no shell: every stage is an argv array, so `\|`, `>` and `$()` still never reach a process. |
 
+#### `lib/support/store-id.mjs` — Safe, deterministic file names for new file-per-entity stores.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `storeFileNameFor` | function | `function storeFileNameFor({ id, kind = 'item' } = {})` | Safe deterministic file name for a new file-per-entity store. |
+
 #### `lib/support/stream-timeout.mjs` — Pluggable stream timeout policies.
 
 | Symbol | Kind | Signature / Source | Summary |
@@ -1284,7 +1314,7 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `createA2AServer` | function | `function createA2AServer({ name = 'merci-sdk', description = 'Merci SDK agent exposed over the Agent-to-Agent protocol.', version = SDK_VERSION, skills = [], documentationUrl = undefined, provider = undefined, inputModes = ['text/plain'], outputModes = ['text/plain'], now = () => Date.now(), maxTerminalTasks = LIMITS.a2a_terminal_tasks_max, taskRetentionMs = LIMITS.a2a_task_retention_ms } = {})` | Creates an A2A server exposing the given skills. |
+| `createA2AServer` | function | `function createA2AServer({ name = 'merci-sdk', description = 'Merci SDK agent exposed over the Agent-to-Agent protocol.', version = SDK_VERSION, skills = [], documentationUrl = undefined, provider = undefined, inputModes = ['text/plain'], outputModes = ['text/plain'], now = () => Date.now(), maxTerminalTasks = LIMITS.a2a_terminal_tasks_max, taskRetentionMs = LIMITS.a2a_task_retention_ms, sessionService = null, trajectoryStore = null } = {})` | Creates an A2A server exposing the given skills. |
 | `A2A_RESPONSE_HEADERS` | const | `const A2A_RESPONSE_HEADERS = Object.freeze({ 'Content-Type': A2A_CONTENT_TYPE, [A2A_VERSI …` | The headers an A2A JSON-RPC endpoint must answer with. |
 | `A2A_STREAM_RESPONSE_HEADERS` | const | `const A2A_STREAM_RESPONSE_HEADERS = Object.freeze({ ...A2A_SSE_HEADERS, [A2A_VERSION_HEADER]: A2 …` | The headers an A2A streaming endpoint must answer with. |
 | `createA2AHttpHandler` | function | `function createA2AHttpHandler({ server, path = '/a2a', cardPath = WELL_KNOWN_AGENT_CARD_PATH, allowedHosts, allowAnyHost = false, authorize = null } = /** @type {{server: ReturnType<typeof createA2AServer>, path?: string, cardPath?: string, allowedHosts?: string[], allowAnyHost?: boolean, authorize?: ((arg0: { req: import('node:http').IncomingMessage }) => unknown\|Promise<unknown>)\|null}} */ ({}))` | Mounts an A2A server on a `node:http` server. |
@@ -1369,7 +1399,7 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `createMcpServer` | function | `async function createMcpServer({ name = 'merci-sdk', version = SDK_VERSION, tools, root, resources = [], prompts = [], mcpProtocolVersion = 'legacy', legacy = 'serve', taskStore = null, journal = null, approval = null, runContext = null } = {})` | Creates an MCP stdio server exposing the given tools, connected to stdin/stdout. |
+| `createMcpServer` | function | `async function createMcpServer({ name = 'merci-sdk', version = SDK_VERSION, tools, root, resources = [], prompts = [], mcpProtocolVersion = 'legacy', legacy = 'serve', taskStore = null, journal = null, approval = null, runContext = null, sessionService = null, trajectoryStore = null } = {})` | Creates an MCP stdio server exposing the given tools, connected to stdin/stdout. |
 | `createMcpHttpHandler` | function | `async function createMcpHttpHandler(options = {})` | Creates an MCP server over the Streamable HTTP transport and returns a `node:http` request handler that serves it. |
 
 #### `lib/tools/mcp-task-store.mjs` — The task store behind the legacy MCP Tasks interop.
@@ -1428,7 +1458,7 @@ lib/
 | `ACP_AGENT_VERSION` | const | `const ACP_AGENT_VERSION = SDK_VERSION` | merci version advertised in the ACP initialize handshake. |
 | `ACP_STOP_REASONS` | const | `const ACP_STOP_REASONS = Object.freeze({ END_TURN: 'end_turn', MAX_TOKENS: 'max_token …` | The ACP prompt stop reasons. |
 | `permissionAllowed` | function | `function permissionAllowed({ response, options = [] } = {})` | Decides whether an ACP `session/request_permission` response grants the permission. |
-| `createAcpAgent` | function | `function createAcpAgent({ session, createSession = null, name = 'merci-sdk', version = ACP_AGENT_VERSION, onTurnContext = null } = {})` | Wraps a merci ChatSession as an ACP agent app. |
+| `createAcpAgent` | function | `function createAcpAgent({ session, createSession = null, name = 'merci-sdk', version = ACP_AGENT_VERSION, onTurnContext = null, sessionService = null, trajectoryStore = null, loadSession = false } = {})` | Wraps a merci ChatSession as an ACP agent app. |
 
 #### `lib/agentic/agent-context.mjs` — Typed context envelope threaded through agentic runs.
 
@@ -1529,8 +1559,8 @@ lib/
 | `forwardToolEvents` | function | `function forwardToolEvents({ emit, textEvent, thoughtEvent, toolStartEvent, toolEndEvent, thoughtSignatureEvent, makePayload })` | Forwards stream events plus tool lifecycle events (`tool_call_start`, `tool_call_end`) emitted around `executeTools`. |
 | `runCriteriaChecks` | function | `async function runCriteriaChecks({ ctx, criteria = [], judge = null, judgeOnPass = false, signal = null })` | Used by the executor's per-node verify and the StateMachine's completion gate. |
 | `runDueSteps` | function | `async function runDueSteps({ steps })` | Runs the steps that are due and returns one settled result per step, in input order. |
-| `fireAndForgetDistill` | function | `function fireAndForgetDistill({ session, messages = [], distillOptions = {} } = {})` | Triggers asynchronous memory distillation without propagating rejections to the caller: errors are logged via the SDK logger, a `memory:distill:error` event is emitted on the session's emitter, and the error is stored on `MemoryManager.lastDistillError`. |
-| `maybeDistill` | function | `function maybeDistill({ session, messages = [], signal, runContext } = {})` | Fires the memory sync exactly when the manager says these messages should be distilled. |
+| `fireAndForgetDistill` | function | `function fireAndForgetDistill({ session, messages = [], distillOptions = {}, reaRun = null } = {})` | Triggers asynchronous memory distillation without propagating rejections to the caller: errors are logged via the SDK logger, a `memory:distill:error` event is emitted on the session's emitter, and the error is stored on `MemoryManager.lastDistillError`. |
+| `maybeDistill` | function | `function maybeDistill({ session, messages = [], signal, runContext, reaRun = null, recordScheduled = true } = {})` | Fires the memory sync exactly when the manager says these messages should be distilled. |
 | `applyGuardrail` | function | `async function applyGuardrail({ guardrails, session, phase, text })` | Runs one side of the conversation past the guardrails. |
 | `validateDeliverable` | function | `async function validateDeliverable({ session, content, onEvent, correctionPrefix = DEFAULT_SCHEMA_CORRECTION_PREFIX })` | Validates a final assistant deliverable against `session._outputSchema` when configured, emitting `EVENTS.STEP.SCHEMA_VALIDATION_FAILED` and building a corrective prompt on failure. |
 | `streamedCharsByError` | const | `const streamedCharsByError = new WeakMap()` | The characters a step streamed before it threw, carried outside the error object: a caller's error may be frozen or non-extensible, and annotating it must never turn into a TypeError inside the failure path. |
@@ -1675,6 +1705,7 @@ lib/
 | `canDelegate` | function | `function canDelegate({ session })` | True when at least one registered profile could accept a delegation from this session. |
 | `registerCapabilityTools` | function | `function registerCapabilityTools({ session, capId, tools })` | Registers or clears the tool list owned by a capability. |
 | `attachWebCap` | function | `function attachWebCap({ session, capability, toolName, legNoun, param, resolveMode, cfg, injected, existing, make, toTool, store, noNativeWire = false })` | Normalizes a web capability config, downgrades native modes when unsupported, binds forced tool choice, stores the component, announces the capability, and registers or clears its tool leg. |
+| `bindWorkspaceRegistry` | function | `function bindWorkspaceRegistry({ session, workspace })` | Starts the registry binding for `workspace` on `session`. |
 | `configureWorkspace` | function | `function configureWorkspace({ session, options })` | Binds workspace context, shell, and artifact tools onto the session. |
 | `configureTaskAgents` | function | `function configureTaskAgents({ session, agents = [], options = {} })` | Registers task-agent profiles on the session. |
 | `configureMemory` | function | `function configureMemory({ session, provider, options = {}, admissionGate = undefined })` | Wires memory manager, memory engine, component, and memory capability tools. |
@@ -1881,7 +1912,7 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `runEvals` | function | `async function runEvals({ cases, makeSession, scorers = [], concurrency = LIMITS.evals_concurrency, signal = null })` | Runs a suite: every case on a fresh session, every scorer on every run. |
+| `runEvals` | function | `async function runEvals({ cases, makeSession, scorers = [], concurrency = LIMITS.evals_concurrency, signal = null, rea = null })` | Runs a suite: every case on a fresh session, every scorer on every run. |
 | `EVAL_SCORERS` | const | `const EVAL_SCORERS = Object.freeze({ /** @returns {EvalScorer} */ outputMatches: …` | The built-in scorers. |
 
 #### `lib/agentic/guardrails.mjs` — Guardrails — the input/output tripwire.
@@ -2353,7 +2384,7 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
-| `createOperatorHttpHandler` | function | `function createOperatorHttpHandler({ getSnapshot, getPolicySnapshot = null, refresh = null, recentEvents = null, basePath = '/api/v1', statusPath = '/', allowedHosts = ['localhost', '127.0.0.1', '::1'], allowAnyHost = false, maxBodyBytes = LIMITS.operator_max_body_bytes, recentEventsLimit = LIMITS.operator_recent_events_limit, statusMaxRows = LIMITS.operator_status_max_rows, now = Date.now } = /** @type {never} */ ({}))` | Create a `(req, res) => Promise<void>` operator handler (§3.3). |
+| `createOperatorHttpHandler` | function | `function createOperatorHttpHandler({ getSnapshot, getPolicySnapshot = null, getReaSnapshot = null, refresh = null, recentEvents = null, basePath = '/api/v1', statusPath = '/', allowedHosts = ['localhost', '127.0.0.1', '::1'], allowAnyHost = false, maxBodyBytes = LIMITS.operator_max_body_bytes, recentEventsLimit = LIMITS.operator_recent_events_limit, statusMaxRows = LIMITS.operator_status_max_rows, now = Date.now } = /** @type {never} */ ({}))` | Create a `(req, res) => Promise<void>` operator handler (§3.3). |
 
 #### `lib/agentic/operator/index.mjs` — Public surface of the operator API modules.
 
@@ -2387,6 +2418,17 @@ lib/
 | `toIso` | function | `function toIso(value)` | Parse an epoch-ms number, a `Date`, or a date string into an ISO 8601 string. |
 | `toStateResponse` | function | `function toStateResponse({ snapshot, policy = null, now = Date.now } = {})` | The state response (§3.4). |
 | `toItemResponse` | function | `function toItemResponse({ snapshot, id, now = Date.now, events = null, eventsLimit = LIMITS.operator_recent_events_limit } = {})` | One item's detail (§3.4). |
+| `normalizeReaSnapshot` | function | `function normalizeReaSnapshot(value)` | Validate and normalize a raw `getReaSnapshot` value (P6-2). |
+| `toReaSession` | function | `function toReaSession(session)` | Project one session record through the exact allowlist. |
+| `toReaLoopRecord` | function | `function toReaLoopRecord(record)` | Project one loop record through the scalar allowlist; all payload content is omitted. |
+| `toReaRun` | function | `function toReaRun(run)` | Project one run snapshot through the exact allowlist. |
+| `toReaWorkspace` | function | `function toReaWorkspace(workspace)` | Project one workspace record through the exact allowlist. |
+| `toReaTeam` | function | `function toReaTeam(team)` | Project one team record through the exact allowlist; `version` and `extensions` never reach the operator API. |
+| `toReaSessionsResponse` | function | `function toReaSessionsResponse({ snapshot, now = Date.now } = {})` |  |
+| `toReaSessionResponse` | function | `function toReaSessionResponse({ snapshot, id, now = Date.now } = {})` |  |
+| `toReaRunResponse` | function | `function toReaRunResponse({ snapshot, id, now = Date.now } = {})` |  |
+| `toReaWorkspacesResponse` | function | `function toReaWorkspacesResponse({ snapshot, now = Date.now } = {})` |  |
+| `toReaTeamResponse` | function | `function toReaTeamResponse({ snapshot, id, now = Date.now } = {})` |  |
 
 #### `lib/agentic/orchestration/facade.mjs` — `createOrchestration`: the composition root for the coordination layer.
 
@@ -2524,7 +2566,7 @@ lib/
 | `lastArtifact` | function | `function lastArtifact({ node })` | Extracts the last non-empty assistant text from a step's message history so a failed attempt retains its partial artifact (D14). |
 | `failedOutputs` | function | `function failedOutputs({ host, nodes })` | Collects the recorded output entries for a list of failed step nodes. |
 | `markHitlGated` | function | `function markHitlGated({ node })` | Marks a step as rejected at a HITL gate so the self-healing replanner does not override an operator rejection. |
-| `executeUnlocked` | function | `async function executeUnlocked({ host, userGoal, planner = null, evaluator = null, context = {}, objectiveOptions = {}, bindUsage = null, recordTokens = null })` | Core DAG execution loop invoked under the executor's in-flight lock and RunContext phase wrapper. |
+| `executeUnlocked` | function | `async function executeUnlocked(args)` | Core DAG execution loop invoked under the executor's in-flight lock and RunContext phase wrapper. |
 
 #### `lib/agentic/planning/executor-plan.mjs` — Plan-lifecycle cluster of WorkflowExecutor.
 
@@ -2539,7 +2581,7 @@ lib/
 | `planProgress` | function | `function planProgress({ host })` | Where the run actually is — the part the per-step evaluator never sees. |
 | `assertPatchIsValid` | function | `function assertPatchIsValid({ host, steps })` | A patch must leave a runnable DAG before it is installed. |
 | `evaluatePlan` | function | `async function evaluatePlan({ host, trigger = 'wave' })` | The plan gate (PL2b). |
-| `applyEvaluatorPatch` | function | `function applyEvaluatorPatch({ host, result, trigger })` | Applies a plan evaluator's patch through the same machinery as any plan (historical retention, fingerprint invalidation, dangling rejection). |
+| `applyEvaluatorPatch` | function | `async function applyEvaluatorPatch({ host, result, trigger })` | Applies a plan evaluator's patch through the same machinery as any plan (historical retention, fingerprint invalidation, dangling rejection). |
 | `planSnapshot` | function | `function planSnapshot({ host })` |  |
 | `assertNoDanglingDependencies` | function | `function assertNoDanglingDependencies({ host, steps })` | Rejects a plan whose dependency names nothing. |
 | `validateReplanSteps` | function | `function validateReplanSteps({ host, steps, rejectedId = null })` | Validates a replanned step list: dependencies resolve, `replaces` declarations are sound, and template refs name an ancestor. |
@@ -2661,7 +2703,7 @@ lib/
 | `describeParseFailure` | function | `function describeParseFailure({ parsed })` |  |
 | `normalizePlanSteps` | function | `function normalizePlanSteps({ steps })` |  |
 | `utilitySession` | function | `function utilitySession({ client, model, systemMessage = null, parameters = null, sessionId = null })` |  |
-| `structuredLlmCall` | function | `async function structuredLlmCall({ client, model, systemMessage, schema, prompt, label = '', schemaName = 'plan', useToolCapture, maxAttempts = LIMITS.planner_max_attempts, timeoutMs = LIMITS.structured_call_timeout_ms, sessionId, signal, onUsage = null })` | Calls the LLM and returns structured data matching `schema`. |
+| `structuredLlmCall` | function | `async function structuredLlmCall({ client, model, systemMessage, schema, prompt, label = '', schemaName = 'plan', useToolCapture, maxAttempts = LIMITS.planner_max_attempts, timeoutMs = LIMITS.structured_call_timeout_ms, sessionId, signal, onUsage = null, reaRun = null, runContext = null })` | Calls the LLM and returns structured data matching `schema`. |
 
 #### `lib/agentic/planning/planner.mjs` — WorkflowPlanner — LLM DAG plan/replan.
 
@@ -2684,6 +2726,105 @@ lib/
 | `pooledClient` | function | `function pooledClient({ client, pool })` | A client view whose sessions join the attempt ledger. |
 | `releaseAttemptLedger` | function | `function releaseAttemptLedger({ pool })` | Detaches this attempt's ledger from the sessions it attached and clears the parent links of the owner ledgers it borrowed the report from. |
 | `detachSessionPool` | function | `function detachSessionPool({ session, preserveLink = true })` | Detaches `session` from its pool's `attached` / `children` tracking lists on spawn settle or retention eviction so long-lived parents do not leak closed child sessions. |
+
+#### `lib/agentic/rea/approval.mjs` — Approval request/response helpers over trajectory records.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `createApprovalRequest` | function | `function createApprovalRequest({ run, kind, payload = null, timeoutMs = null, idFactory = randomUUID, now = Date.now } = {})` | Creates a pending approval request tied to a run. |
+| `findPendingApprovals` | function | `function findPendingApprovals({ records = [], runId = null } = {})` | Replays trajectory records and returns unresolved approval requests. |
+| `resolveApprovalRecord` | function | `function resolveApprovalRecord({ request, approved, resolution = null, now = Date.now } = {})` | Builds the resolved approval payload from a pending request. |
+
+#### `lib/agentic/rea/budget.mjs` — Budget handle adapter over an existing loop budget controller.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `createLoopBudgetHandle` | function | `function createLoopBudgetHandle({ controller, run = null, onStop = null } = {})` | Wraps a loop budget controller. |
+
+#### `lib/agentic/rea/chat-adapter.mjs` — Chat-loop integration helpers + legacy finishReason/status mapping.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `chatIntentFromMessages` | function | `function chatIntentFromMessages({ messages = [], intent = undefined } = {})` | Derive a chat intent from messages unless an explicit intent is supplied. |
+| `createChatReaRun` | function | `function createChatReaRun({ session, opts = {}, runCtx, runState = null, runUsage = null })` | Create the REA controller for one chat run. |
+| `finishChatRun` | function | `async function finishChatRun({ reaRun, finishReason, runState, deliverable, verification = null, session = null, elapsedMs = null, maxElapsedMs = null, messages = [] })` | Finalize a successful chat run through the kernel. |
+| `legacyFinishReasonFor` | function | `function legacyFinishReasonFor({ decision, finishReason = null } = {})` | Map a canonical decision back to the legacy finishReason vocabulary. |
+| `throwForReaStop` | function | `function throwForReaStop({ decision, errorFactory = null } = {})` | Throw only for hard stop reasons produced by the kernel. |
+| `normalizeEngineReaOptions` | function | `function normalizeEngineReaOptions({ rea = null } = {})` | Validate and normalize the `rea` option accepted by adopted engines. |
+| `resolveEngineReaRunOptions` | function | `function resolveEngineReaRunOptions({ rea = null, contract = null, objective = '', intent = null, limits = null, signal = null, runContext = null, emitter = null, session = null, lease = null, sessionId = null, threadId = null, leadId = null, workspaceId = null, extra = null } = {})` | Build `createReaRun` options for an engine-owned kernel run. |
+| `recordEngineReaFailure` | function | `async function recordEngineReaFailure({ reaRun = null, error, classification = null, verificationFailed = false, humanStopped = false } = {})` | Record a terminal failure on an engine-owned REA run, best-effort. |
+
+#### `lib/agentic/rea/controller.mjs` — REA run controller: phases, records, verification, approvals, decisions, outcome, events, persistence.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `createReaRun` | function | `function createReaRun(options = {})` | Create a REA run controller. |
+
+#### `lib/agentic/rea/index.mjs` — Public REA kernel surface (`merci-sdk/rea`).
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `storeFileNameFor` | function | ↩ `lib/support/store-id.mjs` | Safe deterministic file name for a new file-per-entity store. |
+| `REA_PHASE` | const | ↩ `lib/agentic/rea/records.mjs` |  |
+| `REA_RECORD_TYPE` | const | ↩ `lib/agentic/rea/records.mjs` |  |
+| `REA_RUN_STATUS` | const | ↩ `lib/agentic/rea/records.mjs` |  |
+| `REA_STOP_REASON` | const | ↩ `lib/agentic/rea/records.mjs` |  |
+| `REA_DECISION_KIND` | const | ↩ `lib/agentic/rea/records.mjs` |  |
+| `REA_COMPLETION_POLICY` | const | ↩ `lib/agentic/rea/records.mjs` |  |
+| `createRunState` | function | ↩ `lib/agentic/rea/records.mjs` | Creates a plain serializable RunState with every default filled. |
+| `createLoopRecord` | function | ↩ `lib/agentic/rea/records.mjs` | Builds an append-only LoopRecord correlated to the run and phase. |
+| `evaluateStop` | function | ↩ `lib/agentic/rea/stop-policy.mjs` | Evaluates the ordered REA stop policy. |
+| `runVerifiers` | function | ↩ `lib/agentic/rea/verification.mjs` | Runs verifiers sequentially and normalizes their verdicts. |
+| `createContractVerifier` | function | ↩ `lib/agentic/rea/verification.mjs` | Wraps a completion contract (`{ criteria, judge }`) around runCriteriaChecks. |
+| `createDeliverableVerifier` | function | ↩ `lib/agentic/rea/verification.mjs` | Wraps validateDeliverable for the session's `_outputSchema`. |
+| `createApprovalRequest` | function | ↩ `lib/agentic/rea/approval.mjs` | Creates a pending approval request tied to a run. |
+| `findPendingApprovals` | function | ↩ `lib/agentic/rea/approval.mjs` | Replays trajectory records and returns unresolved approval requests. |
+| `resolveApprovalRecord` | function | ↩ `lib/agentic/rea/approval.mjs` | Builds the resolved approval payload from a pending request. |
+| `LocalFileRunTrajectoryStore` | class | ↩ `lib/agentic/rea/trajectory.mjs` | File-backed trajectory store: one atomic JSON file per run. |
+| `InMemoryRunTrajectoryStore` | class | ↩ `lib/agentic/rea/trajectory.mjs` | Process-local trajectory store with the same contract and deep copies. |
+| `TRAJECTORY_STORE_VERSION` | const | ↩ `lib/agentic/rea/trajectory.mjs` | Version of the persisted trajectory payload. |
+| `createLoopBudgetHandle` | function | ↩ `lib/agentic/rea/budget.mjs` | Wraps a loop budget controller. |
+| `createReaRun` | function | ↩ `lib/agentic/rea/controller.mjs` | Create a REA run controller. |
+| `createChatReaRun` | function | ↩ `lib/agentic/rea/chat-adapter.mjs` | Create the REA controller for one chat run. |
+| `chatIntentFromMessages` | function | ↩ `lib/agentic/rea/chat-adapter.mjs` | Derive a chat intent from messages unless an explicit intent is supplied. |
+| `finishChatRun` | function | ↩ `lib/agentic/rea/chat-adapter.mjs` | Finalize a successful chat run through the kernel. |
+| `throwForReaStop` | function | ↩ `lib/agentic/rea/chat-adapter.mjs` | Throw only for hard stop reasons produced by the kernel. |
+| `legacyFinishReasonFor` | function | ↩ `lib/agentic/rea/chat-adapter.mjs` | Map a canonical decision back to the legacy finishReason vocabulary. |
+
+#### `lib/agentic/rea/records.mjs` — Canonical REA kernel constants and record factories.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `REA_PHASE` | const | `const REA_PHASE = Object.freeze({ INTENT: 'intent', REASON: 'reason', ACT: 'ac …` |  |
+| `REA_RECORD_TYPE` | const | `const REA_RECORD_TYPE = Object.freeze({ RUN_STARTED: 'run.started', INTENT_CAPTURED: …` |  |
+| `REA_RUN_STATUS` | const | `const REA_RUN_STATUS = Object.freeze({ RUNNING: 'running', DONE: 'done', UNVERIFIED …` |  |
+| `REA_STOP_REASON` | const | `const REA_STOP_REASON = Object.freeze({ HUMAN_STOP: 'human_stop', ABORTED: 'aborted' …` |  |
+| `REA_DECISION_KIND` | const | `const REA_DECISION_KIND = Object.freeze({ CONTINUE: 'continue', RETRY: 'retry', REPLAN …` |  |
+| `REA_COMPLETION_POLICY` | const | `const REA_COMPLETION_POLICY = Object.freeze({ VERIFIED_REQUIRED: 'verified_required', ALLO …` |  |
+| `createRunState` | function | `function createRunState({ runId, parentRunId = null, sessionId = null, threadId = null, ownerRunId = null, leaseId = null, leadId = null, workspaceId = null, objective = null, intent = null, plan = null, limits = null, completionPolicy = undefined, now = Date.now } = {})` | Creates a plain serializable RunState with every default filled. |
+| `createLoopRecord` | function | `function createLoopRecord({ run, type, payload = {}, phase = undefined, seq, now = Date.now } = {})` | Builds an append-only LoopRecord correlated to the run and phase. |
+
+#### `lib/agentic/rea/stop-policy.mjs` — Pure REA stop-precedence policy.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `evaluateStop` | function | `function evaluateStop({ run = {}, signals = {}, verification = null } = {})` | Evaluates the ordered REA stop policy. |
+
+#### `lib/agentic/rea/trajectory.mjs` — RunTrajectoryStore contract with atomic file and in-memory stores.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `TRAJECTORY_STORE_VERSION` | const | `const TRAJECTORY_STORE_VERSION = 1` | Version of the persisted trajectory payload. |
+| `LocalFileRunTrajectoryStore` | class | `class LocalFileRunTrajectoryStore` | File-backed trajectory store: one atomic JSON file per run. |
+| `InMemoryRunTrajectoryStore` | class | `class InMemoryRunTrajectoryStore` | Process-local trajectory store with the same contract and deep copies. |
+
+#### `lib/agentic/rea/verification.mjs` — Verifier interface and contract/deliverable adapters.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `runVerifiers` | function | `async function runVerifiers({ verifiers = [], run = {}, context = null, signal = null } = {})` | Runs verifiers sequentially and normalizes their verdicts. |
+| `createContractVerifier` | function | `function createContractVerifier({ contract = {}, name = 'contract' } = {})` | Wraps a completion contract (`{ criteria, judge }`) around runCriteriaChecks. |
+| `createDeliverableVerifier` | function | `function createDeliverableVerifier({ session = null, name = 'deliverable', correctionPrefix = undefined } = {})` | Wraps validateDeliverable for the session's `_outputSchema`. |
 
 #### `lib/agentic/scheduler/attempt-store.mjs` — Attempt stores: the counters and park state a restart must not lose.
 
@@ -2891,6 +3032,16 @@ lib/
 | `createSession` | function | `function createSession({ client, model, sessionId = null })` | Builds a session with an explicit conversation id when the client supports `sessionWithId`. |
 | `adoptSessionId` | function | `function adoptSessionId({ session, sessionId = null })` | Fallback for clients that only expose `session(model)`: keep the session fields consistent after construction. |
 
+#### `lib/agentic/session-service.mjs` — SessionService — durable session identity registry, checkpoints and execution leases.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `SESSION_ROLE` | const | `const SESSION_ROLE = Object.freeze({ SESSION: 'session', LEAD: 'lead', WORKER: 'w …` | The roles a session record may carry. |
+| `SESSION_STATUS` | const | `const SESSION_STATUS = Object.freeze({ IDLE: 'idle', RUNNING: 'running', INTERRUPTE …` | The lifecycle statuses a session record may carry. |
+| `SessionService` | class | `class SessionService` |  |
+| `createSessionService` | function | `function createSessionService(options = {})` | Creates a SessionService. |
+| `attachSessionLease` | function | `function attachSessionLease({ session, sessionService, lease } = {})` | Attaches a borrowed session-service token (and the service) to a session object for delegated/group runs. |
+
 #### `lib/agentic/sessions.mjs` — SessionStore — durable conversation checkpoints.
 
 | Symbol | Kind | Signature / Source | Summary |
@@ -2909,6 +3060,8 @@ lib/
 | `adoptSpawnIdentity` | function | `function adoptSpawnIdentity({ session, record })` | Stamps a child session with its spawn identity, so a nested spawn knows its parent and the lineage grows instead of restarting. |
 | `sumSpawnUsage` | function | `function sumSpawnUsage(list)` | Sums the numeric usage fields of every attempt. |
 | `pushAttempt` | function | `function pushAttempt({ record, session })` | Remembers an attempt's session. |
+| `spawnUsageBySession` | function | `function spawnUsageBySession({ record })` | Per-session spend for every attempt session a spawn ran. |
+| `foldBankedUsageBeforeUnbank` | function | `function foldBankedUsageBeforeUnbank({ record, session })` | Folds a post-completion live `_lastRunUsage` change into the banked totals, per-session usage and raw snapshot before `continueSpawn` un-banks the session and the next turn replaces `_lastRunUsage`. |
 | `attachSpawnController` | function | `function attachSpawnController({ record, controller })` | Binds the active AbortController for a running spawn so `handle.stop()` and `stopSpawn()` can cancel this child without aborting its parent. |
 | `detachSpawnController` | function | `function detachSpawnController({ record, controller = null })` | Releases a spawn's AbortController once its turn settles. |
 | `stopSpawnRecord` | function | `function stopSpawnRecord({ record, reason = undefined })` | Requests cancellation of one running spawn. |
@@ -2986,6 +3139,52 @@ _No exports._
 | `sendToSpawn` | function | `function sendToSpawn({ client, id, prompt, signal, origin = undefined })` | `client.send({id, prompt})` — the addressing form of `continueWith`. |
 | `runTaskChild` | function | `function runTaskChild({ session, profile, args, signal, eventEmitter, stepRun = null, guardOutput = null, onChildEvent = null, runOptions = {}, origin = undefined })` | Runs one delegation attempt for a profile against a parent session-like. |
 | `runDelegationLadder` | function | `async function runDelegationLadder({ profile, breaker, provider = undefined, signal, eventEmitter, stepRun = null, eventMeta = {}, attempt })` |  |
+
+#### `lib/agentic/team/index.mjs` — Public Team surface (`merci-sdk/team`).
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `TEAM_VERSION` | const | ↩ `lib/agentic/team/records.mjs` | Version of the persisted TeamRecord shape. |
+| `TEAM_STATUS` | const | ↩ `lib/agentic/team/records.mjs` | Lifecycle statuses a roster member may carry. |
+| `normalizeTeamRecord` | function | ↩ `lib/agentic/team/records.mjs` | Validates, fills defaults and deep-clones a TeamRecord. |
+| `TEAM_STORE_VERSION` | const | ↩ `lib/agentic/team/store.mjs` | Version of the persisted TeamStore envelope. |
+| `LocalFileTeamStore` | class | ↩ `lib/agentic/team/store.mjs` | File-backed team store: one atomic JSON file per lead. |
+| `InMemoryTeamStore` | class | ↩ `lib/agentic/team/store.mjs` | Process-local team store with the same contract and deep copies. |
+| `TeamService` | class | ↩ `lib/agentic/team/service.mjs` |  |
+| `createTeamService` | function | ↩ `lib/agentic/team/service.mjs` | Creates a TeamService. |
+| `registerSpawnWorker` | function | ↩ `lib/agentic/team/lifecycle.mjs` | Registers a spawned worker session with the team and session services. |
+| `settleSpawnServices` | function | ↩ `lib/agentic/team/lifecycle.mjs` | Settles spawn usage and a report through the team service. |
+
+#### `lib/agentic/team/lifecycle.mjs` — Async spawn/session/team lifecycle helpers.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `registerSpawnWorker` | function | `async function registerSpawnWorker({ parentSession = null, spawn = null, childSession = null, profile = null, teamService = null, sessionService = null, onWarning = null } = {})` | Registers a spawned worker session with the team and session services. |
+| `scheduleSpawnUsageReconciliation` | function | `function scheduleSpawnUsageReconciliation({ spawn = null, teamService = null } = {})` | Non-blocking reconciliation for a hedged attempt that reports its usage after the spawn settled. |
+| `settleSpawnServices` | function | `async function settleSpawnServices({ spawn = null, parentSession = null, teamService = null, sessionService = null, outcome, result = null, error = null, onWarning = null } = {})` | Settles spawn usage and a report through the team service. |
+
+#### `lib/agentic/team/records.mjs` — Canonical team record constants and normalizer.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `TEAM_VERSION` | const | `const TEAM_VERSION = 1` | Version of the persisted TeamRecord shape. |
+| `TEAM_STATUS` | const | `const TEAM_STATUS = Object.freeze({ RUNNING: 'running', DONE: 'done', ERROR: 'er …` | Lifecycle statuses a roster member may carry. |
+| `normalizeTeamRecord` | function | `function normalizeTeamRecord({ value, now = Date.now } = {})` | Validates, fills defaults and deep-clones a TeamRecord. |
+
+#### `lib/agentic/team/service.mjs` — TeamService — mechanism-only lead/worker aggregate.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `TeamService` | class | `class TeamService` |  |
+| `createTeamService` | function | `function createTeamService(options = {})` | Creates a TeamService. |
+
+#### `lib/agentic/team/store.mjs` — TeamStore contract with atomic file and in-memory stores.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `TEAM_STORE_VERSION` | const | `const TEAM_STORE_VERSION = 1` | Version of the persisted TeamStore envelope. |
+| `LocalFileTeamStore` | class | `class LocalFileTeamStore` | File-backed team store: one atomic JSON file per lead. |
+| `InMemoryTeamStore` | class | `class InMemoryTeamStore` | Process-local team store with the same contract and deep copies. |
 
 #### `lib/agentic/thread-ids.mjs` — The one thread-id rule shared by the scheduler, the workspace, the engine runner, and spawns.
 
@@ -3146,6 +3345,7 @@ _No exports._
 | `createWorktree` | function | `async function createWorktree({ repoRoot, root, path, key, branchPrefix = 'merci/', branch = undefined, baseRef = 'HEAD', timeoutMs = LIMITS.workspace_git_timeout_ms, signal = null })` | Create one worktree. |
 | `removeWorktree` | function | `async function removeWorktree({ repoRoot, path, force = false, timeoutMs = LIMITS.workspace_git_timeout_ms, signal = null })` | `git worktree remove`, with `--force` only when asked, then a best-effort prune. |
 | `pruneWorktrees` | function | `async function pruneWorktrees({ repoRoot, timeoutMs = LIMITS.workspace_git_timeout_ms, signal = null })` | Prune stale worktree metadata. |
+| `listWorktrees` | function | `async function listWorktrees({ repoRoot, timeoutMs = LIMITS.workspace_git_timeout_ms, signal = null } = {})` | List the worktree paths registered in the repository, in porcelain order. |
 | `deleteBranchIfAtBase` | function | `async function deleteBranchIfAtBase({ repoRoot, branch, baseCommit, timeoutMs = LIMITS.workspace_git_timeout_ms, signal = null })` | Delete a branch only while it still points at `baseCommit`. |
 
 #### `lib/agentic/workspace/hooks.mjs` — Lifecycle hooks for per-item workspaces.
@@ -3175,6 +3375,11 @@ _No exports._
 | `WorkspaceManager` | class | ↩ `lib/agentic/workspace/manager.mjs` |  |
 | `WORKSPACE_STRATEGIES` | const | ↩ `lib/agentic/workspace/manager.mjs` | The strategies, frozen so a caller cannot mutate the registry. |
 | `createWorkspaceTools` | function | ↩ `lib/agentic/workspace/toolbox.mjs` | Bind `read`/`grep`/`glob`, the shell tool, and the artifact tool to one workspace handle. |
+| `resolveProjectIdentity` | function | ↩ `lib/agentic/workspace/project-id.mjs` | Derive the stable project identity for a workspace registry. |
+| `WORKSPACE_REGISTRY_STORE_VERSION` | const | ↩ `lib/agentic/workspace/registry-store.mjs` | Version of the persisted workspace registry envelope. |
+| `LocalFileWorkspaceRegistryStore` | class | ↩ `lib/agentic/workspace/registry-store.mjs` | File-backed workspace registry store: one atomic JSON envelope per project. |
+| `InMemoryWorkspaceRegistryStore` | class | ↩ `lib/agentic/workspace/registry-store.mjs` | Process-local workspace registry store with the same contract: per-project serialized writes, deep copies in and out, sorted records and project list. |
+| `WorkspaceRegistry` | class | ↩ `lib/agentic/workspace/registry.mjs` | Durable workspace registry: records, cross-process claims, session binding and registry-only reconciliation over a `WorkspaceManager`. |
 
 #### `lib/agentic/workspace/keys.mjs` — Deterministic workspace keys for per-item workspace directories.
 
@@ -3203,6 +3408,26 @@ _No exports._
 | `resolveWorkspacePath` | function | `function resolveWorkspacePath({ root, key })` | Resolve one workspace path under a root and assert containment, without IO. |
 | `assertDirectoryTarget` | function | `async function assertDirectoryTarget({ root, path })` | Check the target before creation: it must be inside the root and, when it exists, a real directory. |
 | `assertRealPathInsideRoot` | function | `async function assertRealPathInsideRoot({ root, path })` | Assert the target's real path is still inside the root. |
+
+#### `lib/agentic/workspace/project-id.mjs` — Canonical project identity for workspace registry scoping.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `resolveProjectIdentity` | function | `async function resolveProjectIdentity({ strategy, root = null, repoRoot = null, manager = null, signal = null } = {})` | Derive the stable project identity for a workspace registry. |
+
+#### `lib/agentic/workspace/registry-store.mjs` — Workspace registry store: revisioned per-project envelopes on disk or in memory.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `WORKSPACE_REGISTRY_STORE_VERSION` | const | `const WORKSPACE_REGISTRY_STORE_VERSION = 1` | Version of the persisted workspace registry envelope. |
+| `LocalFileWorkspaceRegistryStore` | class | `class LocalFileWorkspaceRegistryStore` | File-backed workspace registry store: one atomic JSON envelope per project. |
+| `InMemoryWorkspaceRegistryStore` | class | `class InMemoryWorkspaceRegistryStore` | Process-local workspace registry store with the same contract: per-project serialized writes, deep copies in and out, sorted records and project list. |
+
+#### `lib/agentic/workspace/registry.mjs` — Durable workspace registry layer over `WorkspaceManager` (Phase 4).
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `WorkspaceRegistry` | class | `class WorkspaceRegistry` | Durable workspace registry: records, cross-process claims, session binding and registry-only reconciliation over a `WorkspaceManager`. |
 
 #### `lib/agentic/workspace/toolbox.mjs` — Bind the built-in context, shell, and artifact tools to one workspace.
 
@@ -3346,6 +3571,40 @@ _No exports._
 | `LoadableComponent` | class | ↩ `lib/core/loadable.mjs` | Base class for operational capabilities (skills, memory, …) that surface a payload to the model. |
 | `ChatSessionBuilder` | class | ↩ `lib/agentic/chat-session-builder.mjs` | Fluent builder for ChatSession configuration. |
 | `BaseChatSession` | class | ↩ `lib/agentic/chat-session.mjs` | Shared OAI-family ChatSession (oai/gai/aai). |
+| `storeFileNameFor` | function | ↩ `lib/agentic/rea/index.mjs` | Safe deterministic file name for a new file-per-entity store. |
+| `REA_PHASE` | const | ↩ `lib/agentic/rea/index.mjs` |  |
+| `REA_RECORD_TYPE` | const | ↩ `lib/agentic/rea/index.mjs` |  |
+| `REA_RUN_STATUS` | const | ↩ `lib/agentic/rea/index.mjs` |  |
+| `REA_STOP_REASON` | const | ↩ `lib/agentic/rea/index.mjs` |  |
+| `REA_DECISION_KIND` | const | ↩ `lib/agentic/rea/index.mjs` |  |
+| `REA_COMPLETION_POLICY` | const | ↩ `lib/agentic/rea/index.mjs` |  |
+| `createRunState` | function | ↩ `lib/agentic/rea/index.mjs` | Creates a plain serializable RunState with every default filled. |
+| `createLoopRecord` | function | ↩ `lib/agentic/rea/index.mjs` | Builds an append-only LoopRecord correlated to the run and phase. |
+| `evaluateStop` | function | ↩ `lib/agentic/rea/index.mjs` | Evaluates the ordered REA stop policy. |
+| `runVerifiers` | function | ↩ `lib/agentic/rea/index.mjs` | Runs verifiers sequentially and normalizes their verdicts. |
+| `createContractVerifier` | function | ↩ `lib/agentic/rea/index.mjs` | Wraps a completion contract (`{ criteria, judge }`) around runCriteriaChecks. |
+| `createDeliverableVerifier` | function | ↩ `lib/agentic/rea/index.mjs` | Wraps validateDeliverable for the session's `_outputSchema`. |
+| `createApprovalRequest` | function | ↩ `lib/agentic/rea/index.mjs` | Creates a pending approval request tied to a run. |
+| `findPendingApprovals` | function | ↩ `lib/agentic/rea/index.mjs` | Replays trajectory records and returns unresolved approval requests. |
+| `resolveApprovalRecord` | function | ↩ `lib/agentic/rea/index.mjs` | Builds the resolved approval payload from a pending request. |
+| `LocalFileRunTrajectoryStore` | class | ↩ `lib/agentic/rea/index.mjs` | File-backed trajectory store: one atomic JSON file per run. |
+| `InMemoryRunTrajectoryStore` | class | ↩ `lib/agentic/rea/index.mjs` | Process-local trajectory store with the same contract and deep copies. |
+| `TRAJECTORY_STORE_VERSION` | const | ↩ `lib/agentic/rea/index.mjs` | Version of the persisted trajectory payload. |
+| `createLoopBudgetHandle` | function | ↩ `lib/agentic/rea/index.mjs` | Wraps a loop budget controller. |
+| `createReaRun` | function | ↩ `lib/agentic/rea/index.mjs` | Create a REA run controller. |
+| `createChatReaRun` | function | ↩ `lib/agentic/rea/index.mjs` | Create the REA controller for one chat run. |
+| `chatIntentFromMessages` | function | ↩ `lib/agentic/rea/index.mjs` | Derive a chat intent from messages unless an explicit intent is supplied. |
+| `finishChatRun` | function | ↩ `lib/agentic/rea/index.mjs` | Finalize a successful chat run through the kernel. |
+| `throwForReaStop` | function | ↩ `lib/agentic/rea/index.mjs` | Throw only for hard stop reasons produced by the kernel. |
+| `legacyFinishReasonFor` | function | ↩ `lib/agentic/rea/index.mjs` | Map a canonical decision back to the legacy finishReason vocabulary. |
+| `SessionService` | class | ↩ `lib/agentic/session-service.mjs` |  |
+| `createSessionService` | function | ↩ `lib/agentic/session-service.mjs` | Creates a SessionService. |
+| `SESSION_ROLE` | const | ↩ `lib/agentic/session-service.mjs` | The roles a session record may carry. |
+| `SESSION_STATUS` | const | ↩ `lib/agentic/session-service.mjs` | The lifecycle statuses a session record may carry. |
+| `TEAM_STATUS` | const | ↩ `lib/agentic/team/index.mjs` | Lifecycle statuses a roster member may carry. |
+| `TeamService` | class | ↩ `lib/agentic/team/index.mjs` |  |
+| `createTeamService` | function | ↩ `lib/agentic/team/index.mjs` | Creates a TeamService. |
+| `LocalFileTeamStore` | class | ↩ `lib/agentic/team/index.mjs` | File-backed team store: one atomic JSON file per lead. |
 | `TodoComponent` | class | ↩ `lib/agentic/todos/component.mjs` | The todos capability component: task list management exposed as load/save tools and rendered into the system context. |
 | `createPlanStageFollowUp` | function | ↩ `lib/agentic/plan/component.mjs` | until plan_exit has been called this run. |
 | `AGENT_PLAN` | const | ↩ `lib/agentic/plan/component.mjs` | Plan-agent identity (read-only). |
@@ -3578,6 +3837,40 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `LoadableComponent` | class | ↩ `lib/core/loadable.mjs` | Base class for operational capabilities (skills, memory, …) that surface a payload to the model. |
 | `ChatSessionBuilder` | class | ↩ `lib/agentic/chat-session-builder.mjs` | Fluent builder for ChatSession configuration. |
 | `BaseChatSession` | class | ↩ `lib/agentic/chat-session.mjs` | Shared OAI-family ChatSession (oai/gai/aai). |
+| `storeFileNameFor` | function | ↩ `lib/agentic/rea/index.mjs` | Safe deterministic file name for a new file-per-entity store. |
+| `REA_PHASE` | const | ↩ `lib/agentic/rea/index.mjs` |  |
+| `REA_RECORD_TYPE` | const | ↩ `lib/agentic/rea/index.mjs` |  |
+| `REA_RUN_STATUS` | const | ↩ `lib/agentic/rea/index.mjs` |  |
+| `REA_STOP_REASON` | const | ↩ `lib/agentic/rea/index.mjs` |  |
+| `REA_DECISION_KIND` | const | ↩ `lib/agentic/rea/index.mjs` |  |
+| `REA_COMPLETION_POLICY` | const | ↩ `lib/agentic/rea/index.mjs` |  |
+| `createRunState` | function | ↩ `lib/agentic/rea/index.mjs` | Creates a plain serializable RunState with every default filled. |
+| `createLoopRecord` | function | ↩ `lib/agentic/rea/index.mjs` | Builds an append-only LoopRecord correlated to the run and phase. |
+| `evaluateStop` | function | ↩ `lib/agentic/rea/index.mjs` | Evaluates the ordered REA stop policy. |
+| `runVerifiers` | function | ↩ `lib/agentic/rea/index.mjs` | Runs verifiers sequentially and normalizes their verdicts. |
+| `createContractVerifier` | function | ↩ `lib/agentic/rea/index.mjs` | Wraps a completion contract (`{ criteria, judge }`) around runCriteriaChecks. |
+| `createDeliverableVerifier` | function | ↩ `lib/agentic/rea/index.mjs` | Wraps validateDeliverable for the session's `_outputSchema`. |
+| `createApprovalRequest` | function | ↩ `lib/agentic/rea/index.mjs` | Creates a pending approval request tied to a run. |
+| `findPendingApprovals` | function | ↩ `lib/agentic/rea/index.mjs` | Replays trajectory records and returns unresolved approval requests. |
+| `resolveApprovalRecord` | function | ↩ `lib/agentic/rea/index.mjs` | Builds the resolved approval payload from a pending request. |
+| `LocalFileRunTrajectoryStore` | class | ↩ `lib/agentic/rea/index.mjs` | File-backed trajectory store: one atomic JSON file per run. |
+| `InMemoryRunTrajectoryStore` | class | ↩ `lib/agentic/rea/index.mjs` | Process-local trajectory store with the same contract and deep copies. |
+| `TRAJECTORY_STORE_VERSION` | const | ↩ `lib/agentic/rea/index.mjs` | Version of the persisted trajectory payload. |
+| `createLoopBudgetHandle` | function | ↩ `lib/agentic/rea/index.mjs` | Wraps a loop budget controller. |
+| `createReaRun` | function | ↩ `lib/agentic/rea/index.mjs` | Create a REA run controller. |
+| `createChatReaRun` | function | ↩ `lib/agentic/rea/index.mjs` | Create the REA controller for one chat run. |
+| `chatIntentFromMessages` | function | ↩ `lib/agentic/rea/index.mjs` | Derive a chat intent from messages unless an explicit intent is supplied. |
+| `finishChatRun` | function | ↩ `lib/agentic/rea/index.mjs` | Finalize a successful chat run through the kernel. |
+| `throwForReaStop` | function | ↩ `lib/agentic/rea/index.mjs` | Throw only for hard stop reasons produced by the kernel. |
+| `legacyFinishReasonFor` | function | ↩ `lib/agentic/rea/index.mjs` | Map a canonical decision back to the legacy finishReason vocabulary. |
+| `SessionService` | class | ↩ `lib/agentic/session-service.mjs` |  |
+| `createSessionService` | function | ↩ `lib/agentic/session-service.mjs` | Creates a SessionService. |
+| `SESSION_ROLE` | const | ↩ `lib/agentic/session-service.mjs` | The roles a session record may carry. |
+| `SESSION_STATUS` | const | ↩ `lib/agentic/session-service.mjs` | The lifecycle statuses a session record may carry. |
+| `TEAM_STATUS` | const | ↩ `lib/agentic/team/index.mjs` | Lifecycle statuses a roster member may carry. |
+| `TeamService` | class | ↩ `lib/agentic/team/index.mjs` |  |
+| `createTeamService` | function | ↩ `lib/agentic/team/index.mjs` | Creates a TeamService. |
+| `LocalFileTeamStore` | class | ↩ `lib/agentic/team/index.mjs` | File-backed team store: one atomic JSON file per lead. |
 | `TodoComponent` | class | ↩ `lib/agentic/todos/component.mjs` | The todos capability component: task list management exposed as load/save tools and rendered into the system context. |
 | `createPlanStageFollowUp` | function | ↩ `lib/agentic/plan/component.mjs` | until plan_exit has been called this run. |
 | `AGENT_PLAN` | const | ↩ `lib/agentic/plan/component.mjs` | Plan-agent identity (read-only). |
@@ -3924,7 +4217,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `Session` | `{Object}` | `lib/agentic/agentic-core.mjs` |
 | `UsageState` | `{Object}` | `lib/agentic/agentic-core.mjs` |
 | `LoopOptions` | `{Object}` | `lib/agentic/agentic-core.mjs` |
-| `LoopSession` | `{Session & { _jaiSpec?: unknown, _parameters?: unknown, _lastRunUsage?: import('./agentic-budget.mjs').UsageSnapshotRecord, _lastRunCitations?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunSources?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunTruncated?: boolean, _lastRunTruncatedBy?: string\|null, _lastRunContentFiltered?: boolean, _lastRunFallbackKind?: string\|null, withParameters?: (arg0: {params: (b: {reasoningEffort: (arg0: {v: string}) => unknown}) => unknown}) => unknown, getSystemMessage?: () => string, _requestTools?: () => unknown, _hooks?: import('../core/hooks.mjs').HookRegistry\|null, _apiObserver?: import('../support/api-observer.mjs').ApiObserver\|null, _toolTimeoutMs?: number\|null, _maxParallelTools?: number\|null, _permissionRules?: {mode?: 'default'\|'acceptEdits'\|'bypassPermissions'}\|null, _toolSpill?: ((arg0: {name: string, content: string}) => Promise<string>)\|null, }}` | `lib/agentic/agentic-core.mjs` |
+| `LoopSession` | `{Session & { _jaiSpec?: unknown, _parameters?: unknown, _lastRunUsage?: import('./agentic-budget.mjs').UsageSnapshotRecord, _lastRunCitations?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunSources?: Array<import('./agentic-budget.mjs').ProvenanceItem>, _lastRunTruncated?: boolean, _lastRunTruncatedBy?: string\|null, _lastRunContentFiltered?: boolean, _lastRunFallbackKind?: string\|null, withParameters?: (arg0: {params: (b: {reasoningEffort: (arg0: {v: string}) => unknown}) => unknown}) => unknown, getSystemMessage?: () => string, _requestTools?: () => unknown, _hooks?: import('../core/hooks.mjs').HookRegistry\|null, _apiObserver?: import('../support/api-observer.mjs').ApiObserver\|null, _toolTimeoutMs?: number\|null, _maxParallelTools?: number\|null, _permissionRules?: {mode?: 'default'\|'acceptEdits'\|'bypassPermissions'}\|null, _toolSpill?: ((arg0: {name: string, content: string}) => Promise<string>)\|null, _reaTrajectoryStore?: import('./rea/trajectory.mjs').RunTrajectoryStore\|null, _reaCompletionPolicy?: 'verified_required'\|'allow_unverified'\|null, _reaVerifiers?: Array<import('./rea/verification.mjs').Verifier>\|null, _lastReaRun?: {state: Object, records: Array<Object>, pendingApprovals: Array<Object>}\|null, }}` | `lib/agentic/agentic-core.mjs` |
 | `RunState` | `{UsageState & { steps: number, truncated: boolean, truncatedBy: 'length'\|'premature_end'\|null, contentFiltered: boolean, hadStreamError: boolean, exhausted: string\|null, citations: Array<import('./agentic-budget.mjs').ProvenanceItem>, sources: Array<import('./agentic-budget.mjs').ProvenanceItem>, _provenanceKeys: Set<string>, judgedOutputRows: Set<MessageRow>, }}` | `lib/agentic/agentic-core.mjs` |
 | `RunUsage` | `{UsageState & { estTokens: number, budgetNoticeEmitted: boolean, reasoningLowered: boolean, }}` | `lib/agentic/agentic-core.mjs` |
 | `StepFinalState` | `{Object}` | `lib/agentic/agentic-core.mjs` |
@@ -4050,6 +4343,9 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `ChatRow` | `{import('./chat-session.mjs').ChatRow}` | `lib/agentic/discussion-ledger.mjs` |
 | `AgentContext` | `{import('./agent-context.mjs').AgentContext}` | `lib/agentic/discussion-ledger.mjs` |
 | `ParseResult` | `{import('../support/json.mjs').ParseResult}` | `lib/agentic/discussion-ledger.mjs` |
+| `ReaRun` | `{import('./rea/controller.mjs').ReaRun}` | `lib/agentic/discussion-session.mjs` |
+| `DiscussionReaLeaseLike` | `{{ ownerRunId?: string\|null, rootRunId?: string\|null, leaseId?: string\|null, sessionId?: string\|null, threadId?: string\|null, handle?: { owner?: string } }}` | `lib/agentic/discussion-session.mjs` |
+| `DiscussionCheckpointPayload` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `DiscussionAgent` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `LedgerEntry` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `SummarizeOption` | `{Function\|boolean\|{model?: string}\|null\|undefined}` | `lib/agentic/discussion-session.mjs` |
@@ -4064,6 +4360,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `DiscussionClient` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `GroupSession` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `DiscussionSessionOptions` | `{Object}` | `lib/agentic/discussion-session.mjs` |
+| `DiscussionLoadOptions` | `{DiscussionSessionOptions & {client?: DiscussionClient\|null, allowAgentMismatch?: boolean}}` | `lib/agentic/discussion-session.mjs` |
 | `DiscussionState` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `DiscussionContext` | `{Object}` | `lib/agentic/discussion-session.mjs` |
 | `DiscussionSession` | `{import('./discussion-session.mjs').DiscussionSession}` | `lib/agentic/discussion-tasks.mjs` |
@@ -4089,7 +4386,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `ConcludeOptions` | `{import('./discussion-session.mjs').ConcludeOptions & {allowPass?: boolean, discuss?: DiscussPhaseOptions, plan?: {tasks?: Array<import('./discussion-session.mjs').DiscussionTask>, context?: Object, sequential?: boolean, allowPass?: boolean}}}` | `lib/agentic/discussion-turns.mjs` |
 | `SummarizeOption` | `{import('./discussion-session.mjs').SummarizeOption}` | `lib/agentic/discussion-turns.mjs` |
 | `AgentContext` | `{import('./agent-context.mjs').AgentContext}` | `lib/agentic/discussion-turns.mjs` |
-| `InternalTurnOptions` | `{TurnOptions & {onContext?: (ctx: AgentContext\|null\|undefined) => void, _schemaAttempt?: number}}` | `lib/agentic/discussion-turns.mjs` |
+| `InternalTurnOptions` | `{TurnOptions & {onContext?: (ctx: AgentContext\|null\|undefined) => void, _schemaAttempt?: number, _reaRecordActions?: boolean}}` | `lib/agentic/discussion-turns.mjs` |
 | `AggregateOptions` | `{Object}` | `lib/agentic/discussion-turns.mjs` |
 | `EvalCase` | `{Object}` | `lib/agentic/evals.mjs` |
 | `EvalExpectations` | `{Object}` | `lib/agentic/evals.mjs` |
@@ -4098,6 +4395,7 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `EvalScorer` | `{(arg0: {observation: EvalObservation, signal?: AbortSignal\|null}) => EvalVerdict\|Promise<EvalVerdict>}` | `lib/agentic/evals.mjs` |
 | `EvalResult` | `{Object}` | `lib/agentic/evals.mjs` |
 | `EvalSession` | `{Object}` | `lib/agentic/evals.mjs` |
+| `EvalReaSnapshot` | `{Object}` | `lib/agentic/evals.mjs` |
 | `GuardrailPhase` | `{import('../core/errors.mjs').GuardrailPhase}` | `lib/agentic/guardrails.mjs` |
 | `GuardrailRule` | `{import('../core/errors.mjs').GuardrailRule}` | `lib/agentic/guardrails.mjs` |
 | `GuardrailVerdict` | `{Object}` | `lib/agentic/guardrails.mjs` |
@@ -4175,9 +4473,21 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `ObjectivePassInput` | `{Object}` | `lib/agentic/objective.mjs` |
 | `ObjectiveLintFinding` | `{Object}` | `lib/agentic/objective.mjs` |
 | `MatchedRoute` | `{Object}` | `lib/agentic/operator/http.mjs` |
+| `RunSnapshot` | `{Object}` | `lib/agentic/operator/http.mjs` |
+| `ReaSnapshotLike` | `{Object}` | `lib/agentic/operator/http.mjs` |
 | `SchedulerProjection` | `{Object}` | `lib/agentic/operator/view.mjs` |
 | `PolicyProjection` | `{Object}` | `lib/agentic/operator/view.mjs` |
 | `ItemResponse` | `{Object}` | `lib/agentic/operator/view.mjs` |
+| `SessionProjection` | `{Object}` | `lib/agentic/operator/view.mjs` |
+| `LoopRecordProjection` | `{Object}` | `lib/agentic/operator/view.mjs` |
+| `RunProjection` | `{Object}` | `lib/agentic/operator/view.mjs` |
+| `WorkspaceProjection` | `{Object}` | `lib/agentic/operator/view.mjs` |
+| `TeamRosterProjection` | `{Object}` | `lib/agentic/operator/view.mjs` |
+| `TeamAssignmentProjection` | `{Object}` | `lib/agentic/operator/view.mjs` |
+| `TeamDecisionProjection` | `{Object}` | `lib/agentic/operator/view.mjs` |
+| `TeamReportProjection` | `{Object}` | `lib/agentic/operator/view.mjs` |
+| `TeamProjection` | `{Object}` | `lib/agentic/operator/view.mjs` |
+| `NormalizedReaSnapshot` | `{Object}` | `lib/agentic/operator/view.mjs` |
 | `ItemToolBinder` | `{(arg0: {item: unknown, attempt: number\|null, workspace: Record<string, unknown>\|null}) => Array<Record<string, unknown>>}` | `lib/agentic/orchestration/facade.mjs` |
 | `ApprovalDecision` | `{boolean\|{approved: boolean, reason?: string}\|Promise<boolean>\|Promise<{approved: boolean, reason?: string}>}` | `lib/agentic/orchestration/facade.mjs` |
 | `ApprovalCallback` | `{(target: string, args: Record<string, unknown>\|Array<string>, meta?: Record<string, unknown>) => ApprovalDecision}` | `lib/agentic/orchestration/facade.mjs` |
@@ -4246,6 +4556,28 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `TaskStateSnapshot` | `{Object}` | `lib/agentic/planning/task-state.mjs` |
 | `TaskStateExecutor` | `{Object}` | `lib/agentic/planning/task-state.mjs` |
 | `PooledSession` | `{Object}` | `lib/agentic/pooled-client.mjs` |
+| `StepBudgetHandle` | `{{ maxOutputTokens: number\|null, settleUsage: (arg0: { usage?: unknown, content?: string, streamedChars?: number }) => void, chargeFailure: (arg0: { reason?: unknown, streamedChars?: number\|null }) => void, release: () => void }}` | `lib/agentic/rea/budget.mjs` |
+| `LoopBudgetController` | `{{ admitStep: Function, enforcePostStepCaps?: Function, assertCompactionBudget?: Function, recordCompactionUsage?: Function, invalidatePromptFloor?: Function }}` | `lib/agentic/rea/budget.mjs` |
+| `BudgetRun` | `{{ snapshot?: Function }}` | `lib/agentic/rea/budget.mjs` |
+| `ChatSessionLike` | `{{ eventEmitter?: { emit: Function }\|null, sessionId?: string\|null, _contract?: Record<string, unknown>\|null, _reaVerifiers?: Array<import('./verification.mjs').Verifier>\|null, _reaCompletionPolicy?: 'verified_required'\|'allow_unverified'\|null, _reaTrajectoryStore?: import('./trajectory.mjs').RunTrajectoryStore\|null, _threadId?: string, _sessionLease?: { ownerRunId?: string\|null, leaseId?: string\|null, rootRunId?: string\|null, handle?: { owner?: string } }\|null, _leadId?: string\|null, _workspace?: { workspaceId?: string, id?: string }\|null, _agentContext?: { objective?: string\|null }\|null, _budget?: { maxTotalTokens?: number, maxBudgetUsd?: number }\|null, _maxElapsedMs?: number\|null }}` | `lib/agentic/rea/chat-adapter.mjs` |
+| `ChatOptions` | `{{ rea?: Record<string, unknown>, contract?: Record<string, unknown>\|null, budget?: { maxTotalTokens?: number, maxBudgetUsd?: number }\|null, maxIterations?: number, maxFollowUps?: number, maxConsecutiveEmpty?: number, maxSchemaRetries?: number, maxInboxTurns?: number, maxElapsedMs?: number\|null, signal?: AbortSignal\|null }}` | `lib/agentic/rea/chat-adapter.mjs` |
+| `ChatRunState` | `{{ truncated?: boolean, contentFiltered?: boolean, exhausted?: string\|null, [key: string]: unknown }}` | `lib/agentic/rea/chat-adapter.mjs` |
+| `ReaRun` | `{import('./controller.mjs').ReaRun}` | `lib/agentic/rea/chat-adapter.mjs` |
+| `DecisionLike` | `{{ stop?: boolean, stopReason?: string\|null, detail?: string\|null }}` | `lib/agentic/rea/chat-adapter.mjs` |
+| `NormalizedEngineReaOptions` | `{{ trajectoryStore: import('./trajectory.mjs').RunTrajectoryStore\|null, trajectoryDir: string\|null, completionPolicy: 'verified_required'\|'allow_unverified'\|null, verifiers: Array<import('./verification.mjs').Verifier>\|null, hasReaConfig: boolean }}` | `lib/agentic/rea/chat-adapter.mjs` |
+| `EngineReaRunContextLike` | `{{ runId?: string, parentRunId?: string\|null, sessionId?: string\|null, threadId?: string\|null }}` | `lib/agentic/rea/chat-adapter.mjs` |
+| `EngineReaLeaseLike` | `{{ ownerRunId?: string\|null, rootRunId?: string\|null, leaseId?: string\|null, sessionId?: string\|null, threadId?: string\|null, handle?: { owner?: string } }}` | `lib/agentic/rea/chat-adapter.mjs` |
+| `EngineReaRunOptions` | `{{ runId?: string, parentRunId?: string\|null, sessionId?: string\|null, threadId?: string\|null, ownerRunId?: string\|null, leaseId?: string\|null, leadId?: string\|null, workspaceId?: string\|null, objective?: string\|null, intent?: Record<string, unknown>\|null, limits?: Record<string, unknown>\|null, completionPolicy?: 'verified_required'\|'allow_unverified', verifiers?: Array<import('./verification.mjs').Verifier>, signal?: AbortSignal\|null, runContext?: RunContext\|null, emitter?: import('node:events').EventEmitter\|null, trajectoryStore?: import('./trajectory.mjs').RunTrajectoryStore\|null, trajectoryDir?: string\|null, [key: string]: unknown }}` | `lib/agentic/rea/chat-adapter.mjs` |
+| `RunState` | `{{ version: number, runId: string, parentRunId: string\|null, sessionId: string\|null, threadId: string\|null, ownerRunId: string\|null, leaseId: string\|null, leadId: string\|null, workspaceId: string\|null, objective: string\|null, intent: { goal: string, constraints: unknown[], successCriteria: unknown[], origin: string }, plan: unknown, phase: string, iteration: number, globalIteration: number\|null, attempt: number, startedAt: number, updatedAt: number, endedAt: number\|null, limits: Record<string, unknown>, completionPolicy: 'verified_required'\|'allow_unverified', usage: Record<string, unknown>\|null, progress: Record<string, unknown>\|null, budget: Record<string, unknown>\|null, verification: { passed: boolean, results?: Array<{ name: string, passed: boolean }> }\|null, status: string, stopReason: string\|null, detail: string\|null, failureClass: string\|null, deliverableRef: string\|null, trajectoryRef: string\|null, error: string\|null }}` | `lib/agentic/rea/controller.mjs` |
+| `LoopRecord` | `{Record<string, unknown>}` | `lib/agentic/rea/controller.mjs` |
+| `Verifier` | `{import('./verification.mjs').Verifier}` | `lib/agentic/rea/controller.mjs` |
+| `RunTrajectoryStore` | `{{ load: (runId: string) => Promise<unknown>, append: (arg0: { runId: string, record: LoopRecord, state: RunState }) => Promise<unknown>, save: (arg0: { runId: string, state: RunState, records?: LoopRecord[] }) => Promise<unknown>, clear: (runId: string) => Promise<void> }}` | `lib/agentic/rea/controller.mjs` |
+| `StopSignals` | `{{ aborted?: boolean, humanStopped?: boolean, safetyBlocked?: boolean, budgetExceeded?: boolean, deadlineExceeded?: boolean, structuralCap?: { reason: string, detail?: string }\|null, verificationFailed?: boolean, noProgress?: boolean, unrecoverableError?: boolean, degradedCompletion?: boolean, proposal?: { kind: string, verified?: boolean, reason?: string, detail?: string, [key: string]: unknown }\|null }}` | `lib/agentic/rea/controller.mjs` |
+| `ReaRun` | `{ReturnType<typeof createReaRun>}` | `lib/agentic/rea/controller.mjs` |
+| `TrajectorySnapshot` | `{{ version: number, runId: string, revision: number, updatedAt: string, state: Record<string, unknown>, records: Array<Record<string, unknown>> }}` | `lib/agentic/rea/trajectory.mjs` |
+| `RunTrajectoryStore` | `{{ load: (runId: string) => Promise<TrajectorySnapshot\|null>, append: (arg0: { runId: string, record: Record<string, unknown>, state: Record<string, unknown> }) => Promise<TrajectorySnapshot>, save: (arg0: { runId: string, state: Record<string, unknown>, records?: Array<Record<string, unknown>> }) => Promise<TrajectorySnapshot>, clear: (runId: string) => Promise<void> }}` | `lib/agentic/rea/trajectory.mjs` |
+| `Verifier` | `{{ name: string, verify: (ctx: { run: object, context?: unknown, signal?: AbortSignal\|null }) => Promise<{ passed: boolean, failed?: string[], evidence?: unknown, tokens?: number }>\|{ passed: boolean, failed?: string[], evidence?: unknown, tokens?: number } }}` | `lib/agentic/rea/verification.mjs` |
+| `VerifierResult` | `{{ name: string, passed: boolean, failed: string[], evidence: unknown, tokens: number }}` | `lib/agentic/rea/verification.mjs` |
 | `AttemptParked` | `{Object}` | `lib/agentic/scheduler/attempt-store.mjs` |
 | `AttemptInFlight` | `{Object}` | `lib/agentic/scheduler/attempt-store.mjs` |
 | `AttemptRecord` | `{Object}` | `lib/agentic/scheduler/attempt-store.mjs` |
@@ -4266,7 +4598,10 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `RunnerKnowledgePort` | `{Function & { recordOutcome?: (arg0?: import('../knowledge/port.mjs').KnowledgeOutcomeInput) => Promise<import('../knowledge/port.mjs').KnowledgeOutcomeResult> }}` | `lib/agentic/scheduler/runner.mjs` |
 | `RunnerStatus` | `{'completed'\|'failed'\|'canceled'}` | `lib/agentic/scheduler/runner.mjs` |
 | `RunnerResult` | `{Object}` | `lib/agentic/scheduler/runner.mjs` |
+| `RunnerBorrowedLease` | `{Object}` | `lib/agentic/scheduler/runner.mjs` |
+| `PreparedAttemptSession` | `{Object}` | `lib/agentic/scheduler/runner.mjs` |
 | `RunnerStore` | `{Object}` | `lib/agentic/scheduler/runner.mjs` |
+| `RunnerTeamService` | `{Object}` | `lib/agentic/scheduler/runner.mjs` |
 | `RunnerCheckpoint` | `{Object}` | `lib/agentic/scheduler/runner.mjs` |
 | `RunnerSession` | `{Object}` | `lib/agentic/scheduler/runner.mjs` |
 | `RunnerClient` | `{Object}` | `lib/agentic/scheduler/runner.mjs` |
@@ -4328,6 +4663,16 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `SessionPolicy` | `{Object}` | `lib/agentic/session-policy.mjs` |
 | `SessionPolicySource` | `{Object}` | `lib/agentic/session-policy.mjs` |
 | `SessionClientLike` | `{Object}` | `lib/agentic/session-policy.mjs` |
+| `SessionRole` | `{'session'\|'lead'\|'worker'}` | `lib/agentic/session-service.mjs` |
+| `SessionStatus` | `{'idle'\|'running'\|'interrupted'\|'completed'\|'failed'\|'archived'}` | `lib/agentic/session-service.mjs` |
+| `SessionLeaseRecord` | `{Object}` | `lib/agentic/session-service.mjs` |
+| `SessionRecord` | `{Object}` | `lib/agentic/session-service.mjs` |
+| `SessionLeaseHandle` | `{Object}` | `lib/agentic/session-service.mjs` |
+| `IndexState` | `{Object}` | `lib/agentic/session-service.mjs` |
+| `LeaseState` | `{Object}` | `lib/agentic/session-service.mjs` |
+| `RemovalReservationState` | `{Object}` | `lib/agentic/session-service.mjs` |
+| `RemovalReservationOutcome` | `{Object}` | `lib/agentic/session-service.mjs` |
+| `ServiceEvent` | `{{ name: string, payload: Record<string, unknown> }}` | `lib/agentic/session-service.mjs` |
 | `SessionCheckpoint` | `{Object}` | `lib/agentic/sessions.mjs` |
 | `SessionStore` | `{Object}` | `lib/agentic/sessions.mjs` |
 | `SpawnContinuation` | `{(arg0: {record: SpawnRecord, prompt: string, signal?: AbortSignal\|null, origin?: string}) => Promise<Object>}` | `lib/agentic/spawn-registry.mjs` |
@@ -4338,7 +4683,10 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `SpawnUsage` | `{Object}` | `lib/agentic/spawn-registry.mjs` |
 | `SpawnStatus` | `{'running'\|'done'\|'error'\|'aborted'}` | `lib/agentic/spawn-registry.mjs` |
 | `SpawnRecord` | `{Object}` | `lib/agentic/spawn-registry.mjs` |
+| `UnbankLiveClass` | `{{ kind: 'none' } \| { kind: 'unchanged' } \| { kind: 'replace', ref: SpawnUsage, last: SpawnUsage\|null, snapshot: SpawnUsage\|null } \| { kind: 'new', ref: SpawnUsage, snapshot: SpawnUsage\|null, pending: { last: SpawnUsage\|null, live: SpawnUsage\|null } \| null }}` | `lib/agentic/spawn-registry.mjs` |
 | `SpawnHandle` | `{Object}` | `lib/agentic/spawn-registry.mjs` |
+| `SMReaLeaseLike` | `{{ ownerRunId?: string\|null, rootRunId?: string\|null, leaseId?: string\|null, handle?: { owner?: string } }}` | `lib/agentic/state-machine/machine.mjs` |
+| `SMReaFailureHint` | `{{ structuralCap?: { reason: string, detail?: string }, noProgress?: boolean }}` | `lib/agentic/state-machine/machine.mjs` |
 | `SMNode` | `{Object}` | `lib/agentic/state-machine/machine.mjs` |
 | `SMEdge` | `{Object}` | `lib/agentic/state-machine/machine.mjs` |
 | `SMGraph` | `{Object}` | `lib/agentic/state-machine/machine.mjs` |
@@ -4359,6 +4707,27 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `TaskChildSession` | `{Object}` | `lib/agentic/task.mjs` |
 | `TaskClient` | `{Object}` | `lib/agentic/task.mjs` |
 | `TaskSession` | `{Object}` | `lib/agentic/task.mjs` |
+| `TeamLifecycleService` | `{{ resolveOwner: (arg0: { sessionId: string\|null }) => Promise<unknown>\|unknown, attachWorker: (arg0: Record<string, unknown>) => Promise<unknown>\|unknown, recordUsage: (arg0: Record<string, unknown>) => Promise<unknown>\|unknown, recordReport: (arg0: Record<string, unknown>) => Promise<unknown>\|unknown }}` | `lib/agentic/team/lifecycle.mjs` |
+| `SessionLifecycleService` | `{{ ensureSession: (arg0: Record<string, unknown>) => Promise<unknown>\|unknown }}` | `lib/agentic/team/lifecycle.mjs` |
+| `SpawnUsage` | `{import('../spawn-registry.mjs').SpawnUsage}` | `lib/agentic/team/lifecycle.mjs` |
+| `AttemptUsage` | `{{ sessionId: string, usage: SpawnUsage\|null }}` | `lib/agentic/team/lifecycle.mjs` |
+| `RecordedAttemptUsage` | `{{ tokens: number\|null, cost: number\|null, settled: boolean, status: string }}` | `lib/agentic/team/lifecycle.mjs` |
+| `SpawnSettlementState` | `{{ leadId: string, winnerSessionId: string\|null, usageSettled: boolean, usageStatus: string, teamService: TeamLifecycleService, spawnId: string\|null, onWarning: ((error: unknown, meta: {stage: string, spawnId: string\|null}) => void)\|null, recorded: Map<string, RecordedAttemptUsage>, chain: Promise<void>, reconcileQueued: boolean, settling: boolean, reconcileAfterSettle: boolean }}` | `lib/agentic/team/lifecycle.mjs` |
+| `TeamRosterEntry` | `{Object}` | `lib/agentic/team/records.mjs` |
+| `TeamAssignment` | `{Object}` | `lib/agentic/team/records.mjs` |
+| `TeamDecision` | `{Object}` | `lib/agentic/team/records.mjs` |
+| `TeamReport` | `{Object}` | `lib/agentic/team/records.mjs` |
+| `TeamRecord` | `{Object}` | `lib/agentic/team/records.mjs` |
+| `TeamRecord` | `{import('./records.mjs').TeamRecord}` | `lib/agentic/team/service.mjs` |
+| `TeamRosterEntry` | `{import('./records.mjs').TeamRosterEntry}` | `lib/agentic/team/service.mjs` |
+| `TeamReport` | `{import('./records.mjs').TeamReport}` | `lib/agentic/team/service.mjs` |
+| `TeamStore` | `{import('./store.mjs').TeamStore}` | `lib/agentic/team/service.mjs` |
+| `SessionServiceLike` | `{{ get: (arg0: { sessionId?: string\|null }) => Promise<Record<string, unknown>\|null>, relink: (arg0: { sessionId?: string\|null, parentId?: string\|null, leadId?: string\|null, role?: string }) => Promise<unknown>, ensureSession: (arg0: Record<string, unknown>) => Promise<unknown>, update: (arg0: { sessionId?: string\|null, patch: Record<string, unknown> }) => Promise<unknown> }}` | `lib/agentic/team/service.mjs` |
+| `EventEmitterLike` | `{{ emit: (name: string, payload: unknown) => void }}` | `lib/agentic/team/service.mjs` |
+| `TeamSummary` | `{{ leadId: string, revision: number, updatedAt: number, rosterCount: number, openAssignments: number, reportCount: number }}` | `lib/agentic/team/service.mjs` |
+| `TeamRecord` | `{import('./records.mjs').TeamRecord}` | `lib/agentic/team/store.mjs` |
+| `TeamUpdater` | `{(current: TeamRecord\|null) => TeamRecord\|null\|Promise<TeamRecord\|null>}` | `lib/agentic/team/store.mjs` |
+| `TeamStore` | `{{ load: (leadId: string) => Promise<TeamRecord\|null>, save: (arg0: { leadId: string, data: TeamRecord }) => Promise<{ file?: string, payload: TeamRecord }>, update: (arg0: { leadId: string, updater: TeamUpdater }) => Promise<TeamRecord\|null>, list: () => Promise<string[]> }}` | `lib/agentic/team/store.mjs` |
 | `TodoTask` | `{Object}` | `lib/agentic/todos/component.mjs` |
 | `TransferUnit` | `{Object}` | `lib/agentic/transfer.mjs` |
 | `TransferOptions` | `{Object}` | `lib/agentic/transfer.mjs` |
@@ -4413,6 +4782,24 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `OwnerMarker` | `{Object}` | `lib/agentic/workspace/manager.mjs` |
 | `WorkspaceHandle` | `{Object}` | `lib/agentic/workspace/manager.mjs` |
 | `WorkspaceHandleLike` | `{Object}` | `lib/agentic/workspace/manager.mjs` |
+| `WorkspaceIdentity` | `{Object}` | `lib/agentic/workspace/project-id.mjs` |
+| `ProjectIdentityManagerLike` | `{Object}` | `lib/agentic/workspace/project-id.mjs` |
+| `WorkspaceRecord` | `{Object}` | `lib/agentic/workspace/registry-store.mjs` |
+| `WorkspaceRegistryEnvelope` | `{Object}` | `lib/agentic/workspace/registry-store.mjs` |
+| `WorkspaceRegistryEnvelopeInput` | `{Object}` | `lib/agentic/workspace/registry-store.mjs` |
+| `WorkspaceUpdater` | `{(current: WorkspaceRegistryEnvelope\|null) => unknown}` | `lib/agentic/workspace/registry-store.mjs` |
+| `WorkspaceRegistryStore` | `{Object}` | `lib/agentic/workspace/registry-store.mjs` |
+| `WorkspaceRecord` | `{Object}` | `lib/agentic/workspace/registry.mjs` |
+| `WorkspaceRegistryEnvelope` | `{Object}` | `lib/agentic/workspace/registry.mjs` |
+| `WorkspaceRegistryStore` | `{Object}` | `lib/agentic/workspace/registry.mjs` |
+| `WorkspaceIdentity` | `{Object}` | `lib/agentic/workspace/registry.mjs` |
+| `WorkspaceHandleLike` | `{Object}` | `lib/agentic/workspace/registry.mjs` |
+| `WorkspaceManagerLike` | `{Object}` | `lib/agentic/workspace/registry.mjs` |
+| `WorkspaceSessionService` | `{Object}` | `lib/agentic/workspace/registry.mjs` |
+| `WorkspaceClaimStore` | `{Object}` | `lib/agentic/workspace/registry.mjs` |
+| `WorkspaceRegistryOptions` | `{Object}` | `lib/agentic/workspace/registry.mjs` |
+| `InvalidRecordEvent` | `{Object}` | `lib/agentic/workspace/registry.mjs` |
+| `ReconcileOutcome` | `{Object}` | `lib/agentic/workspace/registry.mjs` |
 
 ### `root`
 
@@ -4428,14 +4815,14 @@ Counts of relative import/re-export specifiers between top-level areas. This is 
 
 | From → To | Imports |
 | --- | --- |
-| `agentic → core` | 291 |
-| `agentic → support` | 128 |
+| `agentic → core` | 322 |
+| `agentic → support` | 159 |
 | `tools → core` | 44 |
-| `root → agentic` | 39 |
+| `root → agentic` | 42 |
 | `agentic → messaging` | 33 |
 | `backends → core` | 32 |
 | `backends → support` | 32 |
-| `support → core` | 29 |
+| `support → core` | 30 |
 | `tools → support` | 22 |
 | `backends → messaging` | 12 |
 | `root → core` | 10 |

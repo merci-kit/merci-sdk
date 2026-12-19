@@ -33,7 +33,7 @@
  * Run: `node examples/12_knowledge_graph.mjs`
  * Needs: `PROVIDER` plus its credentials in `secret.env`.
  *
- * @version 0.30.0
+ * @version 0.31.0
  */
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';

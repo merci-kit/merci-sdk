@@ -24,21 +24,33 @@
  *       `OrchestrationExhaustedError` — a clean typed failure, not a raw parse
  *       crash.
  *
+ * Path A also runs the REA kernel: `.withRea({ trajectoryStore,
+ * completionPolicy: 'verified_required', verifiers: [createDeliverableVerifier]
+ * })` verifies the invoice deliverable, ends `done` / `completed`, and persists
+ * the trajectory; `getLastReaRun()` and `trajectoryStore.load(runId)` inspect
+ * the run.
+ *
  * Public API: `client.session(model).withParameters(...)`, `session.run(...)`,
- * `guardedParse`, `zodSchemaToJsonSchema`, `structuredLlmCall`.
+ * `withRea(...)`, `createDeliverableVerifier`, `LocalFileRunTrajectoryStore`,
+ * `session.getLastReaRun()`, `REA_RUN_STATUS`, `REA_STOP_REASON`,
+ * `REA_RECORD_TYPE`, `guardedParse`, `zodSchemaToJsonSchema`,
+ * `structuredLlmCall`.
  *
  * Run: `node examples/03_structured_output.mjs`
  * Needs: `PROVIDER` + provider credentials in `secret.env`.
  *
  * @version 0.23.0
  */
+import { join } from 'node:path';
 import { z } from 'zod';
 import {
-    OrchestrationExhaustedError, initializeClient, loadCredentials, log,
+    LocalFileRunTrajectoryStore, OrchestrationExhaustedError, REA_RECORD_TYPE, REA_RUN_STATUS,
+    REA_STOP_REASON, createDeliverableVerifier, initializeClient, loadCredentials, log,
 } from 'merci-sdk';
 import { guardedParse, zodSchemaToJsonSchema } from 'merci-sdk/json';
 import { structuredLlmCall } from 'merci-sdk/planning';
-import { reportUsage, resolveExample, runMain, trackUsage, wireClient } from './_shared/example-utils.mjs';
+import { SCRATCH_DIR } from './_shared/real-tools.mjs';
+import { logReaSnapshot, reportUsage, resolveExample, runMain, trackUsage, wireClient } from './_shared/example-utils.mjs';
 
 const MAX_ITERATIONS = 3;
 const MAX_SCHEMA_RETRIES = 2;
@@ -116,13 +128,18 @@ function scriptedClient({ script }) {
 
 /**
  * A — JSON Schema response format + the in-session corrective retry.
- * @param {{client: any, model: string}} arg0
+ * @param {{client: any, model: string, trajectoryStore: LocalFileRunTrajectoryStore}} arg0
  */
-async function jsonSchemaPath({ client, model }) {
+async function jsonSchemaPath({ client, model, trajectoryStore }) {
     log.phase({ t: 'A — JSON Schema', sub: 'asJsonSchema({ config: { name, schema } })' });
     let corrections = 0;
     const session = client.session(model)
         .withParameters({ params: (/** @type {any} */ b) => b.asJsonSchema({ config: { name: 'invoice', schema: INVOICE_SCHEMA } }) });
+    session.withRea({
+        trajectoryStore,
+        completionPolicy: 'verified_required',
+        verifiers: [createDeliverableVerifier({ session })],
+    });
     const raw = await session.run({
         initialInput: INVOICE_PROMPT,
         options: {
@@ -141,6 +158,37 @@ async function jsonSchemaPath({ client, model }) {
     const invoice = /** @type {{total?: unknown, currency?: unknown}} */ (parsed.data);
     log.check({ name: 'A — JSON Schema extraction', passed: parsed.success, detail: parsed.success ? `total=${invoice.total} ${invoice.currency}` : String(parsed.error) });
     if (parsed.success) log.dump({ label: 'INVOICE · JSON Schema', value: /** @type {Object} */ (parsed.data) });
+
+    const snapshot = session.getLastReaRun();
+    logReaSnapshot({ label: 'A · REA', snapshot });
+    const reaState = snapshot?.state ?? {};
+    const reaRecords = Array.isArray(snapshot?.records) ? snapshot.records : [];
+    log.check({
+        name: 'A — REA run verified the deliverable and completed',
+        passed: reaState.status === REA_RUN_STATUS.DONE
+            && reaState.stopReason === REA_STOP_REASON.COMPLETED
+            && reaState.verification?.passed === true
+            && reaRecords.some((/** @type {any} */ r) => r.type === REA_RECORD_TYPE.REFLECTION && r.kind === 'verification'),
+        detail: `${reaState.status ?? 'none'}/${reaState.stopReason ?? 'none'} verification=${reaState.verification?.passed} records=${reaRecords.length}`,
+    });
+    const trajectory = reaState.runId ? await trajectoryStore.load(String(reaState.runId)) : null;
+    log.check({
+        name: 'A — REA trajectory round-trips the run status and records',
+        passed: Boolean(trajectory)
+            && trajectory?.runId === reaState.runId
+            && trajectory?.state?.status === reaState.status
+            && Array.isArray(trajectory?.records)
+            && trajectory.records.length === reaRecords.length
+            && trajectory.records.every((/** @type {any} */ r, /** @type {number} */ i) => r?.type === reaRecords[i]?.type),
+        detail: trajectory ? `version=${trajectory.version} status=${trajectory.state?.status} records=${trajectory.records.length}` : 'no trajectory loaded',
+    });
+    if (corrections > 0) {
+        log.check({
+            name: 'A — schema corrections recorded a retry decision',
+            passed: reaRecords.some((/** @type {any} */ r) => r.type === REA_RECORD_TYPE.DECISION && r.decisionKind === 'retry'),
+            detail: `corrections=${corrections}`,
+        });
+    }
     return parsed;
 }
 
@@ -218,8 +266,9 @@ async function main() {
     const { client } = await initializeClient({ provider, options: loadCredentials({ provider }) });
     wireClient({ client });
     const usage = trackUsage({ client });
+    const trajectoryStore = new LocalFileRunTrajectoryStore({ dir: join(SCRATCH_DIR, '03-structured-output', 'rea-runs') });
 
-    const bySchema = await jsonSchemaPath({ client, model: defaultModel });
+    const bySchema = await jsonSchemaPath({ client, model: defaultModel, trajectoryStore });
     const byZod = await zodPath({ client, model: defaultModel });
     validatorEdge();
     await correctionProof();

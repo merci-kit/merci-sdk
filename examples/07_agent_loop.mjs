@@ -43,15 +43,21 @@
  *       workers off one thread, and `hasLiveBackgroundWork()` /
  *       `waitForBackgroundWork()` are the subagent gate.
  *
+ * Each run's REA kernel state is inspected through `session.getLastReaRun()`:
+ * the follow-up run ends `unverified`, an aborted run maps to `aborted` /
+ * `aborted`, and a budget stop maps to `failed` / `budget`.
  *
  * Public API: `client.session(model).withSystemMessage(...).withTools(...)`
  * `.withBudget(...)`, `session.run({ initialInput, options })`,
- * `session.enqueueInput({ input, delivery })`, `session.getPendingInputs()`,
+ * `session.getLastReaRun()`, `REA_RECORD_TYPE`, `REA_RUN_STATUS`,
+ * `REA_STOP_REASON`, `EVENTS` (`REA.RUN_STARTED`, `run:budget_exceeded`,
+ * `run:budget_unreported`), `session.enqueueInput({ input, delivery })`,
+ * `session.getPendingInputs()`,
  * `session.cancelInput({ input })`, `session.setInputDelivery({ input, delivery })`,
  * `session.drainInbox()`, `session.isRunning()`, `session.hasLiveBackgroundWork()`,
  * `session.waitForBackgroundWork()`, `LocalFileInboxStore`,
  * `defaultDisplay`, `getLimits`, `setLimits`, `resetLimits`, `LIMIT_DEFAULTS`,
- * `EVENTS` (`run:budget_exceeded`, `run:budget_unreported`), `BudgetExceededError`,
+ * `BudgetExceededError`,
  * `isAbortError`, `countConversationTurns`.
  *
  * Run: `node examples/07_agent_loop.mjs`
@@ -62,13 +68,13 @@
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-    BudgetExceededError, EVENTS, LIMIT_DEFAULTS, countConversationTurns,
+    BudgetExceededError, EVENTS, LIMIT_DEFAULTS, REA_RECORD_TYPE, REA_RUN_STATUS, REA_STOP_REASON, countConversationTurns,
     defaultDisplay, getLimits, initializeClient, isAbortError, loadCredentials, log, resetLimits, setLimits,
 } from 'merci-sdk';
 import { LocalFileInboxStore } from 'merci-sdk/inbox';
 import { createShellTool } from 'merci-sdk/tools';
 import { SCRATCH_DIR } from './_shared/real-tools.mjs';
-import { resolveExample, reportUsage, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
+import { logReaSnapshot, resolveExample, reportUsage, runMain, trackUsage, warnEmptyAnswer, wireClient } from './_shared/example-utils.mjs';
 
 const PROMPT = 'Convert 120 EUR to USD with the convert_currency tool, then state the final amount in USD.';
 
@@ -162,6 +168,17 @@ async function main() {
     check({ name: 'followUp staged exactly one review round', ok: stagedRounds === 1, detail: `stagedRounds=${stagedRounds} followUpCalls=${followUpCalls}` });
     check({ name: 'run finished with stop', ok: lastFinishReason === 'stop', detail: `finishReason=${lastFinishReason}` });
     check({ name: 'a final answer was returned', ok: answer.trim().length > 0, detail: `${answer.trim().length} chars` });
+    const followSnapshot = session.getLastReaRun();
+    logReaSnapshot({ label: 'A · REA', snapshot: followSnapshot });
+    const followState = /** @type {any} */ (followSnapshot?.state) ?? {};
+    const followRecords = /** @type {any[]} */ (Array.isArray(followSnapshot?.records) ? followSnapshot.records : []);
+    check({
+        name: 'the follow-up run ends unverified / unverified_completion with a follow-up decision',
+        ok: followState.status === REA_RUN_STATUS.UNVERIFIED
+            && followState.stopReason === REA_STOP_REASON.UNVERIFIED_COMPLETION
+            && followRecords.some((/** @type {any} */ r) => r.type === REA_RECORD_TYPE.DECISION && r.reason === 'follow_up'),
+        detail: `${followState.status ?? 'none'}/${followState.stopReason ?? 'none'} records=${followRecords.length}`,
+    });
 
     // ── B · abort mid-stream ─────────────────────────────────────────────────
     log.section({ t: 'B — options.signal: abort an in-flight run' });
@@ -179,15 +196,24 @@ async function main() {
     lastFinishReason = null;
     /** @type {any} */
     let abortErr = null;
+    const abortSession = client.session(defaultModel)
+        .withSystemMessage('Be exhaustively verbose.');
     try {
-        await client.session(defaultModel)
-            .withSystemMessage('Be exhaustively verbose.')
-            .run({ initialInput: 'Count from 1 to 300, one number per line, no commentary.', options: { maxIterations: 3, signal: ac.signal, onEvent: stopping.onEvent } });
+        await abortSession.run({ initialInput: 'Count from 1 to 300, one number per line, no commentary.', options: { maxIterations: 3, signal: ac.signal, onEvent: stopping.onEvent } });
     } catch (err) { abortErr = err; }
     check({ name: 'the abort interrupted an in-flight stream', ok: streamedBeforeAbort > 0, detail: `events before abort=${streamedBeforeAbort}` });
     check({ name: 'the caller sees an abort-shaped error', ok: isAbortError({ err: abortErr }), detail: `err=${abortErr?.name ?? 'none'}: ${log.truncate({ text: String(abortErr?.message ?? 'run completed before the abort landed'), n: 80 })}` });
     check({ name: 'the client emitted `aborted`', ok: abortedSeen, detail: `aborted=${abortedSeen}` });
     check({ name: 'run:end reports aborted', ok: lastFinishReason === 'aborted', detail: `finishReason=${lastFinishReason}` });
+    const abortSnapshot = abortSession.getLastReaRun();
+    logReaSnapshot({ label: 'B · REA', snapshot: abortSnapshot });
+    const abortState = /** @type {any} */ (abortSnapshot?.state) ?? {};
+    check({
+        name: 'the aborted run ends aborted / aborted',
+        ok: abortState.status === REA_RUN_STATUS.ABORTED
+            && abortState.stopReason === REA_STOP_REASON.ABORTED,
+        detail: `${abortState.status ?? 'none'}/${abortState.stopReason ?? 'none'}`,
+    });
 
     // ── C · budget: fail fast, before paying for the call ────────────────────
     log.section({ t: 'C — withBudget: refuse a run that would exceed the cap' });
@@ -196,14 +222,23 @@ async function main() {
     client.on(EVENTS.CLIENT.BUDGET_EXCEEDED, (/** @type {any} */ e) => { budgetEvent = e; });
     /** @type {any} */
     let budgetErr = null;
+    const budgetSession = client.session(defaultModel)
+        .withSystemMessage('You are a terse assistant.')
+        .withBudget({ budget: { maxTotalTokens: 8 } });
     try {
-        await client.session(defaultModel)
-            .withSystemMessage('You are a terse assistant.')
-            .withBudget({ budget: { maxTotalTokens: 8 } })
-            .run({ initialInput: 'Explain superposition, entanglement and decoherence in detail.', options: { maxIterations: 2 } });
+        await budgetSession.run({ initialInput: 'Explain superposition, entanglement and decoherence in detail.', options: { maxIterations: 2 } });
     } catch (err) { budgetErr = err; }
     check({ name: 'BudgetExceededError names the cap', ok: budgetErr instanceof BudgetExceededError && budgetErr?.maxTotalTokens === 8, detail: `err=${budgetErr?.name ?? 'none'} maxTotalTokens=${budgetErr?.maxTotalTokens}` });
     check({ name: 'run:budget_exceeded fired before any API call', ok: Boolean(budgetEvent) && budgetEvent?.usage?.estimated === true, detail: `estimated=${budgetEvent?.usage?.estimated} total_tokens=${budgetEvent?.usage?.total_tokens}` });
+    const budgetSnapshot = budgetSession.getLastReaRun();
+    logReaSnapshot({ label: 'C · REA', snapshot: budgetSnapshot });
+    const budgetState = /** @type {any} */ (budgetSnapshot?.state) ?? {};
+    check({
+        name: 'the budget stop ends failed / budget',
+        ok: budgetState.status === REA_RUN_STATUS.FAILED
+            && budgetState.stopReason === REA_STOP_REASON.BUDGET,
+        detail: `${budgetState.status ?? 'none'}/${budgetState.stopReason ?? 'none'}`,
+    });
 
     // ── D · streamed input: the async iterable becomes the user turns ────────
     log.section({ t: 'D — initialInput as an async iterable: three chunks, one conversation' });
@@ -234,12 +269,16 @@ async function main() {
     let streamErr = null;
     /** @type {string} */
     let streamAnswer = '';
+    let reaStarts = 0;
+    const onReaStart = () => { reaStarts += 1; };
+    client.on(EVENTS.REA.RUN_STARTED, onReaStart);
     try {
         streamAnswer = await client.session(defaultModel)
             .withSystemMessage('Answer with exactly one word and nothing else.')
             .run({ initialInput: chunkFeed({ chunks: CHUNKS }), options: { maxIterations: 2, onEvent: onText } });
     } catch (err) { streamErr = err; }
     client.off(EVENTS.CLIENT.API_REQUEST, onRequest);
+    client.off(EVENTS.REA.RUN_STARTED, onReaStart);
 
     const lastRequest = sentRequests[sentRequests.length - 1] ?? [];
     const userTurns = countConversationTurns({ messages: lastRequest });
@@ -250,6 +289,7 @@ async function main() {
     check({ name: 'the streamed run did not throw', ok: !streamErr, detail: `err=${streamErr?.name ?? 'none'}: ${log.truncate({ text: String(streamErr?.message ?? ''), n: 80 })}` });
     check({ name: 'a final answer was returned', ok: streamAnswer.trim().length > 0, detail: `${streamAnswer.trim().length} chars` });
     check({ name: 'the returned answer is the LAST turn\'s answer', ok: lastTurnAnswer.trim() === streamAnswer.trim(), detail: `lastTurn="${log.truncate({ text: lastTurnAnswer.trim(), n: 40 })}" returned="${log.truncate({ text: streamAnswer.trim(), n: 40 })}"` });
+    check({ name: 'each streamed chunk started its own REA run', ok: reaStarts === CHUNKS.length, detail: `run_started=${reaStarts} chunks=${CHUNKS.length}` });
 
     // ── E · the money budget: the cap follows the cost the provider reported ──
     log.section({ t: 'E — withBudget({ maxBudgetUsd }): the cap follows the reported cost' });

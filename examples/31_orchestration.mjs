@@ -18,19 +18,26 @@
  *       of a completed attempt when continuations are off), `/` is the
  *       `formatStatus` page, and `POST /api/v1/refresh` moves the tick count.
  *   D — the ring      : `createEventRing` keeps the projected history. The
- *       default `DEFAULT_PREFIXES` omit session records; passing
- *       `prefixes: [...DEFAULT_PREFIXES, 'session:']` opts them in. A host mount
- *       of `createOperatorHttpHandler` reads the same system, and its item feed
- *       stays item-scoped: a record without an identifier cannot belong to it.
+ *       default `DEFAULT_PREFIXES` include `rea:` and `team:` but omit session
+ *       records; passing `prefixes: [...DEFAULT_PREFIXES, 'session:']` opts them
+ *       in. A host mount of `createOperatorHttpHandler` reads the same system,
+ *       and its item feed stays item-scoped: a record without an identifier
+ *       cannot belong to it.
  *   E — the spend     : one DAG attempt hands `planFor` a cap-less ledger. The
  *       hook's own session, the engine's objective restatement and the step all
  *       fold into `totals`; a call through the client the host kept stays out.
+ *
+ * REA wiring: file-backed SessionService and TeamService, a shared
+ * WorkspaceRegistry around the policy workspace, a LocalFileRunTrajectoryStore,
+ * and a synchronous `getReaSnapshot` provider expose the real sessions, team,
+ * workspaces and run snapshots over `/api/v1/rea/*`.
  *
  * What this shows:
  *   - the file owns interval, states, concurrency and the workspace root
  *   - the model is passed by the host and never read from the contract
  *   - one attempt's spend is a ledger, not an estimate; `budget` bounds a unit
  *   - the operator reports the same snapshot the host can read
+ *   - the coordination services share one emitter, registry and trajectory store
  *
  * Run: `node examples/31_orchestration.mjs`
  * Needs: provider credentials in `secret.env` (`PROVIDER=google_genai`).
@@ -41,15 +48,18 @@ import { createServer } from 'node:http';
 import { existsSync, realpathSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { EVENTS, MerciEventEmitter, initializeClient, loadCredentials, log } from 'merci-sdk';
+import {
+    EVENTS, LocalFileRunTrajectoryStore, LocalFileTeamStore, MerciEventEmitter, createSessionService,
+    createTeamService, initializeClient, loadCredentials, log,
+} from 'merci-sdk';
 import { LocalFileSessionStore } from 'merci-sdk/sessions';
 import {
     DEFAULT_PREFIXES, OPERATOR_API_VERSION, OPERATOR_DEFAULTS, createEventRing, createOperatorHttpHandler, formatStatus,
 } from 'merci-sdk/operator';
 import { createOrchestration } from 'merci-sdk/orchestration';
-import { createMemoryWorkSource } from 'merci-sdk/scheduler';
+import { createFileClaimStore, createMemoryWorkSource } from 'merci-sdk/scheduler';
 import { SCRATCH_DIR } from './_shared/real-tools.mjs';
-import { reportUsage, resolveExample, runMain, trackUsage, wireClient } from './_shared/example-utils.mjs';
+import { reaRunSnapshot, reportUsage, resolveExample, runMain, trackUsage, wireClient, wireReaEvents } from './_shared/example-utils.mjs';
 
 const STATE_DIR = join(SCRATCH_DIR, '31-orchestration');
 const WORKSPACE_ROOT = join(STATE_DIR, 'workspaces');
@@ -61,6 +71,44 @@ const ITEMS = [
 ];
 const ACTIVE = ['MER-31A', 'MER-31B'];
 const WAITING = 'MER-31C';
+const LEAD_ID = 'example-31-lead';
+const LEAD_THREAD = 'example-31-lead-thread';
+const SESSION_METADATA_MARKER = 'LEAK-session-metadata-31';
+const EXTENSION_MARKER = 'LEAK-extension-31';
+const SESSION_KEYS = ['id', 'threadId', 'aliases', 'parentId', 'lineage', 'role', 'leadId', 'workspaceId', 'status', 'outcome', 'archivedAt', 'createdAt', 'updatedAt'];
+const WORKSPACE_KEYS = ['workspaceId', 'projectId', 'strategy', 'key', 'path', 'ownerId', 'ownerSessionId', 'leadId', 'branch', 'baseRef', 'status', 'createdAt', 'updatedAt'];
+const TEAM_KEYS = ['leadId', 'revision', 'updatedAt', 'roster', 'assignments', 'decisions', 'reports', 'objectiveRef'];
+const ROSTER_KEYS = ['memberKey', 'parentSessionId', 'sessionId', 'nodeId', 'title', 'status', 'settled', 'tokens', 'cost', 'born'];
+const REPORT_KEYS = ['id', 'at', 'sessionId', 'state', 'text', 'artifacts'];
+const RUN_KEYS = ['runId', 'parentRunId', 'sessionId', 'status', 'stopReason', 'phase', 'iteration', 'attempt', 'startedAt', 'endedAt', 'trajectoryRef', 'records'];
+const LOOP_RECORD_KEYS = ['seq', 'type', 'runId', 'parentRunId', 'sessionId', 'phase', 'at', 'reason', 'status', 'stopReason', 'decisionKind', 'failureClass', 'iteration', 'attempt'];
+
+/**
+ * @param {{record: Record<string, any>, keys: string[]}} arg0
+ * @returns {boolean}
+ */
+const keysExactly = ({ record, keys }) => Object.keys(record).sort().join(',') === [...keys].sort().join(',');
+/** @param {string} identifier */
+const workerThreadId = (identifier) => `work:${identifier}`;
+
+/**
+ * Delegates to the local file trajectory store while remembering every run id written.
+ * @param {{store: any}} arg0
+ * @returns {{runIds: Set<string>, store: any}}
+ */
+function trackRunIds({ store }) {
+    /** @type {Set<string>} */
+    const runIds = new Set();
+    return {
+        runIds,
+        store: {
+            load: (/** @type {string} */ runId) => store.load(runId),
+            append: async (/** @type {{runId: string}} */ args) => { runIds.add(String(args.runId)); return store.append(args); },
+            save: async (/** @type {{runId: string}} */ args) => { runIds.add(String(args.runId)); return store.save(args); },
+            clear: (/** @type {string} */ runId) => store.clear(runId),
+        },
+    };
+}
 
 /**
  * The repo-owned contract: two active items at a time, no continuations, and
@@ -134,7 +182,31 @@ async function main() {
     const emitter = new MerciEventEmitter();
     // The facade types `store` as an index-signature record; the JSON store is
     // still one `{ load, save }` object, so this is the only place it is cast.
-    const store = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (new LocalFileSessionStore({ dir: join(STATE_DIR, 'checkpoints'), eventEmitter: emitter })));
+    const checkpointStore = new LocalFileSessionStore({ dir: join(STATE_DIR, 'checkpoints'), eventEmitter: emitter });
+    const store = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (checkpointStore));
+    const sessionService = createSessionService({
+        indexFile: join(STATE_DIR, 'sessions', 'index.json'),
+        sessionStore: checkpointStore,
+        eventEmitter: emitter,
+    });
+    const teamService = createTeamService({
+        store: new LocalFileTeamStore({ dir: join(STATE_DIR, 'teams'), eventEmitter: emitter }),
+        sessionService: /** @type {any} */ (sessionService),
+        eventEmitter: emitter,
+    });
+    const trajectoryStore = new LocalFileRunTrajectoryStore({ dir: join(STATE_DIR, 'rea-runs'), eventEmitter: emitter });
+    const trackedTrajectory = trackRunIds({ store: trajectoryStore });
+    const workspaceClaims = createFileClaimStore({ dir: join(STATE_DIR, 'claims'), hostId: 'example-31' });
+    /** @type {{sessions: Array<any>, workspaces: Array<any>, teams: Array<any>, runs: Record<string, any>}} */
+    const reaSnapshot = { sessions: [], workspaces: [], teams: [], runs: {} };
+    const getReaSnapshot = () => reaSnapshot;
+    // The planFor hook's chat session emits REA on the client; mirror those
+    // events onto the facade sink so the default ring records real rea:* rows.
+    // wireClient already logs them at info on the client; this sink logs at debug.
+    wireReaEvents({ emitter, level: 'debug' });
+    for (const name of Object.values(EVENTS.REA)) {
+        client.on(name, (/** @type {any} */ envelope) => { emitter.emit(name, envelope); });
+    }
     /** @type {Array<{attempt: number|null, cap: number|null, hookBefore: number, hookAfter: number}>} */
     const hookViews = [];
     /** @type {any} */
@@ -160,8 +232,13 @@ async function main() {
             // One unit's cap; the attempt ledger the hook sees is cap-less.
             budget: { maxTotalTokens: 8_000 },
             store,
+            sessionService,
+            teamService,
+            workspaceRegistry: { dir: join(STATE_DIR, 'registry'), claimStore: workspaceClaims },
+            reaTrajectoryStore: trackedTrajectory.store,
+            reaCompletionPolicy: 'allow_unverified',
             approval: () => true,
-            operator: true,
+            operator: { getReaSnapshot },
             ring: { limit: 200 },
             scheduler: { continuation: { delayMs: 0, max: 0 } },
             runner: {
@@ -207,10 +284,31 @@ async function main() {
             detail: `started ${policy.started} · healthy ${policy.healthy} · interval ${snapshot.pollIntervalMs} · states ${snapshot.activeStates.join('/')} → ${snapshot.terminalStates.join('/')}`,
         });
         check({
-            name: 'the workspace manager, the ring and the HTTP handler exist',
-            ok: system.workspace !== null && system.ring !== null && typeof system.handler === 'function',
-            detail: `workspace ${system.workspace === null ? 'no' : 'yes'} · ring ${system.ring === null ? 'no' : 'yes'} · handler ${typeof system.handler}`,
+            name: 'the workspace registry, the ring and the HTTP handler exist',
+            ok: system.workspace !== null && typeof system.workspace.list === 'function'
+                && typeof system.workspace.bindSession === 'function'
+                && system.ring !== null && typeof system.handler === 'function',
+            detail: `workspace ${system.workspace === null ? 'no' : 'yes (registry)'} · ring ${system.ring === null ? 'no' : 'yes'} · handler ${typeof system.handler}`,
         });
+
+        log.info({ m: 'Before the first tick, the host seeds the lead and worker SessionRecords and the TeamService roster so workspace binding and attempt settlement resolve to the lead.' });
+        await sessionService.ensureSession({
+            sessionId: LEAD_ID, threadId: LEAD_THREAD,
+            metadata: { secret: SESSION_METADATA_MARKER, role: 'lead' },
+        });
+        await teamService.createLead({ sessionId: LEAD_ID });
+        for (const identifier of ACTIVE) {
+            const threadId = workerThreadId(identifier);
+            await sessionService.ensureSession({
+                sessionId: threadId, threadId, parentId: LEAD_ID, role: 'worker', leadId: LEAD_ID,
+                metadata: { secret: SESSION_METADATA_MARKER, identifier },
+            });
+            await teamService.attachWorker({
+                leadId: LEAD_ID, sessionId: threadId,
+                nodeId: `node-${identifier.toLowerCase()}`, title: `Worker ${identifier}`,
+            });
+        }
+        await teamService.updateExtension({ leadId: LEAD_ID, namespace: 'example', patch: { internal: EXTENSION_MARKER } });
 
         // ── B · two items, two workspaces, one tick ──────────────────────────
         log.section({ t: 'B — start(): two items, two workspaces, concurrently' });
@@ -253,6 +351,38 @@ async function main() {
 
         // ── C · the operator reports the live system ─────────────────────────
         log.section({ t: 'C — the operator surface: state, detail, page, refresh' });
+        const sessionSnapshot = await sessionService.snapshot();
+        /** @type {Array<any>} */
+        const teamRecords = [];
+        for (const summary of await teamService.listTeam()) {
+            const record = await teamService.getTeam({ leadId: summary.leadId });
+            if (record) teamRecords.push(record);
+        }
+        const workspaceRecords = typeof system.workspace?.list === 'function' ? await system.workspace.list() : [];
+        /** @type {Record<string, any>} */
+        const runSnapshots = {};
+        let rootRunId = null;
+        const attemptRunIdA = runIdOf('MER-31A');
+        for (const runId of trackedTrajectory.runIds) {
+            const snapshot = await trajectoryStore.load(runId);
+            const flattened = snapshot ? reaRunSnapshot({ snapshot }) : null;
+            if (!flattened) continue;
+            runSnapshots[runId] = flattened;
+            if (rootRunId === null && flattened.parentRunId === attemptRunIdA) rootRunId = String(flattened.runId);
+        }
+        if (rootRunId === null) {
+            const first = Object.values(runSnapshots)[0];
+            rootRunId = first ? String(first.runId) : null;
+        }
+        reaSnapshot.sessions = sessionSnapshot.sessions;
+        reaSnapshot.teams = teamRecords;
+        reaSnapshot.workspaces = workspaceRecords;
+        reaSnapshot.runs = runSnapshots;
+        log.option({
+            name: 'REA snapshot',
+            value: `${reaSnapshot.sessions.length} session(s) · ${reaSnapshot.teams.length} team(s) · ${reaSnapshot.workspaces.length} workspace(s) · ${Object.keys(reaSnapshot.runs).length} run(s)`,
+            source: 'synchronous getReaSnapshot provider — captured snapshots + reaRunSnapshot',
+        });
         const listening = await system.listen();
         log.option({ name: 'operator', value: listening.url, source: 'orchestration.listen()' });
         const state = await request({ url: `${listening.url}/api/v1/state` });
@@ -286,9 +416,86 @@ async function main() {
             detail: `refresh ${refresh.status} · tick ${beforeTick} → ${afterTick} · hosts ${OPERATOR_DEFAULTS.allowedHosts.join(',')} · status ${OPERATOR_DEFAULTS.statusPath}`,
         });
 
+        const reaSessions = await request({ url: `${listening.url}/api/v1/rea/sessions` });
+        const reaSession = await request({ url: `${listening.url}/api/v1/rea/sessions/${encodeURIComponent(LEAD_ID)}` });
+        const reaWorkspaces = await request({ url: `${listening.url}/api/v1/rea/workspaces` });
+        const reaTeam = await request({ url: `${listening.url}/api/v1/rea/teams/${encodeURIComponent(LEAD_ID)}` });
+        const reaRun = await request({ url: `${listening.url}/api/v1/rea/runs/${encodeURIComponent(String(rootRunId ?? 'missing'))}` });
+        const sessionList = Array.isArray(reaSessions.json?.sessions) ? reaSessions.json.sessions : [];
+        const leadSession = sessionList.find((/** @type {any} */ session) => session.id === LEAD_ID) ?? null;
+        const workerSession = sessionList.find((/** @type {any} */ session) => session.id === workerThreadId('MER-31A')) ?? null;
+        const workspaceList = Array.isArray(reaWorkspaces.json?.workspaces) ? reaWorkspaces.json.workspaces : [];
+        const teamView = reaTeam.json?.team ?? null;
+        const runView = reaRun.json?.run ?? null;
+        const runRecords = Array.isArray(runView?.records) ? runView.records : [];
+        const expectedProjectId = workspaceRecords[0]?.projectId ?? '';
+        log.list({
+            title: 'operator REA routes',
+            items: [
+                `sessions    GET /api/v1/rea/sessions → ${reaSessions.status} · ${sessionList.length} record(s) · detail ${reaSession.status} ${String(reaSession.json?.session?.id)}`,
+                `workspaces  GET /api/v1/rea/workspaces → ${reaWorkspaces.status} · ${workspaceList.length} record(s) · project ${expectedProjectId}`,
+                `team        GET /api/v1/rea/teams/${LEAD_ID} → ${reaTeam.status} · roster ${Array.isArray(teamView?.roster) ? teamView.roster.length : 0} · reports ${Array.isArray(teamView?.reports) ? teamView.reports.length : 0}`,
+                `run         GET /api/v1/rea/runs/${String(rootRunId)} → ${reaRun.status} · ${String(runView?.status)}/${String(runView?.stopReason)} · ${runRecords.length} record(s)`,
+            ],
+        });
+        check({
+            name: 'the operator REA routes serve sessions, workspaces, team and run over real HTTP',
+            ok: reaSessions.status === 200 && reaSession.status === 200
+                && reaWorkspaces.status === 200 && reaTeam.status === 200 && reaRun.status === 200
+                && keysExactly({ record: reaSessions.json ?? {}, keys: ['generatedAt', 'sessions'] })
+                && keysExactly({ record: reaSession.json ?? {}, keys: ['generatedAt', 'session'] })
+                && keysExactly({ record: reaWorkspaces.json ?? {}, keys: ['generatedAt', 'workspaces'] })
+                && keysExactly({ record: reaTeam.json ?? {}, keys: ['generatedAt', 'team'] })
+                && keysExactly({ record: reaRun.json ?? {}, keys: ['generatedAt', 'run'] })
+                && leadSession !== null && keysExactly({ record: leadSession, keys: SESSION_KEYS })
+                && leadSession.role === 'lead' && leadSession.leadId === LEAD_ID
+                && workerSession !== null && keysExactly({ record: workerSession, keys: SESSION_KEYS })
+                && workerSession.role === 'worker' && workerSession.leadId === LEAD_ID
+                && typeof workerSession.workspaceId === 'string' && workerSession.workspaceId.length > 0
+                && reaSession.json?.session?.id === LEAD_ID && keysExactly({ record: reaSession.json.session, keys: SESSION_KEYS })
+                && workspaceList.length === 2
+                && workspaceList.every((/** @type {any} */ workspace) => keysExactly({ record: workspace, keys: WORKSPACE_KEYS })
+                    && workspace.projectId === expectedProjectId && workspace.status === 'ready')
+                && workspaceList.some((/** @type {any} */ workspace) => workspace.ownerSessionId === workerThreadId('MER-31A'))
+                && teamView !== null && keysExactly({ record: teamView, keys: TEAM_KEYS })
+                && teamView.leadId === LEAD_ID && teamView.roster.length === 2 && teamView.reports.length === 2
+                && teamView.roster.every((/** @type {any} */ member) => keysExactly({ record: member, keys: ROSTER_KEYS }))
+                && teamView.reports.every((/** @type {any} */ report) => keysExactly({ record: report, keys: REPORT_KEYS })
+                    && report.state === 'done')
+                && runView !== null && keysExactly({ record: runView, keys: RUN_KEYS })
+                && runView.runId === rootRunId && runView.status === 'done' && runView.stopReason === 'completed'
+                && runRecords.length > 0
+                && runRecords.every((/** @type {any} */ record) => keysExactly({ record: record, keys: LOOP_RECORD_KEYS }))
+                && runRecords.some((/** @type {any} */ record) => record.type === 'run.started')
+                && runRecords.some((/** @type {any} */ record) => record.type === 'run.ended'),
+            detail: `statuses ${reaSessions.status}/${reaSession.status}/${reaWorkspaces.status}/${reaTeam.status}/${reaRun.status} · sessions ${sessionList.length} · workspaces ${workspaceList.length} · team reports ${Array.isArray(teamView?.reports) ? teamView.reports.length : 0} · run ${String(runView?.runId)} ${String(runView?.status)}/${String(runView?.stopReason)} · records ${runRecords.length}`,
+        });
+        const sessionWorkspaceSerialized = [reaSessions.text, reaSession.text, reaWorkspaces.text].join('\n');
+        const runSerialized = `${reaRun.text}`;
+        check({
+            name: 'operator REA projections drop metadata, extensions and run payload prose',
+            ok: !sessionWorkspaceSerialized.includes(SESSION_METADATA_MARKER)
+                && !sessionWorkspaceSerialized.includes(EXTENSION_MARKER)
+                && !sessionWorkspaceSerialized.includes('Orchestration item')
+                && !reaTeam.text.includes(SESSION_METADATA_MARKER)
+                && !reaTeam.text.includes(EXTENSION_MARKER)
+                && !runSerialized.includes(SESSION_METADATA_MARKER)
+                && !runSerialized.includes(EXTENSION_MARKER)
+                && !runSerialized.includes('Answer for MER-31A')
+                && !runSerialized.includes('ORCH-MER-31A')
+                && !runSerialized.includes('Restate the plan')
+                && !runSerialized.includes('Orchestration item')
+                && teamView !== null && !('version' in teamView) && !('extensions' in teamView)
+                && workspaceList.every((/** @type {any} */ workspace) => !('repoRoot' in workspace)
+                    && !('workItemId' in workspace) && !('identifier' in workspace))
+                && runRecords.every((/** @type {any} */ record) => !('content' in record)
+                    && !('action' in record) && !('observation' in record) && !('deliverable' in record)),
+            detail: `metadata ${sessionWorkspaceSerialized.includes(SESSION_METADATA_MARKER) || reaTeam.text.includes(SESSION_METADATA_MARKER)} · extension ${sessionWorkspaceSerialized.includes(EXTENSION_MARKER) || reaTeam.text.includes(EXTENSION_MARKER)} · objective ${runSerialized.includes('Answer for MER-31A')} · output ${runSerialized.includes('ORCH-MER-31A')} · title ${sessionWorkspaceSerialized.includes('Orchestration item')}`,
+        });
+
         // ── D · the ring and the session-record opt-in ───────────────────────
         log.section({ t: 'D — the event ring, and the session records it leaves out' });
-        log.info({ m: 'The store wrote one checkpoint per item, and each save emits a `session:store_saved` record. The default ring records only scheduler, work-item, workspace and policy namespaces; the opt-in ring adds the session prefix. An item feed filters by identifier, so the wider ring never leaks into it.' });
+        log.info({ m: 'The store wrote one checkpoint per item, and each save emits a `session:store_saved` record. The default ring records scheduler, work-item, workspace, policy, rea and team namespaces; the opt-in ring adds the session prefix. An item feed filters by identifier, so the wider ring never leaks into it.' });
         /** @type {Array<Record<string, any>>} */
         const scoped = system.ring?.list({ identifier: 'MER-31A' }) ?? [];
         /** @type {Array<Record<string, any>>} */
@@ -296,21 +503,51 @@ async function main() {
         /** @type {Array<Record<string, any>>} */
         const optInFeed = optInRing.list({ limit: 200 });
         const sessionRecords = (/** @type {Array<Record<string, any>>} */ feed) => feed.filter((record) => String(record.event).startsWith('session:'));
-        log.option({ name: 'default prefixes', value: DEFAULT_PREFIXES.join(' '), source: 'DEFAULT_PREFIXES — no `session:`' });
+        const reaRecords = (/** @type {Array<Record<string, any>>} */ feed) => feed.filter((record) => String(record.event).startsWith('rea:'));
+        const teamRecordsInRing = (/** @type {Array<Record<string, any>>} */ feed) => feed.filter((record) => String(record.event).startsWith('team:'));
+        const defaultRea = reaRecords(defaultFeed);
+        const defaultTeam = teamRecordsInRing(defaultFeed);
+        log.option({ name: 'default prefixes', value: DEFAULT_PREFIXES.join(' '), source: 'DEFAULT_PREFIXES — includes `rea:` and `team:`, no `session:`' });
         log.option({ name: 'opt-in prefixes', value: [...DEFAULT_PREFIXES, 'session:'].join(' '), source: "ring: { prefixes: [...DEFAULT_PREFIXES, 'session:'] }" });
-        log.option({ name: 'rings', value: `default ${defaultFeed.length} record(s) / ${sessionRecords(defaultFeed).length} session · opt-in ${optInFeed.length} / ${sessionRecords(optInFeed).length}`, source: 'createEventRing({ emitter, prefixes })' });
+        log.option({ name: 'rings', value: `default ${defaultFeed.length} record(s) / ${sessionRecords(defaultFeed).length} session / ${defaultRea.length} rea / ${defaultTeam.length} team · opt-in ${optInFeed.length} / ${sessionRecords(optInFeed).length}`, source: 'createEventRing({ emitter, prefixes })' });
         check({
-            name: 'the default ring omits session records and the opt-in ring keeps them',
+            name: 'the default ring keeps rea/team records and omits session records; the opt-in ring keeps them',
             ok: sessionRecords(defaultFeed).length === 0 && sessionRecords(optInFeed).length >= 2
+                && defaultRea.length > 0 && defaultTeam.length > 0
+                && DEFAULT_PREFIXES.includes('rea:') && DEFAULT_PREFIXES.includes('team:')
+                && !DEFAULT_PREFIXES.includes('session:')
                 && scoped.length > 0 && scoped.every((record) => record.identifier === 'MER-31A')
                 && optInFeed.some((record) => record.event === 'work_item:completed'),
-            detail: `default session ${sessionRecords(defaultFeed).length} · opt-in session ${sessionRecords(optInFeed).length} · item feed ${scoped.length}`,
+            detail: `default session ${sessionRecords(defaultFeed).length} · rea ${defaultRea.length} · team ${defaultTeam.length} · opt-in session ${sessionRecords(optInFeed).length} · item feed ${scoped.length}`,
+        });
+        const reaScalar = defaultRea.some((record) => record.event === EVENTS.REA.RUN_STARTED
+                && typeof record.runId === 'string' && typeof record.phase === 'string')
+            && defaultRea.some((record) => record.event === EVENTS.REA.RUN_ENDED
+                && typeof record.runId === 'string' && typeof record.status === 'string')
+            && defaultRea.every((record) => !('content' in record) && !('deliverable' in record)
+                && !('action' in record) && !('observation' in record) && !('intent' in record));
+        const teamScalar = defaultTeam.some((record) => record.event === EVENTS.TEAM.REPORT_RECORDED
+                && typeof record.leadId === 'string' && typeof record.revision === 'number' && record.state === 'done')
+            && defaultTeam.some((record) => record.event === EVENTS.TEAM.WORKER_ATTACHED
+                && typeof record.leadId === 'string' && typeof record.revision === 'number' && typeof record.sessionId === 'string')
+            && defaultTeam.every((record) => !('text' in record) && !('extensions' in record)
+                && !('title' in record) && !('memberKey' in record));
+        const defaultSerialized = JSON.stringify(defaultFeed);
+        check({
+            name: 'REA and team ring records keep scalar fields and drop prose, titles and extensions',
+            ok: reaScalar && teamScalar
+                && !defaultSerialized.includes('Restate the plan')
+                && !defaultSerialized.includes('Orchestration item')
+                && !defaultSerialized.includes('Worker MER-31')
+                && !defaultSerialized.includes(EXTENSION_MARKER),
+            detail: `rea ${defaultRea.length} scalar ${reaScalar} · team ${defaultTeam.length} scalar ${teamScalar} · prose absent ${!defaultSerialized.includes('Restate the plan') && !defaultSerialized.includes('Orchestration item')}`,
         });
 
         // A host may mount its own handler: this one serves the wider feed.
         const hostHandler = createOperatorHttpHandler({
             getSnapshot: () => /** @type {any} */ (system).scheduler.snapshot(),
             getPolicySnapshot: () => /** @type {any} */ (system).policy.snapshot(),
+            getReaSnapshot,
             recentEvents: ({ identifier, limit }) => optInRing?.list({
                 identifier: typeof identifier === 'string' ? identifier : null,
                 limit: limit ?? 50
@@ -321,15 +558,18 @@ async function main() {
         const hostPort = /** @type {import('node:net').AddressInfo} */ (hostServer.address()).port;
         const hostState = await request({ url: `http://127.0.0.1:${hostPort}/api/v1/state` });
         const hostDetail = await request({ url: `http://127.0.0.1:${hostPort}/api/v1/items/MER-31A` });
+        const hostReaSessions = await request({ url: `http://127.0.0.1:${hostPort}/api/v1/rea/sessions` });
         const hostSession = sessionRecords(hostDetail.json?.recentEvents ?? []);
-        log.option({ name: 'host mount', value: `http://127.0.0.1:${hostPort} · state ${hostState.status} · detail ${hostDetail.status}`, source: 'createOperatorHttpHandler({ recentEvents })' });
+        log.option({ name: 'host mount', value: `http://127.0.0.1:${hostPort} · state ${hostState.status} · detail ${hostDetail.status} · rea ${hostReaSessions.status}`, source: 'createOperatorHttpHandler({ getReaSnapshot, recentEvents })' });
         check({
             name: 'a host mount reads the same system, and an item feed stays item-scoped',
             ok: hostState.status === 200 && hostState.json?.counts?.completed === 2
                 && hostDetail.status === 200 && hostDetail.json?.identifier === 'MER-31A'
+                && hostReaSessions.status === 200
+                && (hostReaSessions.json?.sessions ?? []).some((/** @type {any} */ session) => session.id === LEAD_ID)
                 && hostSession.length === 0
                 && (hostDetail.json?.recentEvents ?? []).length === (detail.json?.recentEvents ?? []).length,
-            detail: `${hostState.status} · ${String(hostState.json?.counts?.completed)} completed · item feed ${String(hostDetail.json?.recentEvents?.length)} record(s), ${hostSession.length} session — a record with no identifier cannot belong to an item`,
+            detail: `${hostState.status} · ${String(hostState.json?.counts?.completed)} completed · rea sessions ${hostReaSessions.status} · item feed ${String(hostDetail.json?.recentEvents?.length)} record(s), ${hostSession.length} session — a record with no identifier cannot belong to an item`,
         });
 
         // ── E · what one orchestrated attempt cost ───────────────────────────

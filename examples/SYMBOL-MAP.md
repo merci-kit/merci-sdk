@@ -2,7 +2,7 @@
 
 # Merci SDK — Example → SDK symbol map
 
-> 34 demo modules (numbered examples + server children), 362 public symbols. Generated from the current `examples/*.mjs` by `scripts/build-example-map.mjs`.
+> 34 demo modules (numbered examples + server children), 388 public symbols. Generated from the current `examples/*.mjs` by `scripts/build-example-map.mjs`.
 > Every example here is **live** (it needs a backend); deterministic, backend-free proofs are tests under `test/examples/`. Every example imports only public entry points.
 > The map sees the **demonstrated** surface, not only the imports: the imported symbols plus the builder methods, the session methods, the parameter-builder methods and the methods of the SDK objects the example constructs.
 
@@ -12,38 +12,38 @@
 | --- | --- | --- | --- | --- |
 | 01 | `01_quickstart.mjs` | Quickstart: init, stream, system message. | live | `createUserMessage`, `getAvailableModels`, `initializeClient`, `loadCredentials`, `log`, `step`, `withSystemMessage` |
 | 02 | `02_conversation.mjs` | Conversation: one carried history, parameters, a stdin-safe REPL. | live | `EVENTS`, `cachePoints`, `countConversationTurns`, `createUserMessage`, `dedupeMessages`, `getToolCallName`, `guardedParse`, `initializeClient`, `loadCredentials`, `log`, `logprobs`, `logprobsTopK`, `maxTokens`, `previousResponseId`, `promptCacheKey`, `seed`, `serviceTier`, `step`, `store`, `stream`, `stripInjectionMeta`, `temperature`, `topP`, `withParameters`, `withSystemMessage` |
-| 03 | `03_structured_output.mjs` | Structured output: JSON Schema, Zod, and bounded corrections. | live | `OrchestrationExhaustedError`, `asJsonSchema`, `guardedParse`, `initializeClient`, `loadCredentials`, `log`, `run`, `structuredLlmCall`, `withParameters`, `zodSchemaToJsonSchema` |
+| 03 | `03_structured_output.mjs` | Structured output: JSON Schema, Zod, and bounded corrections. | live | `LocalFileRunTrajectoryStore`, `OrchestrationExhaustedError`, `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`, `asJsonSchema`, `createDeliverableVerifier`, `getLastReaRun`, `guardedParse`, `initializeClient`, `load`, `loadCredentials`, `log`, `run`, `structuredLlmCall`, `withParameters`, `withRea`, `zodSchemaToJsonSchema` |
 | 04 | `04_judgment.mjs` | Judgment: typed answers, then a gate in code. | live | `EVENTS`, `choiceQuestion`, `createAgenticRuntime`, `createDecisionGate`, `createDecisionReranker`, `createDecisionsClient`, `createRoleClients`, `decisionCalibration`, `getDecisionModel`, `initializeClient`, `loadCredentials`, `log`, `noulQuestion`, `readDecisionAnswer`, `resolveRole`, `scoreQuestion`, `withDecisionGate` |
-| 05 | `05_tool_calling.mjs` | Tool calling: the model chooses, the SDK executes. | live | `capToolOutputValue`, `createAssistantMessage`, `createSystemMessage`, `createToolCallMessages`, `createToolResultMessage`, `createUserMessage`, `executeTools`, `getToolCallArguments`, `getToolCallName`, `initializeClient`, `loadCredentials`, `log`, `normalizeHistory`, `parallelToolCalls`, `run`, `step`, `withParameters`, `withSystemMessage`, `withTools` |
-| 06 | `06_approvals_and_safety.mjs` | Approvals and safety: the refund agent that must be stopped. | live | `BudgetExceededError`, `EVENTS`, `GuardrailViolationError`, `InMemorySessionStore`, `PERMISSION_MODES`, `capToolOutputValue`, `createGuardrails`, `executeTools`, `extractUserText`, `initializeClient`, `isToolPermitted`, `load`, `loadCredentials`, `log`, `run`, `stillRequiresApproval`, `withApproval`, `withBudget`, `withGuardrails`, `withPermissions`, `withSessionStore`, `withSystemMessage`, `withToolTimeout`, `withTools` |
-| 07 | `07_agent_loop.mjs` | The agent loop: staged follow-ups, abort, budget, limits, in-flight input. | live | `BudgetExceededError`, `EVENTS`, `LIMIT_DEFAULTS`, `LocalFileInboxStore`, `acquire`, `cancelInput`, `countConversationTurns`, `createShellTool`, `defaultDisplay`, `drainInbox`, `enqueueInput`, `filter`, `getLimits`, `getPendingInputs`, `hasLiveBackgroundWork`, `initializeClient`, `isAbortError`, `isRunning`, `load`, `loadCredentials`, `loadInbox`, `log`, `release`, `resetLimits`, `run`, `setInputDelivery`, `setLimits`, `waitForBackgroundWork`, `withBudget`, `withInboxStore`, `withSystemMessage`, `withTools` |
+| 05 | `05_tool_calling.mjs` | Tool calling: the model chooses, the SDK executes. | live | `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`, `capToolOutputValue`, `createAssistantMessage`, `createSystemMessage`, `createToolCallMessages`, `createToolResultMessage`, `createUserMessage`, `executeTools`, `getLastReaRun`, `getToolCallArguments`, `getToolCallName`, `initializeClient`, `loadCredentials`, `log`, `normalizeHistory`, `parallelToolCalls`, `run`, `step`, `withParameters`, `withSystemMessage`, `withTools` |
+| 06 | `06_approvals_and_safety.mjs` | Approvals and safety: the refund agent that must be stopped. | live | `BudgetExceededError`, `EVENTS`, `GuardrailViolationError`, `InMemorySessionStore`, `PERMISSION_MODES`, `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`, `capToolOutputValue`, `createGuardrails`, `createSessionService`, `executeTools`, `extractUserText`, `getLastReaRun`, `initializeClient`, `isToolPermitted`, `load`, `loadCredentials`, `log`, `run`, `stillRequiresApproval`, `withApproval`, `withBudget`, `withGuardrails`, `withPermissions`, `withSessionService`, `withSessionStore`, `withSystemMessage`, `withToolTimeout`, `withTools` |
+| 07 | `07_agent_loop.mjs` | The agent loop: staged follow-ups, abort, budget, limits, in-flight input. | live | `BudgetExceededError`, `EVENTS`, `LIMIT_DEFAULTS`, `LocalFileInboxStore`, `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`, `acquire`, `cancelInput`, `countConversationTurns`, `createShellTool`, `defaultDisplay`, `drainInbox`, `enqueueInput`, `filter`, `getLastReaRun`, `getLimits`, `getPendingInputs`, `hasLiveBackgroundWork`, `initializeClient`, `isAbortError`, `isRunning`, `load`, `loadCredentials`, `loadInbox`, `log`, `release`, `resetLimits`, `run`, `setInputDelivery`, `setLimits`, `waitForBackgroundWork`, `withBudget`, `withInboxStore`, `withSystemMessage`, `withTools` |
 | 08 | `08_resilience.mjs` | Resilience: retries, fan-out limits, breaker, live policy wiring. | live | `BREAKER_OPEN_CODE`, `CircuitBreaker`, `EVENTS`, `ExponentialBackoffPolicy`, `InactivityTimeoutPolicy`, `canRun`, `createLimiter`, `defaultDisplay`, `initializeClient`, `loadCredentials`, `log`, `run`, `runBatch`, `runGuardedStep`, `stream`, `temperature`, `topK`, `withBudget`, `withParameters`, `withRetryPolicy`, `withStreamTimeout`, `withSystemMessage` |
-| 09 | `09_memory_and_todos.mjs` | Memory and todos: the persistent agent state. | live | `EVENTS`, `LocalFileMemoryProvider`, `ProviderType`, `defaultDisplay`, `getEmbeddingDimensions`, `getEmbeddingModel`, `guardedParse`, `initializeClient`, `loadCredentials`, `log`, `run`, `store`, `withExecute`, `withMemory`, `withSystemMessage`, `withTodos` |
+| 09 | `09_memory_and_todos.mjs` | Memory and todos: the persistent agent state. | live | `EVENTS`, `LocalFileMemoryProvider`, `LocalFileRunTrajectoryStore`, `ProviderType`, `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`, `defaultDisplay`, `getEmbeddingDimensions`, `getEmbeddingModel`, `guardedParse`, `initializeClient`, `load`, `loadCredentials`, `log`, `run`, `store`, `withExecute`, `withMemory`, `withRea`, `withSystemMessage`, `withTodos` |
 | 10 | `10_multimodal.mjs` | Multimodal intake: vision, document ingestion, structured output. | live | `ConfigurationError`, `PDF_MEDIA_PROVIDERS`, `ProviderType`, `asJsonSchema`, `createUnifiedMediaMessages`, `extractAndParseJson`, `ingestDocument`, `initializeClient`, `loadCredentials`, `log`, `next`, `run`, `step`, `withParameters`, `withSystemMessage` |
 | 11 | `11_web_tools.mjs` | Web tools: search, scrape, and the headless browser. | live | `EVENTS`, `defaultDisplay`, `initializeClient`, `loadCredentials`, `log`, `resolveBrowserMode`, `resolveScrapeMode`, `resolveSearchMode`, `run`, `withBrowser`, `withSystemMessage`, `withWebScrape`, `withWebSearch` |
 | 12 | `12_knowledge_graph.mjs` | The knowledge graph: a contract that can say no. | live | `KnowledgeComponent`, `applyPatch`, `bm25Scorer`, `buildGraph`, `createDecisionGate`, `defaultDisplay`, `edgeText`, `getDecisionModel`, `graph`, `graphSha`, `initializeClient`, `loadCredentials`, `loadGraph`, `log`, `providerDescriptorFor`, `queryGraph`, `rankNodes`, `renderKnowledgeBlock`, `retrieveSubgraph`, `run`, `save`, `saveGraph`, `toSaveTool`, `tokensOf`, `validateGraph`, `withBM25`, `withDecisionGate`, `withExecute`, `withKnowledge`, `withSystemMessage` |
 | 13 | `13_knowledge_corpus.mjs` | A corpus that becomes a wiki, and survives an edit. | live | `adoptOntology`, `adoptedProfile`, `applyPatch`, `buildGraph`, `corpusKey`, `defaultDisplay`, `extractAndParseJson`, `fingerprintSources`, `graphSha`, `initializeClient`, `loadCorpus`, `loadCredentials`, `log`, `memorySurface`, `mergeFragment`, `ontologySha`, `parseFrontmatter`, `profileSources`, `proposeOntology`, `readOkfBundle`, `readSources`, `readWikiSha`, `renderKnowledgeBlock`, `renderOkfBundle`, `renderWiki`, `run`, `saveGraph`, `sourceDelta`, `surfaceFragment`, `syncCorpus`, `todosSurface`, `trustTier`, `validateGraph`, `wikiSurface`, `withExecute`, `withKnowledge`, `withSystemMessage` |
 | 14 | `14_coding_agent.mjs` | A workspace-scoped coding agent (REPL). | live | `EVENTS`, `createContextTools`, `createShellTool`, `defaultDisplay`, `initializeClient`, `loadCredentials`, `loadSkillsFromDirectory`, `log`, `run`, `withApproval`, `withAutoContext`, `withSkills`, `withSystemMessage`, `withTools` |
-| 15 | `15_delegation.mjs` | Delegation: a lead agent, two specialists, one contract. | live | `AgentContext`, `ConfigurationError`, `EVENTS`, `HANDOFF_CONTEXT_MODES`, `HANDOFF_GOAL_MODES`, `InMemorySessionStore`, `TASK_TOOL_NAME`, `compactHistory`, `contextFromMerciEnvelope`, `continueSpawn`, `createTaskTool`, `foldContext`, `forkSpawn`, `getBudgetPool`, `getSpawn`, `goalBlockForHandoff`, `initializeClient`, `listSpawns`, `loadCredentials`, `log`, `merciEnvelope`, `normalizeDelegationEnvelope`, `normalizeHandoff`, `resolveAgentClient`, `run`, `sendToSpawn`, `spawnThreadId`, `sumSpawnUsage`, `withAgentDelegation`, `withBudget`, `withObjective`, `withSessionStore`, `withSystemMessage`, `withTaskAgents` |
-| 16 | `16_plan_and_execute.mjs` | Plan → approve → execute with a durable handoff. | live | `AGENT_EXECUTE`, `AGENT_PLAN`, `EVENTS`, `LocalFileSessionStore`, `approvePlanExit`, `createContextTools`, `createPlanStageFollowUp`, `createUserMessage`, `defaultDisplay`, `initializeClient`, `loadCheckpoint`, `loadCredentials`, `log`, `run`, `saveCheckpoint`, `withAutoContext`, `withExecute`, `withObjective`, `withPlan`, `withPlanTools`, `withSessionStore`, `withTodos`, `withTools` |
-| 17 | `17_dag_workflow.mjs` | DAG workflow: plan → execute → evaluate → nested child DAG. | live | `EVENTS`, `TaskState`, `WorkflowEvaluator`, `WorkflowExecutor`, `WorkflowPlanner`, `assertStateSchema`, `collectTemplateRefs`, `execute`, `get`, `initializeClient`, `loadCredentials`, `log`, `on`, `plan`, `save`, `setSteps`, `validateTemplateRefs`, `values` |
-| 18 | `18_state_machine.mjs` | State machine: a node verify gate + a contract completion gate. | live | `StateMachine`, `initializeClient`, `loadCredentials`, `log`, `run`, `save` |
-| 19 | `19_discussion.mjs` | A decision group: task DAG → debate → judge → conclude. | live | `DiscussionSession`, `addAgent`, `conclude`, `discuss`, `getAgents`, `getLedger`, `initializeClient`, `judge`, `loadCredentials`, `log`, `map`, `on`, `runTasks` |
-| 20 | `20_durability.mjs` | A crash mid-run, resumed exactly once. | live | `CHECKPOINT_KIND`, `ConfigurationError`, `ExecutionJournal`, `JOURNAL_STATUS`, `LocalFileSessionStore`, `begin`, `createUserMessage`, `defaultDisplay`, `entries`, `executeTools`, `find`, `forkCheckpoint`, `initializeClient`, `load`, `loadCheckpoint`, `loadCredentials`, `log`, `restoreCheckpoint`, `run`, `saveCheckpoint`, `toolJournalKey`, `withExecutionJournal`, `withSessionStore`, `withSystemMessage`, `withTools` |
-| 21 | `21_observability.mjs` | Observability: correlation, custom observers, typed errors, abort. | live | `AbortedError`, `BackendError`, `EVENTS`, `EventEmitterApiObserver`, `MerciEventEmitter`, `PHASES`, `RunContext`, `STOP`, `createHooks`, `emit`, `enterPhase`, `initializeClient`, `isAbortError`, `loadCredentials`, `log`, `on`, `onError`, `onRequest`, `onResponse`, `onRetry`, `run`, `setRunContext`, `stampEvent`, `stampStreamEvent`, `withApiObserver`, `withSystemMessage`, `wrap`, `wrapError` |
+| 15 | `15_delegation.mjs` | Delegation: a lead agent, two specialists, one contract. | live | `AgentContext`, `ConfigurationError`, `EVENTS`, `HANDOFF_CONTEXT_MODES`, `HANDOFF_GOAL_MODES`, `InMemorySessionStore`, `InMemoryTeamStore`, `TASK_TOOL_NAME`, `compactHistory`, `contextFromMerciEnvelope`, `continueSpawn`, `createSessionService`, `createTaskTool`, `createTeamService`, `foldContext`, `forkSpawn`, `getBudgetPool`, `getSpawn`, `goalBlockForHandoff`, `initializeClient`, `listSpawns`, `loadCredentials`, `log`, `merciEnvelope`, `normalizeDelegationEnvelope`, `normalizeHandoff`, `resolveAgentClient`, `run`, `sendToSpawn`, `spawnThreadId`, `sumSpawnUsage`, `withAgentDelegation`, `withBudget`, `withObjective`, `withSessionService`, `withSessionStore`, `withSystemMessage`, `withTaskAgents`, `withTeam` |
+| 16 | `16_plan_and_execute.mjs` | Plan → approve → execute with a durable handoff. | live | `AGENT_EXECUTE`, `AGENT_PLAN`, `EVENTS`, `LocalFileRunTrajectoryStore`, `LocalFileSessionStore`, `approvePlanExit`, `createContextTools`, `createPlanStageFollowUp`, `createSessionService`, `createUserMessage`, `defaultDisplay`, `getLastReaRun`, `initializeClient`, `load`, `loadCheckpoint`, `loadCredentials`, `log`, `run`, `saveCheckpoint`, `withAutoContext`, `withExecute`, `withObjective`, `withPlan`, `withPlanTools`, `withRea`, `withSessionService`, `withSessionStore`, `withTodos`, `withTools` |
+| 17 | `17_dag_workflow.mjs` | DAG workflow: plan → execute → evaluate → nested child DAG. | live | `EVENTS`, `LocalFileRunTrajectoryStore`, `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`, `TaskState`, `WorkflowEvaluator`, `WorkflowExecutor`, `WorkflowPlanner`, `assertStateSchema`, `collectTemplateRefs`, `execute`, `get`, `initializeClient`, `load`, `loadCredentials`, `log`, `on`, `plan`, `save`, `setSteps`, `validateTemplateRefs`, `values` |
+| 18 | `18_state_machine.mjs` | State machine: a node verify gate + a contract completion gate. | live | `EVENTS`, `LocalFileRunTrajectoryStore`, `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`, `StateMachine`, `initializeClient`, `load`, `loadCredentials`, `log`, `on`, `run`, `save`, `step` |
+| 19 | `19_discussion.mjs` | A decision group: task DAG → debate → judge → conclude. | live | `DiscussionSession`, `EVENTS`, `LocalFileRunTrajectoryStore`, `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`, `addAgent`, `conclude`, `discuss`, `getAgents`, `getLedger`, `initializeClient`, `judge`, `load`, `loadCredentials`, `log`, `map`, `on`, `runTasks`, `save` |
+| 20 | `20_durability.mjs` | A crash mid-run, resumed exactly once. | live | `CHECKPOINT_KIND`, `ConfigurationError`, `ExecutionJournal`, `JOURNAL_STATUS`, `LocalFileRunTrajectoryStore`, `LocalFileSessionStore`, `begin`, `createSessionService`, `createUserMessage`, `defaultDisplay`, `entries`, `executeTools`, `find`, `getLastReaRun`, `initializeClient`, `load`, `loadCheckpoint`, `loadCredentials`, `log`, `remove`, `restoreCheckpoint`, `run`, `saveCheckpoint`, `toolJournalKey`, `withExecutionJournal`, `withRea`, `withSessionService`, `withSessionStore`, `withSystemMessage`, `withTools` |
+| 21 | `21_observability.mjs` | Observability: correlation, custom observers, typed errors, abort. | live | `AbortedError`, `BackendError`, `EVENTS`, `EventEmitterApiObserver`, `InMemoryRunTrajectoryStore`, `MerciEventEmitter`, `PHASES`, `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`, `RunContext`, `STOP`, `createHooks`, `createReaRun`, `emit`, `enterPhase`, `evaluateStop`, `getLastReaRun`, `initializeClient`, `isAbortError`, `load`, `loadCredentials`, `log`, `on`, `onError`, `onRequest`, `onResponse`, `onRetry`, `run`, `setRunContext`, `stampEvent`, `stampStreamEvent`, `withApiObserver`, `withSystemMessage`, `wrap`, `wrapError` |
 | 22 | `22_telemetry.mjs` | Telemetry: the same run, as an OTLP envelope on disk. | live | `CompositeApiObserver`, `EVENTS`, `EventEmitterApiObserver`, `createOtlpExporter`, `initializeClient`, `loadCredentials`, `log`, `otelAttribute`, `run`, `withApiObserver`, `withSystemMessage`, `withTelemetry` |
-| 23 | `23_evals.mjs` | Evals: ship a prompt only if it scores. | live | `EVAL_SCORERS`, `FailureClass`, `RetryLedger`, `canRetry`, `claimReplan`, `classifyFailure`, `compareProgress`, `createCassette`, `createLlmJudge`, `createScoredJudge`, `failureFingerprint`, `get`, `initializeClient`, `loadCredentials`, `log`, `record`, `runEvals`, `stateFingerprint`, `withCassette`, `withSystemMessage` |
+| 23 | `23_evals.mjs` | Evals: ship a prompt only if it scores. | live | `EVAL_SCORERS`, `FailureClass`, `LocalFileRunTrajectoryStore`, `REA_RECORD_TYPE`, `RetryLedger`, `canRetry`, `claimReplan`, `classifyFailure`, `compareProgress`, `createCassette`, `createLlmJudge`, `createScoredJudge`, `failureFingerprint`, `get`, `initializeClient`, `load`, `loadCredentials`, `log`, `record`, `runEvals`, `stateFingerprint`, `withCassette`, `withRea`, `withSystemMessage` |
 | 24 | `24_mcp_client.mjs` | MCP: a stdio server's tools inside a live session. | live | `McpClient`, `defaultDisplay`, `executeTool`, `getPrompt`, `guardedParse`, `initializeClient`, `listPrompts`, `listResources`, `loadCredentials`, `loadMcpTools`, `log`, `readResource`, `run`, `stop`, `withSystemMessage`, `withTools` |
 | 24 | `24_mcp_server.mjs` | the MCP server child (stdio). | live | `createMcpServer`, `log` |
-| 25 | `25_mcp_server_http.mjs` | Your SDK is the MCP server. | live | `AcpCapability`, `ExternalToolCapability`, `LoadableComponent`, `McpClient`, `TOOL_OUTPUT_TRUNCATION_SUFFIX`, `buildEnvironmentBlock`, `capToolOutput`, `capToolOutputValue`, `connect`, `createMcpHttpHandler`, `createSaveArtifactTool`, `defaultDisplay`, `discoverInstructions`, `executeTool`, `initializeClient`, `loadCredentials`, `loadMcpTools`, `log`, `map`, `run`, `stop`, `tools`, `withCapability`, `withSystemMessage`, `withTools` |
-| 26 | `26_a2a.mjs` | A2A: a remote peer as a tool — discover, delegate, track. | live | `A2A_COMPLETED_STATES`, `cancelA2ATask`, `getA2ATask`, `initializeClient`, `loadA2ATool`, `loadCredentials`, `log`, `run`, `withSystemMessage`, `withTools` |
-| 26 | `26_a2a_server.mjs` | A2A child agent — spawned by `25_a2a_client.mjs`. | live | `createA2AHttpHandler`, `createA2AServer` |
-| 27 | `27_acp_agent.mjs` | merci behind an editor protocol. | live | `ACP_AGENT_VERSION`, `ACP_STOP_REASONS`, `EVENTS`, `createAcpAgent`, `createContextTools`, `createShellTool`, `defaultDisplay`, `initializeClient`, `loadCredentials`, `log`, `permissionAllowed`, `withAutoContext`, `withSystemMessage`, `withTools` |
-| 28 | `28_workspace_isolation.mjs` | One work item, one worktree, one agent that cannot leave it. | live | `EVENTS`, `TodoComponent`, `WORKSPACE_HOOKS`, `WORKSPACE_STRATEGIES`, `WorkScheduler`, `WorkspaceManager`, `afterRun`, `beforeRun`, `createMemoryClaimStore`, `createTodoWorkSource`, `createWorkspaceTools`, `ensure`, `includes`, `initializeClient`, `isInsideRoot`, `loadCredentials`, `log`, `remove`, `resolveWorkspacePath`, `run`, `save`, `snapshot`, `start`, `stop`, `withApproval`, `withSystemMessage`, `withTools`, `withWorkspace`, `workspaceKeyFor` |
+| 25 | `25_mcp_server_http.mjs` | Your SDK is the MCP server. | live | `AcpCapability`, `ExternalToolCapability`, `LoadableComponent`, `McpClient`, `TOOL_OUTPUT_TRUNCATION_SUFFIX`, `buildEnvironmentBlock`, `capToolOutput`, `capToolOutputValue`, `connect`, `createMcpHttpHandler`, `createSaveArtifactTool`, `createSessionService`, `defaultDisplay`, `discoverInstructions`, `executeTool`, `initializeClient`, `loadCredentials`, `loadMcpTools`, `log`, `map`, `run`, `stop`, `tools`, `withCapability`, `withSystemMessage`, `withTools` |
+| 26 | `26_a2a.mjs` | A2A: a remote peer as a tool — discover, delegate, track. | live | `A2A_COMPLETED_STATES`, `cancelA2ATask`, `createSessionService`, `getA2ATask`, `initializeClient`, `loadA2ATool`, `loadCredentials`, `log`, `run`, `withSystemMessage`, `withTools` |
+| 26 | `26_a2a_server.mjs` | A2A child agent — spawned by `examples/26_a2a.mjs`. | live | `createA2AHttpHandler`, `createA2AServer`, `createSessionService` |
+| 27 | `27_acp_agent.mjs` | merci behind an editor protocol. | live | `ACP_AGENT_VERSION`, `ACP_STOP_REASONS`, `EVENTS`, `LocalFileRunTrajectoryStore`, `LocalFileSessionStore`, `bind`, `createAcpAgent`, `createContextTools`, `createSessionService`, `createShellTool`, `defaultDisplay`, `initializeClient`, `load`, `loadCredentials`, `log`, `permissionAllowed`, `withAutoContext`, `withRea`, `withSessionService`, `withSessionStore`, `withSystemMessage`, `withTools` |
+| 28 | `28_workspace_isolation.mjs` | One work item, one worktree, one agent that cannot leave it. | live | `EVENTS`, `LocalFileWorkspaceRegistryStore`, `TodoComponent`, `WORKSPACE_HOOKS`, `WORKSPACE_STRATEGIES`, `WorkScheduler`, `WorkspaceError`, `WorkspaceManager`, `WorkspaceRegistry`, `afterRun`, `beforeRun`, `createFileClaimStore`, `createMemoryClaimStore`, `createSessionService`, `createTodoWorkSource`, `createWorkspaceTools`, `ensure`, `forSession`, `get`, `includes`, `initializeClient`, `isInsideRoot`, `list`, `loadCredentials`, `log`, `recover`, `refresh`, `remove`, `resolveWorkspacePath`, `run`, `save`, `sessionFor`, `snapshot`, `start`, `stop`, `unbindSession`, `withApproval`, `withSessionService`, `withSystemMessage`, `withTools`, `withWorkspace`, `withWorkspaceRegistry`, `workspaceKeyFor` |
 | 29 | `29_workflow_contract.mjs` | The workflow contract: one repo-owned file, from config to prompt. | live | `EVENTS`, `MerciEventEmitter`, `PolicyError`, `WORKFLOW_POLICY_REASONS`, `WorkflowPolicy`, `createPolicyRenderer`, `getConfig`, `initializeClient`, `loadCredentials`, `loadWorkflowFile`, `log`, `onAny`, `parseWorkflowMarkdown`, `policyToSchedulerOptions`, `policyToWorkspaceOptions`, `preflight`, `reload`, `renderPrompt`, `renderPromptTemplate`, `run`, `snapshot`, `start`, `stop` |
-| 30 | `30_scheduler.mjs` | An unattended queue that retries, parks and resumes. | live | `CLAIM_STATES`, `EVENTS`, `LocalFileSessionStore`, `RunContext`, `SCHEDULER_DEFAULTS`, `WorkScheduler`, `WorkSourceError`, `catch`, `createEngineRunner`, `createFileAttemptStore`, `createFileClaimStore`, `createFunctionWorkSource`, `createJsonFileWorkSource`, `createMemoryClaimStore`, `createMemoryWorkSource`, `initializeClient`, `join`, `load`, `loadCredentials`, `log`, `normalizeWorkItem`, `resetItem`, `snapshot`, `sortForDispatch`, `start`, `stop`, `tick` |
-| 31 | `31_orchestration.mjs` | One call: policy + scheduler + workspace + operator. | live | `DEFAULT_PREFIXES`, `EVENTS`, `LocalFileSessionStore`, `MerciEventEmitter`, `OPERATOR_API_VERSION`, `OPERATOR_DEFAULTS`, `createEventRing`, `createMemoryWorkSource`, `createOperatorHttpHandler`, `createOrchestration`, `formatStatus`, `initializeClient`, `loadCredentials`, `log`, `run` |
-| 32 | `32_agent_files.mjs` | Agent definition files: one YAML, a live tool-using agent, a live subagent. | live | `EVENTS`, `applyAgentSpec`, `createAgentToolbox`, `initializeClient`, `loadAgentFile`, `loadCredentials`, `log`, `resolveToolset`, `run`, `toTaskAgent`, `withApproval`, `withSystemMessage`, `withTaskAgents` |
+| 30 | `30_scheduler.mjs` | An unattended queue that retries, parks and resumes. | live | `CLAIM_STATES`, `EVENTS`, `LocalFileRunTrajectoryStore`, `LocalFileSessionStore`, `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`, `RunContext`, `SCHEDULER_DEFAULTS`, `WorkScheduler`, `WorkSourceError`, `catch`, `createEngineRunner`, `createFileAttemptStore`, `createFileClaimStore`, `createFunctionWorkSource`, `createJsonFileWorkSource`, `createMemoryClaimStore`, `createMemoryWorkSource`, `createSessionService`, `initializeClient`, `join`, `load`, `loadCredentials`, `log`, `normalizeWorkItem`, `resetItem`, `snapshot`, `sortForDispatch`, `start`, `stop`, `tick` |
+| 31 | `31_orchestration.mjs` | One call: policy + scheduler + workspace + operator. | live | `DEFAULT_PREFIXES`, `EVENTS`, `LocalFileRunTrajectoryStore`, `LocalFileSessionStore`, `LocalFileTeamStore`, `MerciEventEmitter`, `OPERATOR_API_VERSION`, `OPERATOR_DEFAULTS`, `createEventRing`, `createFileClaimStore`, `createMemoryWorkSource`, `createOperatorHttpHandler`, `createOrchestration`, `createSessionService`, `createTeamService`, `emit`, `formatStatus`, `initializeClient`, `load`, `loadCredentials`, `log`, `run` |
+| 32 | `32_agent_files.mjs` | Agent definition files: one YAML, a live tool-using agent, a live subagent. | live | `EVENTS`, `applyAgentSpec`, `createAgentToolbox`, `createSessionService`, `getLastReaRun`, `initializeClient`, `loadAgentFile`, `loadCredentials`, `log`, `resolveToolset`, `run`, `toTaskAgent`, `withApproval`, `withSessionService`, `withSystemMessage`, `withTaskAgents` |
 
 ## 2. Subpath entry points
 
@@ -66,6 +66,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `13_knowledge_corpus.mjs` | `merci-sdk/json → extractAndParseJson` |
 | `14_coding_agent.mjs` | `merci-sdk/tools → createContextTools, createShellTool, loadSkillsFromDirectory` |
 | `15_delegation.mjs` | `merci-sdk/sessions → InMemorySessionStore` |
+| `15_delegation.mjs` | `merci-sdk/team → InMemoryTeamStore` |
 | `16_plan_and_execute.mjs` | `merci-sdk/sessions → LocalFileSessionStore` |
 | `16_plan_and_execute.mjs` | `merci-sdk/tools → createContextTools` |
 | `17_dag_workflow.mjs` | `merci-sdk/planning → TaskState, WorkflowEvaluator, WorkflowExecutor, WorkflowPlanner, assertStateSchema, collectTemplateRefs, validateTemplateRefs` |
@@ -80,15 +81,16 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `26_a2a_server.mjs` | `merci-sdk/tools → createA2AServer, createA2AHttpHandler` |
 | `27_acp_agent.mjs` | `merci-sdk/acp → ACP_AGENT_VERSION, ACP_STOP_REASONS, createAcpAgent, permissionAllowed` |
 | `27_acp_agent.mjs` | `merci-sdk/tools → createContextTools, createShellTool` |
-| `28_workspace_isolation.mjs` | `merci-sdk/scheduler → WorkScheduler, createMemoryClaimStore, createTodoWorkSource` |
-| `28_workspace_isolation.mjs` | `merci-sdk/workspace → WORKSPACE_HOOKS, WORKSPACE_STRATEGIES, WorkspaceManager, createWorkspaceTools, isInsideRoot, resolveWorkspacePath, workspaceKeyFor` |
+| `27_acp_agent.mjs` | `merci-sdk/sessions → LocalFileSessionStore` |
+| `28_workspace_isolation.mjs` | `merci-sdk/scheduler → WorkScheduler, createFileClaimStore, createMemoryClaimStore, createTodoWorkSource` |
+| `28_workspace_isolation.mjs` | `merci-sdk/workspace → LocalFileWorkspaceRegistryStore, WORKSPACE_HOOKS, WORKSPACE_STRATEGIES, WorkspaceManager, WorkspaceRegistry, createWorkspaceTools, isInsideRoot, resolveWorkspacePath, workspaceKeyFor` |
 | `29_workflow_contract.mjs` | `merci-sdk/workflow-policy → WORKFLOW_POLICY_REASONS, WorkflowPolicy, createPolicyRenderer, loadWorkflowFile, parseWorkflowMarkdown, policyToSchedulerOptions, policyToWorkspaceOptions, renderPromptTemplate` |
 | `30_scheduler.mjs` | `merci-sdk/sessions → LocalFileSessionStore` |
 | `30_scheduler.mjs` | `merci-sdk/scheduler → CLAIM_STATES, SCHEDULER_DEFAULTS, WorkScheduler, createEngineRunner, createFileAttemptStore, createFileClaimStore, createFunctionWorkSource, createJsonFileWorkSource, createMemoryClaimStore, createMemoryWorkSource, normalizeWorkItem, sortForDispatch` |
 | `31_orchestration.mjs` | `merci-sdk/sessions → LocalFileSessionStore` |
 | `31_orchestration.mjs` | `merci-sdk/operator → DEFAULT_PREFIXES, OPERATOR_API_VERSION, OPERATOR_DEFAULTS, createEventRing, createOperatorHttpHandler, formatStatus` |
 | `31_orchestration.mjs` | `merci-sdk/orchestration → createOrchestration` |
-| `31_orchestration.mjs` | `merci-sdk/scheduler → createMemoryWorkSource` |
+| `31_orchestration.mjs` | `merci-sdk/scheduler → createFileClaimStore, createMemoryWorkSource` |
 | `32_agent_files.mjs` | `merci-sdk/agents → applyAgentSpec, createAgentToolbox, loadAgentFile, resolveToolset, toTaskAgent` |
 
 ## 3. Symbol → examples
@@ -116,6 +118,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `BackendError` | `21_observability.mjs` |
 | `beforeRun` | `28_workspace_isolation.mjs` |
 | `begin` | `20_durability.mjs` |
+| `bind` | `27_acp_agent.mjs` |
 | `bm25Scorer` | `12_knowledge_graph.mjs` |
 | `BREAKER_OPEN_CODE` | `08_resilience.mjs` |
 | `BudgetExceededError` | `06_approvals_and_safety.mjs`, `07_agent_loop.mjs` |
@@ -157,10 +160,11 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `createDecisionGate` | `04_judgment.mjs`, `12_knowledge_graph.mjs` |
 | `createDecisionReranker` | `04_judgment.mjs` |
 | `createDecisionsClient` | `04_judgment.mjs` |
+| `createDeliverableVerifier` | `03_structured_output.mjs` |
 | `createEngineRunner` | `30_scheduler.mjs` |
 | `createEventRing` | `31_orchestration.mjs` |
 | `createFileAttemptStore` | `30_scheduler.mjs` |
-| `createFileClaimStore` | `30_scheduler.mjs` |
+| `createFileClaimStore` | `28_workspace_isolation.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs` |
 | `createFunctionWorkSource` | `30_scheduler.mjs` |
 | `createGuardrails` | `06_approvals_and_safety.mjs` |
 | `createHooks` | `21_observability.mjs` |
@@ -176,12 +180,15 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `createOtlpExporter` | `22_telemetry.mjs` |
 | `createPlanStageFollowUp` | `16_plan_and_execute.mjs` |
 | `createPolicyRenderer` | `29_workflow_contract.mjs` |
+| `createReaRun` | `21_observability.mjs` |
 | `createRoleClients` | `04_judgment.mjs` |
 | `createSaveArtifactTool` | `25_mcp_server_http.mjs` |
 | `createScoredJudge` | `23_evals.mjs` |
+| `createSessionService` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `26_a2a_server.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs` |
 | `createShellTool` | `07_agent_loop.mjs`, `14_coding_agent.mjs`, `27_acp_agent.mjs` |
 | `createSystemMessage` | `05_tool_calling.mjs` |
 | `createTaskTool` | `15_delegation.mjs` |
+| `createTeamService` | `15_delegation.mjs`, `31_orchestration.mjs` |
 | `createTodoWorkSource` | `28_workspace_isolation.mjs` |
 | `createToolCallMessages` | `05_tool_calling.mjs` |
 | `createToolResultMessage` | `05_tool_calling.mjs` |
@@ -197,14 +204,15 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `DiscussionSession` | `19_discussion.mjs` |
 | `drainInbox` | `07_agent_loop.mjs` |
 | `edgeText` | `12_knowledge_graph.mjs` |
-| `emit` | `21_observability.mjs` |
+| `emit` | `21_observability.mjs`, `31_orchestration.mjs` |
 | `enqueueInput` | `07_agent_loop.mjs` |
 | `ensure` | `28_workspace_isolation.mjs` |
 | `enterPhase` | `21_observability.mjs` |
 | `entries` | `20_durability.mjs` |
 | `EVAL_SCORERS` | `23_evals.mjs` |
+| `evaluateStop` | `21_observability.mjs` |
 | `EventEmitterApiObserver` | `21_observability.mjs`, `22_telemetry.mjs` |
-| `EVENTS` | `02_conversation.mjs`, `04_judgment.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `11_web_tools.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs` |
+| `EVENTS` | `02_conversation.mjs`, `04_judgment.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `11_web_tools.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs` |
 | `execute` | `17_dag_workflow.mjs` |
 | `executeTool` | `24_mcp_client.mjs`, `25_mcp_server_http.mjs` |
 | `executeTools` | `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `20_durability.mjs` |
@@ -219,10 +227,10 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `find` | `20_durability.mjs` |
 | `fingerprintSources` | `13_knowledge_corpus.mjs` |
 | `foldContext` | `15_delegation.mjs` |
-| `forkCheckpoint` | `20_durability.mjs` |
 | `forkSpawn` | `15_delegation.mjs` |
 | `formatStatus` | `31_orchestration.mjs` |
-| `get` | `17_dag_workflow.mjs`, `23_evals.mjs` |
+| `forSession` | `28_workspace_isolation.mjs` |
+| `get` | `17_dag_workflow.mjs`, `23_evals.mjs`, `28_workspace_isolation.mjs` |
 | `getA2ATask` | `26_a2a.mjs` |
 | `getAgents` | `19_discussion.mjs` |
 | `getAvailableModels` | `01_quickstart.mjs` |
@@ -231,6 +239,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `getDecisionModel` | `04_judgment.mjs`, `12_knowledge_graph.mjs` |
 | `getEmbeddingDimensions` | `09_memory_and_todos.mjs` |
 | `getEmbeddingModel` | `09_memory_and_todos.mjs` |
+| `getLastReaRun` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `21_observability.mjs`, `32_agent_files.mjs` |
 | `getLedger` | `19_discussion.mjs` |
 | `getLimits` | `07_agent_loop.mjs` |
 | `getPendingInputs` | `07_agent_loop.mjs` |
@@ -250,7 +259,9 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `includes` | `28_workspace_isolation.mjs` |
 | `ingestDocument` | `10_multimodal.mjs` |
 | `initializeClient` | `01_quickstart.mjs`, `02_conversation.mjs`, `03_structured_output.mjs`, `04_judgment.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs` |
+| `InMemoryRunTrajectoryStore` | `21_observability.mjs` |
 | `InMemorySessionStore` | `06_approvals_and_safety.mjs`, `15_delegation.mjs` |
+| `InMemoryTeamStore` | `15_delegation.mjs` |
 | `isAbortError` | `07_agent_loop.mjs`, `21_observability.mjs` |
 | `isInsideRoot` | `28_workspace_isolation.mjs` |
 | `isRunning` | `07_agent_loop.mjs` |
@@ -260,10 +271,11 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `judge` | `19_discussion.mjs` |
 | `KnowledgeComponent` | `12_knowledge_graph.mjs` |
 | `LIMIT_DEFAULTS` | `07_agent_loop.mjs` |
+| `list` | `28_workspace_isolation.mjs` |
 | `listPrompts` | `24_mcp_client.mjs` |
 | `listResources` | `24_mcp_client.mjs` |
 | `listSpawns` | `15_delegation.mjs` |
-| `load` | `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `20_durability.mjs`, `30_scheduler.mjs` |
+| `load` | `03_structured_output.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `21_observability.mjs`, `23_evals.mjs`, `27_acp_agent.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs` |
 | `loadA2ATool` | `26_a2a.mjs` |
 | `LoadableComponent` | `25_mcp_server_http.mjs` |
 | `loadAgentFile` | `32_agent_files.mjs` |
@@ -277,7 +289,10 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `loadWorkflowFile` | `29_workflow_contract.mjs` |
 | `LocalFileInboxStore` | `07_agent_loop.mjs` |
 | `LocalFileMemoryProvider` | `09_memory_and_todos.mjs` |
-| `LocalFileSessionStore` | `16_plan_and_execute.mjs`, `20_durability.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs` |
+| `LocalFileRunTrajectoryStore` | `03_structured_output.mjs`, `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `23_evals.mjs`, `27_acp_agent.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs` |
+| `LocalFileSessionStore` | `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs` |
+| `LocalFileTeamStore` | `31_orchestration.mjs` |
+| `LocalFileWorkspaceRegistryStore` | `28_workspace_isolation.mjs` |
 | `log` | `01_quickstart.mjs`, `02_conversation.mjs`, `03_structured_output.mjs`, `04_judgment.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `24_mcp_server.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs` |
 | `logprobs` | `02_conversation.mjs` |
 | `logprobsTopK` | `02_conversation.mjs` |
@@ -294,7 +309,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `normalizeHistory` | `05_tool_calling.mjs` |
 | `normalizeWorkItem` | `30_scheduler.mjs` |
 | `noulQuestion` | `04_judgment.mjs` |
-| `on` | `17_dag_workflow.mjs`, `19_discussion.mjs`, `21_observability.mjs` |
+| `on` | `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs` |
 | `onAny` | `29_workflow_contract.mjs` |
 | `onError` | `21_observability.mjs` |
 | `onRequest` | `21_observability.mjs` |
@@ -325,15 +340,20 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `ProviderType` | `09_memory_and_todos.mjs`, `10_multimodal.mjs` |
 | `queryGraph` | `12_knowledge_graph.mjs` |
 | `rankNodes` | `12_knowledge_graph.mjs` |
+| `REA_RECORD_TYPE` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `09_memory_and_todos.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs`, `23_evals.mjs`, `30_scheduler.mjs` |
+| `REA_RUN_STATUS` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `09_memory_and_todos.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs`, `30_scheduler.mjs` |
+| `REA_STOP_REASON` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `09_memory_and_todos.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs`, `30_scheduler.mjs` |
 | `readDecisionAnswer` | `04_judgment.mjs` |
 | `readOkfBundle` | `13_knowledge_corpus.mjs` |
 | `readResource` | `24_mcp_client.mjs` |
 | `readSources` | `13_knowledge_corpus.mjs` |
 | `readWikiSha` | `13_knowledge_corpus.mjs` |
 | `record` | `23_evals.mjs` |
+| `recover` | `28_workspace_isolation.mjs` |
+| `refresh` | `28_workspace_isolation.mjs` |
 | `release` | `07_agent_loop.mjs` |
 | `reload` | `29_workflow_contract.mjs` |
-| `remove` | `28_workspace_isolation.mjs` |
+| `remove` | `20_durability.mjs`, `28_workspace_isolation.mjs` |
 | `renderKnowledgeBlock` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs` |
 | `renderOkfBundle` | `13_knowledge_corpus.mjs` |
 | `renderPrompt` | `29_workflow_contract.mjs` |
@@ -357,7 +377,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `runEvals` | `23_evals.mjs` |
 | `runGuardedStep` | `08_resilience.mjs` |
 | `runTasks` | `19_discussion.mjs` |
-| `save` | `12_knowledge_graph.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `28_workspace_isolation.mjs` |
+| `save` | `12_knowledge_graph.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `28_workspace_isolation.mjs` |
 | `saveCheckpoint` | `16_plan_and_execute.mjs`, `20_durability.mjs` |
 | `saveGraph` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs` |
 | `SCHEDULER_DEFAULTS` | `30_scheduler.mjs` |
@@ -365,6 +385,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `seed` | `02_conversation.mjs` |
 | `sendToSpawn` | `15_delegation.mjs` |
 | `serviceTier` | `02_conversation.mjs` |
+| `sessionFor` | `28_workspace_isolation.mjs` |
 | `setInputDelivery` | `07_agent_loop.mjs` |
 | `setLimits` | `07_agent_loop.mjs` |
 | `setRunContext` | `21_observability.mjs` |
@@ -378,7 +399,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `start` | `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs` |
 | `stateFingerprint` | `23_evals.mjs` |
 | `StateMachine` | `18_state_machine.mjs` |
-| `step` | `01_quickstart.mjs`, `02_conversation.mjs`, `05_tool_calling.mjs`, `10_multimodal.mjs` |
+| `step` | `01_quickstart.mjs`, `02_conversation.mjs`, `05_tool_calling.mjs`, `10_multimodal.mjs`, `18_state_machine.mjs` |
 | `stillRequiresApproval` | `06_approvals_and_safety.mjs` |
 | `stop` | `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs` |
 | `STOP` | `21_observability.mjs` |
@@ -404,6 +425,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `toSaveTool` | `12_knowledge_graph.mjs` |
 | `toTaskAgent` | `32_agent_files.mjs` |
 | `trustTier` | `13_knowledge_corpus.mjs` |
+| `unbindSession` | `28_workspace_isolation.mjs` |
 | `validateGraph` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs` |
 | `validateTemplateRefs` | `17_dag_workflow.mjs` |
 | `values` | `17_dag_workflow.mjs` |
@@ -430,12 +452,15 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `withPermissions` | `06_approvals_and_safety.mjs` |
 | `withPlan` | `16_plan_and_execute.mjs` |
 | `withPlanTools` | `16_plan_and_execute.mjs` |
+| `withRea` | `03_structured_output.mjs`, `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `23_evals.mjs`, `27_acp_agent.mjs` |
 | `withRetryPolicy` | `08_resilience.mjs` |
-| `withSessionStore` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs` |
+| `withSessionService` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs` |
+| `withSessionStore` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs` |
 | `withSkills` | `14_coding_agent.mjs` |
 | `withStreamTimeout` | `08_resilience.mjs` |
 | `withSystemMessage` | `01_quickstart.mjs`, `02_conversation.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs` |
 | `withTaskAgents` | `15_delegation.mjs`, `32_agent_files.mjs` |
+| `withTeam` | `15_delegation.mjs` |
 | `withTelemetry` | `22_telemetry.mjs` |
 | `withTodos` | `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs` |
 | `withTools` | `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `14_coding_agent.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs` |
@@ -443,6 +468,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `withWebScrape` | `11_web_tools.mjs` |
 | `withWebSearch` | `11_web_tools.mjs` |
 | `withWorkspace` | `28_workspace_isolation.mjs` |
+| `withWorkspaceRegistry` | `28_workspace_isolation.mjs` |
 | `WORKFLOW_POLICY_REASONS` | `29_workflow_contract.mjs` |
 | `WorkflowEvaluator` | `17_dag_workflow.mjs` |
 | `WorkflowExecutor` | `17_dag_workflow.mjs` |
@@ -452,8 +478,10 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `WorkSourceError` | `30_scheduler.mjs` |
 | `WORKSPACE_HOOKS` | `28_workspace_isolation.mjs` |
 | `WORKSPACE_STRATEGIES` | `28_workspace_isolation.mjs` |
+| `WorkspaceError` | `28_workspace_isolation.mjs` |
 | `workspaceKeyFor` | `28_workspace_isolation.mjs` |
 | `WorkspaceManager` | `28_workspace_isolation.mjs` |
+| `WorkspaceRegistry` | `28_workspace_isolation.mjs` |
 | `wrap` | `21_observability.mjs` |
 | `wrapError` | `21_observability.mjs` |
 | `zodSchemaToJsonSchema` | `03_structured_output.mjs` |
@@ -484,12 +512,15 @@ The `with*` builder methods the examples call — the fluent surface of a sessio
 | `withPermissions` | `06_approvals_and_safety.mjs` |
 | `withPlan` | `16_plan_and_execute.mjs` |
 | `withPlanTools` | `16_plan_and_execute.mjs` |
+| `withRea` | `03_structured_output.mjs`, `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `23_evals.mjs`, `27_acp_agent.mjs` |
 | `withRetryPolicy` | `08_resilience.mjs` |
-| `withSessionStore` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs` |
+| `withSessionService` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs` |
+| `withSessionStore` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs` |
 | `withSkills` | `14_coding_agent.mjs` |
 | `withStreamTimeout` | `08_resilience.mjs` |
 | `withSystemMessage` | `01_quickstart.mjs`, `02_conversation.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs` |
 | `withTaskAgents` | `32_agent_files.mjs` |
+| `withTeam` | `15_delegation.mjs` |
 | `withTelemetry` | `22_telemetry.mjs` |
 | `withTodos` | `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs` |
 | `withTools` | `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `14_coding_agent.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs` |
@@ -497,6 +528,7 @@ The `with*` builder methods the examples call — the fluent surface of a sessio
 | `withWebScrape` | `11_web_tools.mjs` |
 | `withWebSearch` | `11_web_tools.mjs` |
 | `withWorkspace` | `28_workspace_isolation.mjs` |
+| `withWorkspaceRegistry` | `28_workspace_isolation.mjs` |
 
 ## 5. Shared example plumbing (`examples/_shared/`)
 
@@ -505,5 +537,5 @@ Repo-internal helpers; not part of the public SDK. Every example imports its boo
 | Module | Exports |
 | --- | --- |
 | `_shared/example-audit.mjs` | `createAudit`, `createRunLog`, `exampleIdFromArgv`, `wireAllEvents` |
-| `_shared/example-utils.mjs` | `childLog`, `deltaUsage`, `isExitKeyword`, `judgeArtifact`, `parseLogArgs`, `readlineSafe`, `reportUsage`, `resolveExample`, `runMain`, `showPlan`, `spawnChild`, `trackUsage`, `warnEmptyAnswer`, `wireClient`, `wireDiscussionEvents`, `wireStateMachineEvents`, `wireTaskEvents`, `wireWorkflowEvents` |
+| `_shared/example-utils.mjs` | `childLog`, `deltaUsage`, `isExitKeyword`, `judgeArtifact`, `logReaSnapshot`, `parseLogArgs`, `reaRunSnapshot`, `readlineSafe`, `reportUsage`, `resolveExample`, `runMain`, `showPlan`, `spawnChild`, `trackUsage`, `warnEmptyAnswer`, `wireClient`, `wireDiscussionEvents`, `wireReaEvents`, `wireStateMachineEvents`, `wireTaskEvents`, `wireWorkflowEvents` |
 | `_shared/real-tools.mjs` | `SCRATCH_DIR`, `createApplyPatchTool`, `createHttpProbeTool`, `createResolveParameterTool`, `createRestartSystemTool`, `createSecurityScanTool`, `createSyncDataTool`, `createValidateRemediationTool`, `startLocalApiServer` |

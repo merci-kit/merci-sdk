@@ -8,6 +8,106 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-18
+
+### Added
+
+- **REA loop kernel.** A shared Run / Evaluate / Adjust contract across chat,
+  DAG, StateMachine, Discussion, the CLI launcher and the scheduler, published
+  from `merci-sdk/rea` and re-exported on the root entry: `REA_PHASE`,
+  `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`, `REA_DECISION_KIND`
+  and `REA_COMPLETION_POLICY`; `createRunState`, `createLoopRecord`,
+  `evaluateStop`, `createReaRun` and `createChatReaRun`; verifier and approval
+  helpers (`runVerifiers`, `createContractVerifier`,
+  `createDeliverableVerifier`, `createApprovalRequest`,
+  `findPendingApprovals`, `resolveApprovalRecord`); deterministic trajectory
+  stores (`LocalFileRunTrajectoryStore`, `InMemoryRunTrajectoryStore`,
+  `TRAJECTORY_STORE_VERSION`); and budget handles
+  (`createLoopBudgetHandle`). Twelve canonical record types map 1:1 to the
+  new `EVENTS.REA` names, with ordered stop precedence, verification policy,
+  approval records, usage/progress observation and bounded trajectory
+  persistence.
+- **`SessionService` (`merci-sdk/session-service`).** Durable session identity
+  and registry (`createSessionService`, `SESSION_ROLE`, `SESSION_STATUS`,
+  `SessionService`, `attachSessionLease`) with leases and heartbeats, fork and
+  fork-checkpoint, archive/remove reservations, optional `SessionStore.remove`
+  for the built-in file/memory stores, opt-in `cleanupCheckpointsOnRemove`
+  cleanup, and lease-guarded updates.
+- **`TeamService` (`merci-sdk/team`).** Durable team records
+  (`createTeamService`, `TeamService`, `LocalFileTeamStore`,
+  `InMemoryTeamStore`, `TEAM_STATUS`, `TEAM_VERSION`, `TEAM_STORE_VERSION`)
+  for rosters, assignments, append-only decisions, reports and handovers,
+  with spawn worker registration and usage settlement.
+- **`WorkspaceRegistry` (`merci-sdk/workspace`).** Project-scoped workspace
+  records and session binding (`resolveProjectIdentity`, `WorkspaceRegistry`,
+  `LocalFileWorkspaceRegistryStore`, `InMemoryWorkspaceRegistryStore`,
+  `WORKSPACE_REGISTRY_STORE_VERSION`) layered over the existing workspace
+  manager, with cross-process claim guards and refresh/recover reconciliation.
+- **Chat, engine and coordination adoption.** `withRea` / `getLastReaRun` on
+  sessions; `rea` options and persisted `reaRunId` for DAG workflows, state
+  machines and discussions; versioned `DiscussionSession.save()` /
+  `DiscussionSession.load()` and opt-in scheduler `discussionResume`;
+  `reaTrajectoryStore`, `reaCompletionPolicy` and `sessionService` runner and
+  orchestration options; `getReaSnapshot` + `/api/v1/rea/*` operator routes;
+  the default operator ring prefixes now include `rea:` and `team:`; agent
+  YAML metadata persisted through `SessionService`; REA attribution in
+  `runEvals`; and safe scalar REA attributes with redaction in the OTLP
+  exporter.
+- **Protocol adapters.** ACP `sessionService` / `trajectoryStore` integration
+  with `fork`, `delete`, `load` and opt-in advertised `loadSession`; MCP HTTP
+  lifecycle records through `createSessionService` and `flushLifecycle`; A2A
+  server shared-index session records and task settlement.
+- **Events and limits.** 29 new event names (12 `rea:*`, 7 `team:*`,
+  6 `session:*` service/lease, 4 `workspace:*` registry) bring the registry to
+  314 typed events; four new bounded limits (`rea_trajectory_max_records`,
+  `rea_state_max_bytes`, `session_lease_stale_ms`, `session_lease_renew_ms`)
+  bring the registry to 319.
+- **Examples and docs.** 22 live examples now exercise the public REA surface
+  (kernel, chat trajectories, services, engines, protocols, telemetry, evals
+  and orchestration), shared helpers `wireReaEvents`, `logReaSnapshot` and
+  `reaRunSnapshot` were added, `scripts/example-coverage.config.json` reaches
+  75/75 capabilities, and `docs/REA.md` documents the contract, surfaces,
+  migration notes and carried residual caveats.
+
+### Changed
+
+- `SessionStore` gains an optional `remove({ threadId })` capability so the
+  built-in stores can delete a checkpoint and its journal sibling; default
+  `SessionService` behavior still retains files unless
+  `cleanupCheckpointsOnRemove: true` is passed.
+- Runtime checkpoint writes delegate through `SessionService` when the service
+  owns the session store and the service record thread matches the session
+  thread, advancing `lastRevision` for update-capable stores.
+- `DiscussionSession.save()` returns a versioned JSON string and
+  `DiscussionSession.load({ json, options, agents })` restores it; the
+  scheduler's discussion resume stays fail-closed unless `discussionResume:
+  true` is supplied with an engine, store and `resume: true`.
+- Operator REA routes are opt-in via `getReaSnapshot`; existing routes, status
+  shapes and envelopes are unchanged.
+
+### Fixed
+
+- **The shipped skill followed its own tier rule.** `skills/merci-sdk/SKILL.md`
+  opened with `client.session('gpt-4o')`, contradicting its rule 3 ("tiers, not
+  hardcoded ids"). The core-loop snippet now resolves `getDefaultModel({ provider })`.
+- **`references/providers.md` no longer claims a vendor SDK.** It described
+  `options.anthropicOptions` as the Anthropic SDK's option bag and said `aai`/`gai`
+  expose a vendor SDK object; all three standards have run on native `fetch`
+  connectors since 0.22.0, and `anthropicOptions` throws `ConfigurationError`.
+- **Example 22 telemetry assertion.** The safe-attribute check now tests REA
+  attribute keys instead of raw serialized substrings, so a legitimate
+  `phase: "reason"` value no longer fails the allowlist check.
+
+### Compatibility
+
+- Additive: existing callers omitting `rea`, `sessionService`, `teamService`,
+  workspace registry, `cleanupCheckpointsOnRemove`, `discussionResume`,
+  `sessionService`/`trajectoryStore`, or `getReaSnapshot` keep their previous
+  behavior. Legacy `run()` results, `finishReason` values, checkpoint shapes
+  and `run:*`/`step:*`/`tool:*`/`session:*`/`phase:*` events continue to load
+  and emit as before. No new runtime dependency was added. See `docs/REA.md`
+  §4–§5 for migration notes and the documented residual boundaries.
+
 ## [0.30.0] - 2026-12-14
 
 ### Added
@@ -2734,7 +2834,8 @@ therefore starts here.
 - The tool output cap bounds a result of any shape, so a runaway tool cannot
   push an unbounded payload into the model's context.
 
-[Unreleased]: https://github.com/merci-kit/merci-sdk/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/merci-kit/merci-sdk/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.31.0
 [0.30.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.30.0
 [0.29.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.29.0
 [0.28.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.28.0
