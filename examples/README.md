@@ -1,6 +1,6 @@
-# Merci SDK — Examples: 32 live showcases
+# Merci SDK — Examples: 34 live showcases
 
-Thirty-two numbered programs (plus two server children) that take you from a
+Thirty-four numbered programs (plus two server children) that take you from a
 first streamed turn to an unattended multi-item system. Every one is **live**:
 it runs a real model against the provider in `secret.env`, does real work, and
 ends with a scoreboard of what it actually observed.
@@ -51,6 +51,7 @@ The machine-readable **example → SDK symbol map** lives in
 | 11 | [`11_web_tools.mjs`](./11_web_tools.mjs) | web search, scrape, and the headless browser |
 | 12 | [`12_knowledge_graph.mjs`](./12_knowledge_graph.mjs) | the typed graph: mechanical pass, model enrichment, edge shapes, the decision gate, read-only curated BM25 retrieval |
 | 13 | [`13_knowledge_corpus.mjs`](./13_knowledge_corpus.mjs) | one corpus → surfaces → wiki projection → adopted ontology → a versioned custom-builder cache that survives an edit → an OKF v0.3 exchange round-trip |
+| 34 | [`34_unknown_data.mjs`](./34_unknown_data.mjs) | a handover folder nobody described — CSV, JSON, a log, YAML, a call transcript, Czech contacts in an old encoding, two versions of a contract annex, a PDF, a truncated file → kinds, identifiers and links derived, a model settles the open points → every word audited → a session on the folder answers across files, the PDF and a note above the log included → an adopted shape grows one file at a time → folder sync → the annexes keep their own values and say what differs |
 
 ### 4. Agent patterns
 
@@ -90,13 +91,14 @@ The machine-readable **example → SDK symbol map** lives in
 | 30 | [`30_scheduler.mjs`](./30_scheduler.mjs) | work sources, normalization, claims, the single-flight tick, retry/park, the durable attempt store, four engines, runner REA options and opt-in discussion resume |
 | 31 | [`31_orchestration.mjs`](./31_orchestration.mjs) | one `createOrchestration` call binding policy, scheduler, workspace, services and operator; the spend ledger and REA snapshot routes |
 | 32 | [`32_agent_files.mjs`](./32_agent_files.mjs) | `*.agent.yaml` definitions: load, freeze, resolve the toolset, run live, delegate live, persist agent metadata |
+| 33 | [`33_agent_swarm.mjs`](./33_agent_swarm.mjs) | web investigation (`web_search`, `web_scrape`, `browser`) feeding an agent swarm on Santa Claus vs Ded Moroz: assigned tasks, nested subagents, shared memory/todos scratchpad, LLM review feedback, team progress gate, replan and final festive synthesis, plus v0.32.0 REA trajectories/publication gate and `SessionService`/`TeamService`/`WorkspaceRegistry` |
 
 ## REA across the examples
 
 The live showcases call the REA public surface directly — no offline harness is added here; deterministic kernel fixtures and audits stay under `test/`.
 
-- **Kernel, chat adapter and trajectories:** 03 (verified deliverable + trajectory), 05 (tool-round records), 06 (safety stop), 07 (follow-up/abort/budget stops), 09 (durable trajectory), 21 (direct `createReaRun`, `evaluateStop`, events + snapshot), 22 (safe OTel span events), 23 (`runEvals` REA attribution).
-- **Services and coordination:** 06 and 20 (`SessionService`, checkpoint delegation, fork, opt-in remove cleanup), 15 (`TeamService` roster/reports + spawn settlement), 28 (`WorkspaceRegistry` records, claims and session binding), 31 (orchestration wiring and operator `/api/v1/rea/*` routes), 32 (agent YAML metadata persisted through `SessionService`).
+- **Kernel, chat adapter and trajectories:** 03 (verified deliverable + trajectory), 05 (tool-round records), 06 (safety stop), 07 (follow-up/abort/budget stops), 09 (durable trajectory), 21 (direct `createReaRun`, `evaluateStop`, events + snapshot), 22 (safe OTel span events), 23 (`runEvals` REA attribution), 33 (investigation + DiscussionSession trajectories and a direct publication gate with all 6 phases, 12 record types, verification/approval and `evaluateStop` precedence).
+- **Services and coordination:** 06 and 20 (`SessionService`, checkpoint delegation, fork, opt-in remove cleanup), 15 (`TeamService` roster/reports + spawn settlement), 28 (`WorkspaceRegistry` records, claims and session binding), 31 (orchestration wiring and operator `/api/v1/rea/*` routes), 32 (agent YAML metadata persisted through `SessionService`), 33 (all three services around one live swarm: role lineage/leases/fork cleanup, team assignments/decisions/reports, and a bound workspace delivering the published brief).
 - **Engine adoption:** 16–19 (16: plan/execute delegated checkpoints + chat REA trajectory; 17–19: DAG/StateMachine/Discussion `rea` options, `reaRunId` save/load provenance and trajectories), 30 (runner `reaTrajectoryStore`/`reaCompletionPolicy`/`sessionService`, opt-in `discussionResume`), 31 (top-level orchestration forwarding and ring prefixes).
 - **Protocol adapters:** 25 (MCP HTTP `mcp:` lifecycle), 26/`26_a2a_server` (shared `a2a:` records), 27 (ACP `acp:` records, fork/load/close and checkpoint delegation).
 

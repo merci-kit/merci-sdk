@@ -1,14 +1,14 @@
 <!-- GENERATED FILE — do not edit by hand. Run `pnpm build:structure` to regenerate. -->
 
-# Merci SDK v0.31.0 — Library Structure & Symbols
+# Merci SDK v0.32.0 — Library Structure & Symbols
 
 > Structural reference: the `lib/` file tree and the symbols each module exports.
 > Generated from the current source by `scripts/build-structure.mjs`.
 
-- **Version:** 0.31.0
-- **Files:** 269 `.mjs`
-- **Exports:** 1359 declared, 602 re-exported
-- **Types:** 805 `@typedef`s
+- **Version:** 0.32.0
+- **Files:** 273 `.mjs`
+- **Exports:** 1405 declared, 621 re-exported
+- **Types:** 848 `@typedef`s
 
 `Kind` is one of `class`, `error class`, `function`, `const`, `default`, `barrel` or a resolved `re-export`. `↩` marks a symbol re-exported from another module.
 
@@ -91,12 +91,15 @@ lib/
 │   ├── ingest.mjs — Document ingestion → Markdown (images and PDFs via a model).
 │   ├── journal.mjs — Execution journal — at-most-once side effects under retries, replays and resume.
 │   ├── knowledge/
-│   │   ├── adapters.mjs — Knowledge surface adapters — document, wiki corpus, memory bank, todo store, plan DAG.
+│   │   ├── adapters.mjs — Knowledge surface adapters — document, data, wiki corpus, memory bank, todo store, plan DAG.
 │   │   ├── build.mjs — Knowledge graph construction — the mechanical pass.
 │   │   ├── cache.mjs — Corpus cache — persist a built graph, detect a delta, rebuild only what moved.
 │   │   ├── component.mjs — The knowledge capability component: ASG + wiki as one capability.
+│   │   ├── documents.mjs — Documents in, nothing lost — tolerant intake and a word-for-word audit.
 │   │   ├── hierarchy.mjs — Read-only hierarchy derivation for knowledge graphs.
 │   │   ├── index.mjs — Public surface of the knowledge capability (ASG + wiki).
+│   │   ├── inspect.mjs — Data inspection — read any source, measure the structure it really has.
+│   │   ├── link.mjs — Links between documents — one record, one document, explicit relations.
 │   │   ├── lint.mjs — Knowledge graph integrity linter — semantic checks beyond schema shape.
 │   │   ├── model.mjs — Knowledge graph model — node kinds, relation vocabulary, validation, patching and identity. Pure: no I/O, no m …
 │   │   ├── okf.mjs — Open Knowledge Format (OKF) v0.3 interop — a bundle in, a bundle out.
@@ -104,6 +107,7 @@ lib/
 │   │   ├── profile.mjs — Structure induction — measure the corpus, propose the shape.
 │   │   ├── query.mjs — Knowledge retrieval — seed, expand, rank.
 │   │   ├── render.mjs — Knowledge rendering — the prompt block and the wiki projection.
+│   │   ├── shape.mjs — Shape — decide how measured data becomes a graph, then decompose it.
 │   │   └── store.mjs — Knowledge store — the canonical `graph.json` and the separate `ontology.json`.
 │   ├── loops/ — Supervisory loop policy and judges
 │   │   ├── index.mjs — Supervisory-loop policy + judge exports.
@@ -357,9 +361,9 @@ lib/
 | `core` | 35 | 219 | 4 | 31 | Foundation: constant tables, typed errors, events, prompt text, loadable component base |
 | `messaging` | 6 | 40 | 14 | 26 | Unified message model, factories and per-backend history normalizers |
 | `backends` | 24 | 67 | 1 | 45 | Provider clients (OAI, GAI, AAI) and their protocol adapters |
-| `support` | 24 | 112 | 1 | 37 | Cross-cutting utilities: retry, timeouts, JSON, logger, limits |
+| `support` | 24 | 113 | 1 | 37 | Cross-cutting utilities: retry, timeouts, JSON, logger, limits |
 | `tools` | 13 | 52 | 37 | 41 | Tool system: execution, MCP client/server, A2A, shell, skills, context tools |
-| `agentic` | 166 | 864 | 291 | 622 | Orchestration: sessions, loops, planning, memory, state machine, web components |
+| `agentic` | 170 | 909 | 310 | 665 | Orchestration: sessions, loops, planning, memory, state machine, web components |
 | `root` | 1 | 5 | 254 | 3 | Public barrel that defines the package entry surface (lib/index.mjs) |
 
 ## 4. Symbols by area
@@ -1115,7 +1119,7 @@ lib/
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `writeJsonAtomic` | function | `async function writeJsonAtomic({ filePath, data, encoding = DEFAULT_UTF8_ENCODING })` | Atomically writes `data` as 2-space JSON: a pid/uuid tmp sibling, then a rename. |
-| `writeTextAtomicSync` | function | `function writeTextAtomicSync({ filePath, text, encoding = DEFAULT_UTF8_ENCODING, mode = null })` | Atomically writes `text` synchronously: pid/uuid tmp sibling + fsync + rename, with unlink cleanup on error. |
+| `writeTextAtomicSync` | function | `function writeTextAtomicSync({ filePath, text, encoding = DEFAULT_UTF8_ENCODING, mode = null, durable = true })` | Atomically writes `text` synchronously: pid/uuid tmp sibling + fsync + rename, with unlink cleanup on error. |
 | `writeJsonAtomicSync` | function | `function writeJsonAtomicSync({ filePath, data, encoding = DEFAULT_UTF8_ENCODING })` | Synchronous `writeJsonAtomic`, for a caller whose own API is synchronous. |
 | `readStoredJsonSync` | function | `function readStoredJsonSync({ filePath, encoding = DEFAULT_UTF8_ENCODING })` | The synchronous read half of a durable-JSON file: `readFileSync` + `JSON.parse` with the missing file and the parse failure reported as a status instead of a throw. |
 | `quarantineFile` | function | `async function quarantineFile({ filePath, reason, onQuarantine = null })` | Moves a corrupt file aside to a timestamped `.corrupt-` sibling so its bytes are preserved, then reports the outcome. |
@@ -1291,6 +1295,7 @@ lib/
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
+| `parseYamlValue` | function | `function parseYamlValue({ text, path = null, maxAlias = LIMITS.workflow_alias_max } = {})` | Parses one YAML text into whatever value it holds, with the same strict and silent rules as `parseYamlMapping`, which is this plus the mapping check. |
 | `parseYamlMapping` | function | `function parseYamlMapping({ text, path = null, maxAlias = LIMITS.workflow_alias_max } = {})` | Parses one YAML text into a mapping. |
 
 ### 4.5 `tools` — Tool system: execution, MCP client/server, A2A, shell, skills, context tools
@@ -1952,17 +1957,20 @@ lib/
 | `attachJournalSink` | function | `function attachJournalSink({ journal, store, threadId })` | Wires a run's journal to a store, so `begin()` is durable before `execute()`. |
 | `restoreJournalSibling` | function | `async function restoreJournalSibling({ journal, store, threadId })` | Folds the sibling journal (written before a side effect, possibly after the last checkpoint) into the journal restored from the checkpoint. |
 
-#### `lib/agentic/knowledge/adapters.mjs` — Knowledge surface adapters — document, wiki corpus, memory bank, todo store, plan DAG.
+#### `lib/agentic/knowledge/adapters.mjs` — Knowledge surface adapters — document, data, wiki corpus, memory bank, todo store, plan DAG.
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `readTextFile` | function | `function readTextFile({ path })` | Reads a text-like file. |
-| `documentSurface` | function | `function documentSurface({ paths, profile = null, title = '' })` | The `document` surface: one graph from one or more text files. |
-| `wikiSurface` | function | `function wikiSurface({ dir, profile = null, title = '', hierarchy = null, nested = 'auto' })` | The `wiki` surface: an existing markdown corpus becomes a reference graph. |
+| `documentSurface` | function | `function documentSurface({ paths = [], sources: read = null, encoding = null, profile = null, title = '', shape = null })` | The `document` surface: one graph from one or more text files. |
+| `documentInput` | function | `function documentInput({ input })` |  |
+| `surfaceShape` | function | `function surfaceShape({ surface, input, prose = false })` | Looks at one surface's input and decides its shape, or null when the input already has one: a session-owned store, a caller's own profile, or — unless `prose` asks for more — plain text, which the generic reading covers. |
+| `markdownFiles` | function | `function markdownFiles({ dir, skipped = [] })` | Markdown files under a directory, at any depth. |
+| `wikiSurface` | function | `function wikiSurface({ dir, profile = null, title = '', hierarchy = null, nested = 'auto', shape = null })` | The `wiki` surface: an existing markdown corpus becomes a reference graph. |
 | `memorySurface` | function | `function memorySurface({ facts })` | The `memory` surface: bank facts become `fact` nodes. |
 | `todosSurface` | function | `function todosSurface({ store })` | The `todos` surface: tasks and their declared dependencies. |
 | `planSurface` | function | `function planSurface({ plan })` | The `plan` surface: a task DAG becomes `step` nodes. |
-| `surfaceFragment` | function | `function surfaceFragment({ surface, input, profile = null })` | Runs one surface's adapter. |
+| `surfaceFragment` | function | `function surfaceFragment({ surface, input, profile = null, shape = undefined })` | Runs one surface's adapter. |
 | `mergeFragment` | function | `function mergeFragment({ graph = null, fragment = null, allowResurrect = false } = {})` | Merges adapter output into a graph. |
 
 #### `lib/agentic/knowledge/build.mjs` — Knowledge graph construction — the mechanical pass.
@@ -1971,7 +1979,7 @@ lib/
 | --- | --- | --- | --- |
 | `normalizeText` | function | ↩ `lib/agentic/knowledge/model.mjs` | Normalises line endings and strips a BOM. |
 | `KNOWLEDGE_BUILD_VERSION` | const | `const KNOWLEDGE_BUILD_VERSION = 2` | Bumped whenever the mechanical pass changes what it emits for the same bytes. |
-| `headingList` | function | `function headingList({ text })` |  |
+| `headingList` | function | `function headingList({ text, style = 'atx' })` |  |
 | `paragraphList` | function | `function paragraphList({ text, headings })` | Blank-line separated blocks, each attributed to the nearest preceding heading. |
 | `sentenceList` | function | `function sentenceList({ text })` | Sentences inside a block, by terminal punctuation. |
 | `modalityOf` | function | `function modalityOf({ text })` | The modality a sentence states, or null when it is descriptive. |
@@ -1988,13 +1996,13 @@ lib/
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `assertionOf` | function | ↩ `lib/agentic/knowledge/model.mjs` | The assertion a graph dedupes edges by: its content, not its id. |
+| `sourceIdentity` | function | ↩ `lib/agentic/knowledge/model.mjs` | One source's identity: its normalised path, or its id when it has no path. |
 | `MANIFEST_FILE` | const | `const MANIFEST_FILE = 'manifest.json'` | The file that records what a build was made from. |
 | `manifestPath` | function | `function manifestPath({ dir = DEFAULT_KNOWLEDGE_DIR } = {})` |  |
 | `readSources` | function | `function readSources({ paths = [] } = {})` | Reads the sources from disk, in the order given (the order is part of the key). |
 | `fingerprintSources` | function | `function fingerprintSources({ sources = [] } = {})` |  |
-| `sourceIdentity` | function | `function sourceIdentity({ source } = {})` | One source's identity: its normalised path, or its id when it has no path. |
 | `sourceDelta` | function | `function sourceDelta({ stored = [], current = [] } = {})` | What changed between the corpus a graph was built from and the one on disk. |
-| `corpusKey` | function | `function corpusKey({ sources = [], profile = null, buildVersion = KNOWLEDGE_BUILD_VERSION, hierarchy = null } = {})` | The build identity: sources by identity and content, plus the vocabulary that shaped them and the extractor version. |
+| `corpusKey` | function | `function corpusKey({ sources = [], profile = null, buildVersion = KNOWLEDGE_BUILD_VERSION, hierarchy = null, shape = null, versions = null } = {})` | The build identity: sources by identity and content, plus the vocabulary that shaped them and the extractor version. |
 | `loadManifest` | function | `async function loadManifest({ dir = DEFAULT_KNOWLEDGE_DIR } = {})` |  |
 | `loadCorpus` | function | `async function loadCorpus({ dir = DEFAULT_KNOWLEDGE_DIR } = {})` | Loads the persisted graph and its manifest. |
 | `allocateSourceId` | function | `function allocateSourceId({ preferred, reserved, used })` | Allocates a source id that does not collide with `reserved` or `used`, keeping `preferred` when it is free and otherwise choosing the lowest unused `S{n}`. |
@@ -2011,13 +2019,23 @@ lib/
 | `KnowledgeComponent` | class | `class KnowledgeComponent extends LoadableComponent` | The knowledge capability. |
 | `emptyGraph` | function | `function emptyGraph({ profile = null } = {})` |  |
 
+#### `lib/agentic/knowledge/documents.mjs` — Documents in, nothing lost — tolerant intake and a word-for-word audit.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `decodeText` | function | `function decodeText({ bytes, encoding = null })` | Bytes as text. |
+| `readDocuments` | function | `function readDocuments({ paths, encoding = null, tolerant = false })` | Reads files and folders. |
+| `extractUnread` | function | `async function extractUnread({ sources, extract })` | Lets the caller turn unreadable documents into text, e.g. |
+| `auditDocuments` | function | `function auditDocuments({ graph, sources })` | Checks a graph against the sources it was built from, word for word. |
+| `keepRemainder` | function | `function keepRemainder({ graph, sources })` | Keeps on each document node what no other node of the document holds, and says on it when the document could not be read. |
+
 #### `lib/agentic/knowledge/hierarchy.mjs` — Read-only hierarchy derivation for knowledge graphs.
 
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `HIERARCHY_RELATIONS` | const | `const HIERARCHY_RELATIONS = Object.freeze(['contains', 'part_of'])` | Relations whose direction can describe containment. |
 | `hierarchyOf` | function | `function hierarchyOf({ graph = null, rel = 'contains', maxNodes = LIMITS.knowledge_query_max_nodes } = {})` | Derives a bounded hierarchy from `contains` (parent → child) or `part_of` (child → parent) edges. |
-| `hierarchyPath` | function | `function hierarchyPath({ graph = null, id = '', tree = null })` | The root-to-node path, using the deterministic primary parent. |
+| `hierarchyPath` | function | `function hierarchyPath({ graph = null, id = '', tree = null, nodeById = null })` | The root-to-node path, using the deterministic primary parent. |
 
 #### `lib/agentic/knowledge/index.mjs` — Public surface of the knowledge capability (ASG + wiki).
 
@@ -2051,6 +2069,7 @@ lib/
 | `statsOf` | function | ↩ `lib/agentic/knowledge/model.mjs` | Counts nodes, edges, kinds and relation usage. |
 | `validateGraph` | function | ↩ `lib/agentic/knowledge/model.mjs` | Validates a graph. |
 | `applyPatch` | function | ↩ `lib/agentic/knowledge/model.mjs` | Applies a patch: add nodes/edges, update node fields, remove by id. |
+| `extendVocabulary` | function | ↩ `lib/agentic/knowledge/model.mjs` | Adds the kinds and relations a builder emitted to the graph's own vocabulary. |
 | `mergeEntities` | function | ↩ `lib/agentic/knowledge/model.mjs` | Deterministically merges one or more source entities into `targetId`. |
 | `normalizeConstraints` | function | ↩ `lib/agentic/knowledge/model.mjs` | Validates and canonicalises optional per-relation and per-kind schema constraints against a vocabulary's `kinds` and `relations`. |
 | `sourceSlice` | function | ↩ `lib/agentic/knowledge/model.mjs` | The exact source text a node points at, when the caller supplied the sources. |
@@ -2098,6 +2117,7 @@ lib/
 | `appendKnowledgeLog` | function | ↩ `lib/agentic/knowledge/render.mjs` | Appends a single timestamped entry to `<dir>/log.md` under an exclusive file lock, creating `# Knowledge Log` on first write and never overwriting prior entries. |
 | `graphTextSize` | function | ↩ `lib/agentic/knowledge/render.mjs` | Total characters of node text — the size signal the budget tiers read. |
 | `renderSectionMap` | function | ↩ `lib/agentic/knowledge/render.mjs` | The map: hierarchy when structural edges justify it, headings when the graph has them, otherwise the most load-bearing nodes. |
+| `recordKinds` | function | ↩ `lib/agentic/knowledge/render.mjs` | What the records of a graph look like, read off the graph itself: per kind, how many there are, the fields they carry (most common first) and the relations that leave them. |
 | `renderKnowledgeBlock` | function | ↩ `lib/agentic/knowledge/render.mjs` | Renders a bounded knowledge block for the prompt. |
 | `renderNodePage` | function | ↩ `lib/agentic/knowledge/render.mjs` | One node's wiki page. |
 | `renderWiki` | function | ↩ `lib/agentic/knowledge/render.mjs` | Renders the wiki. |
@@ -2108,6 +2128,7 @@ lib/
 | `renderLintReport` | function | ↩ `lib/agentic/knowledge/lint.mjs` | Renders a compact Markdown summary of a `KnowledgeLintReport`, suitable for CLI/agent output or inclusion in `log.md`. |
 | `readTextFile` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | Reads a text-like file. |
 | `surfaceFragment` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | Runs one surface's adapter. |
+| `surfaceShape` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | Looks at one surface's input and decides its shape, or null when the input already has one: a session-owned store, a caller's own profile, or — unless `prose` asks for more — plain text, which the generic reading covers. |
 | `documentSurface` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | The `document` surface: one graph from one or more text files. |
 | `wikiSurface` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | The `wiki` surface: an existing markdown corpus becomes a reference graph. |
 | `memorySurface` | function | ↩ `lib/agentic/knowledge/adapters.mjs` | The `memory` surface: bank facts become `fact` nodes. |
@@ -2118,6 +2139,21 @@ lib/
 | `proposeOntology` | function | ↩ `lib/agentic/knowledge/profile.mjs` | Turns a measurement into a candidate vocabulary. |
 | `ontologySha` | function | ↩ `lib/agentic/knowledge/profile.mjs` | Identity of a proposal: the shape, not the timestamp. |
 | `AGENT_KINDS` | const | ↩ `lib/agentic/knowledge/profile.mjs` | Kinds the agent writes and no parse can infer. |
+| `inspectSources` | function | ↩ `lib/agentic/knowledge/inspect.mjs` | Measures the structure of any set of sources. |
+| `parseSource` | function | ↩ `lib/agentic/knowledge/inspect.mjs` | Recognises one source's format by parsing it. |
+| `MAPPING_KEY` | const | ↩ `lib/agentic/knowledge/inspect.mjs` | The dictionary key of a record, addressed like a field. |
+| `linkDocuments` | function | ↩ `lib/agentic/knowledge/link.mjs` | Connects the documents of a graph. |
+| `COUNTERPART` | const | ↩ `lib/agentic/knowledge/link.mjs` | The relation between records that carry one id in two documents. |
+| `auditDocuments` | function | ↩ `lib/agentic/knowledge/documents.mjs` | Checks a graph against the sources it was built from, word for word. |
+| `readDocuments` | function | ↩ `lib/agentic/knowledge/documents.mjs` | Reads files and folders. |
+| `SHAPE_TEMPLATES` | const | ↩ `lib/agentic/knowledge/shape.mjs` | The ways of reading a shape can choose from. |
+| `shapeFor` | function | ↩ `lib/agentic/knowledge/shape.mjs` | Inspect, then decide: the shape for a set of sources, or null when they are all prose and the caller did not ask for prose to be shaped. |
+| `inferShape` | function | ↩ `lib/agentic/knowledge/shape.mjs` | Derives a shape from a measured report. |
+| `inferPages` | function | ↩ `lib/agentic/knowledge/shape.mjs` | Derives page kinds from what the pages themselves declare — a front-matter `type`/`kind` most pages carry — or from the directories they were sorted into, plus the fields they share and the fields that name other pages. |
+| `refineShape` | function | ↩ `lib/agentic/knowledge/shape.mjs` | Lets a model settle what the measurement left open. |
+| `proposeShape` | function | ↩ `lib/agentic/knowledge/shape.mjs` | The reviewable proposal for a shape: its vocabulary with the evidence for each entry, and the shape itself, so adopting one adopts both. |
+| `shapeVocabulary` | function | ↩ `lib/agentic/knowledge/shape.mjs` | Kinds and relations a shape introduces, each with its evidence. |
+| `decomposeSources` | function | ↩ `lib/agentic/knowledge/shape.mjs` | Applies a shape to its sources and returns an ordinary knowledge graph. |
 | `MANIFEST_FILE` | const | ↩ `lib/agentic/knowledge/cache.mjs` | The file that records what a build was made from. |
 | `manifestPath` | function | ↩ `lib/agentic/knowledge/cache.mjs` |  |
 | `readSources` | function | ↩ `lib/agentic/knowledge/cache.mjs` | Reads the sources from disk, in the order given (the order is part of the key). |
@@ -2138,6 +2174,36 @@ lib/
 | `renderOkfBundle` | function | ↩ `lib/agentic/knowledge/okf.mjs` | Renders an OKF bundle from a graph. |
 | `readOkfBundle` | function | ↩ `lib/agentic/knowledge/okf.mjs` | Reads an OKF bundle into a graph. |
 | `createKnowledgePort` | function | ↩ `lib/agentic/knowledge/port.mjs` | component?: KnowledgePortComponentLike\|null, dir?: string\|null, profile?: string\|object\|null, ontology?: 'auto'\|'adopted'\|null, sources?: Record<string, string>\|null, embedder?: Function\|null, writeBack?: boolean\|KnowledgePortWriteBackOptions\|null }} [arg0] - |
+
+#### `lib/agentic/knowledge/inspect.mjs` — Data inspection — read any source, measure the structure it really has.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `MAPPING_KEY` | const | `const MAPPING_KEY = '@key'` | The dictionary key of a record, addressed like a field. |
+| `isRecord` | function | `function isRecord(value)` |  |
+| `decodeEntities` | function | `function decodeEntities({ text })` |  |
+| `parseSource` | function | `function parseSource({ source })` | Recognises one source's format by parsing it. |
+| `proseTables` | function | `function proseTables({ text, style = 'atx' })` | Markdown tables of a prose source as records, with the offset of their block. |
+| `collectRecords` | function | `function collectRecords({ sources })` | Every record of every source, grouped by collection. |
+| `overlap` | function | `function overlap({ left, right })` | Shared names over the smaller set: a sparse record still matches its collection. |
+| `knownId` | function | `function knownId({ id, fields, collections })` | The id a shape already has for a collection whose file is only called a little differently: `customers-mar` is `customers` when it has its fields. |
+| `WRAPPER` | const | `const WRAPPER = /^(?:data\|items?\|results?\|records?\|rows?\|entries\|entry\|list\| …` | Names that say "here are records" but not of what. |
+| `keyScore` | function | `function keyScore({ name, collection })` | How strongly a name claims to identify the records of its collection, 0..5. |
+| `leafFields` | function | `function leafFields({ fields, prefix = '', depth = 0 })` | A record's leaf values by dotted path (`address.city`). |
+| `leavesOf` | function | `function leavesOf({ fields })` | One record's leaves, flattened once however many measurements read them. |
+| `sameRecords` | function | `function sameRecords({ keys, pairs })` | Whether records that share an id in two documents are the same thing. |
+| `wordKey` | function | `const wordKey = ({ value }) => => …` |  |
+| `singular` | function | `function singular({ word })` |  |
+| `LABEL_LINE` | const | `const LABEL_LINE = /^\s*(?:[-*]\s+)?(?:\*\*)?(\p{L}[\p{L}\d /_-]{0,30}?)(?:\*\* …` | `Label: value` lines, plain, bulleted or bold. |
+| `inspectSources` | function | `function inspectSources({ sources = [] } = {})` | Measures the structure of any set of sources. |
+
+#### `lib/agentic/knowledge/link.mjs` — Links between documents — one record, one document, explicit relations.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `COUNTERPART` | const | `const COUNTERPART = 'counterpart'` | The relation between records that carry one id in two documents. |
+| `statedVersions` | function | `function statedVersions({ sources, versions })` | A caller's version lists as source identities. |
+| `linkDocuments` | function | `function linkDocuments({ graph, shape = null, versions = null })` | Connects the documents of a graph. |
 
 #### `lib/agentic/knowledge/lint.mjs` — Knowledge graph integrity linter — semantic checks beyond schema shape.
 
@@ -2182,8 +2248,10 @@ lib/
 | `isSemanticRel` | function | `function isSemanticRel({ rel })` |  |
 | `hasNote` | function | `function hasNote({ edge })` | A note must say something; `' '` used to satisfy the custom-relation rule. |
 | `storedProfile` | function | `function storedProfile({ graph })` | The profile a stored graph declares about itself. |
+| `extendVocabulary` | function | `function extendVocabulary({ graph, nodes = [], edges = [] })` | Adds the kinds and relations a builder emitted to the graph's own vocabulary. |
 | `nodeOrigin` | function | `function nodeOrigin({ node } = {})` | Who owns a node: the builder, which replaces it on every rebuild, or the agent, whose work is carried only while its evidence survives. |
 | `isMechanicalNode` | function | `function isMechanicalNode({ node } = {})` |  |
+| `sourceIdentity` | function | `function sourceIdentity({ source } = {})` | One source's identity: its normalised path, or its id when it has no path. |
 | `graphSha` | function | `function graphSha({ graph })` | Stable hash of the graph's content. |
 | `statsOf` | function | `function statsOf({ nodes, edges })` | Counts nodes, edges, kinds and relation usage. |
 | `nodeErrors` | function | `function nodeErrors({ node, ids, profile, sources = null })` | The per-node checks of `validateGraph`, in its order. |
@@ -2222,7 +2290,7 @@ lib/
 | --- | --- | --- | --- |
 | `AGENT_KINDS` | const | `const AGENT_KINDS = Object.freeze(['issue', 'concept', 'evidence', 'note', 'boun …` | Kinds the agent writes and no parse can infer. |
 | `profileSources` | function | `function profileSources({ sources = [] } = {})` | Measures one or more documents. |
-| `proposeOntology` | function | `function proposeOntology({ profile, minSupport = LIMITS.knowledge_propose_min_support, name = 'derived', constraints = undefined } = /** @type {{profile?: DataProfile, minSupport?: number, name?: string, constraints?: import('./model.mjs').ProfileConstraints}} */ ({}))` | Turns a measurement into a candidate vocabulary. |
+| `proposeOntology` | function | `function proposeOntology({ profile, minSupport = LIMITS.knowledge_propose_min_support, name = 'derived', constraints = undefined, vocabulary = undefined, shape = undefined } = /** @type {{profile?: DataProfile, minSupport?: number, name?: string, constraints?: import('./model.mjs').ProfileConstraints, vocabulary?: ShapeVocabulary, shape?: import('./shape.mjs').KnowledgeShape}} */ ({}))` | Turns a measurement into a candidate vocabulary. |
 | `ontologySha` | function | `function ontologySha({ proposal })` | Identity of a proposal: the shape, not the timestamp. |
 
 #### `lib/agentic/knowledge/query.mjs` — Knowledge retrieval — seed, expand, rank.
@@ -2254,16 +2322,36 @@ lib/
 | Symbol | Kind | Signature / Source | Summary |
 | --- | --- | --- | --- |
 | `LOG_FILE` | const | `const LOG_FILE = 'log.md'` | Append-only audit log filename inside a knowledge directory. |
-| `writeText` | function | `function writeText({ filePath, content })` | Writes text atomically and durably (unique temp file + fsync + rename). |
+| `writeText` | function | `function writeText({ filePath, content, durable = true })` | Writes text atomically and durably (unique temp file + fsync + rename). |
 | `graphTextSize` | function | `function graphTextSize({ graph = null } = {})` | Total characters of node text — the size signal the budget tiers read. |
 | `edgeText` | function | `function edgeText({ edge, target, arrow })` | The text form of an edge, shared by the prompt block and the wiki so the two cannot drift. |
+| `recordKinds` | function | `function recordKinds({ graph = null } = {})` | What the records of a graph look like, read off the graph itself: per kind, how many there are, the fields they carry (most common first) and the relations that leave them. |
 | `renderSectionMap` | function | `function renderSectionMap({ graph = null, budget = LIMITS.knowledge_query_budget_chars } = {})` | The map: hierarchy when structural edges justify it, headings when the graph has them, otherwise the most load-bearing nodes. |
 | `renderKnowledgeBlock` | function | `function renderKnowledgeBlock({ graph = null, result = null, budget = LIMITS.knowledge_query_budget_chars, query = '' } = {})` | Renders a bounded knowledge block for the prompt. |
-| `renderNodePage` | function | `function renderNodePage({ graph = null, node, tree = null })` | One node's wiki page. |
+| `renderNodePage` | function | `function renderNodePage({ graph = null, node, tree = null, index = null })` | One node's wiki page. |
 | `renderFencedPage` | function | `function renderFencedPage({ graph = null, node, tree = null, budget = Infinity })` | One node page inside the untrusted-data fence, for a tool read. |
 | `renderWiki` | function | `function renderWiki({ graph = null, dir = '.knowledge' } = {})` | Renders the wiki. |
 | `readWikiSha` | function | `function readWikiSha({ dir = '.knowledge' } = {})` | The graph hash a previously rendered wiki carries, or null. |
 | `appendKnowledgeLog` | function | `async function appendKnowledgeLog({ dir = '.knowledge', action, summary, details = null, timestamp = new Date() })` | Appends a single timestamped entry to `<dir>/log.md` under an exclusive file lock, creating `# Knowledge Log` on first write and never overwriting prior entries. |
+
+#### `lib/agentic/knowledge/shape.mjs` — Shape — decide how measured data becomes a graph, then decompose it.
+
+| Symbol | Kind | Signature / Source | Summary |
+| --- | --- | --- | --- |
+| `SHAPE_TEMPLATES` | const | `const SHAPE_TEMPLATES = Object.freeze(['records', 'outline', 'pages'])` | The ways of reading a shape can choose from. |
+| `inferShape` | function | `function inferShape({ report, outline = true, minSupport = LIMITS.knowledge_propose_min_support })` | Derives a shape from a measured report. |
+| `refineShape` | function | `async function refineShape({ shape, report, gate, maxDecisions = LIMITS.knowledge_shape_max_decisions })` | Lets a model settle what the measurement left open. |
+| `shapeVocabulary` | function | `function shapeVocabulary({ shape })` | Kinds and relations a shape introduces, each with its evidence. |
+| `mergeShapes` | function | `function mergeShapes({ left, right })` | Joins the shapes of several surfaces into one reviewable shape. |
+| `evolveShape` | function | `function evolveShape({ base, shape })` | Extends an adopted shape with what newer data shows. |
+| `coverShape` | function | `function coverShape({ base, shape })` | An adopted shape made to cover data it does not describe: every promised collection reads exactly as before, and unknown ones are added as measured. |
+| `proposeExtension` | function | `function proposeExtension({ adopted, shape, report, text = false })` | The proposal that would make an extension of an adopted shape a promise. |
+| `shapeWarnings` | function | `function shapeWarnings({ shape, kinds })` | What a reviewer should know before promising a shape. |
+| `decomposeSources` | function | `function decomposeSources({ sources = [], shape, profile = null, title = '', now = new Date(), hierarchy = null, versions = null })` | Applies a shape to its sources and returns an ordinary knowledge graph. |
+| `inferPages` | function | `function inferPages({ pages, minSupport = LIMITS.knowledge_propose_min_support })` | Derives page kinds from what the pages themselves declare — a front-matter `type`/`kind` most pages carry — or from the directories they were sorted into, plus the fields they share and the fields that name other pages. |
+| `shapePages` | function | `function shapePages({ graph, pages, shape })` | Applies a pages shape to an imported wiki: page kinds, page fields, and a typed edge for each field that names another page. |
+| `shapeFor` | function | `function shapeFor({ sources, outline = false })` | Inspect, then decide: the shape for a set of sources, or null when they are all prose and the caller did not ask for prose to be shaped. |
+| `proposeShape` | function | `function proposeShape({ shape, report = null, base = null })` | The reviewable proposal for a shape: its vocabulary with the evidence for each entry, and the shape itself, so adopting one adopts both. |
 
 #### `lib/agentic/knowledge/store.mjs` — Knowledge store — the canonical `graph.json` and the separate `ontology.json`.
 
@@ -3250,6 +3338,7 @@ _No exports._
 | `NATIVE_PROVIDERS` | const | `const NATIVE_PROVIDERS = nativeProvidersFor({ capability: 'nativeWebScrape' })` | The providers with a native scrape leg. |
 | `resolveScrapeMode` | function | `function resolveScrapeMode({ sessionProvider, mode })` | Resolves the scrape mode — the strategy the web scraper runs in. |
 | `toUnifiedScrape` | function | `function toUnifiedScrape({ url, raw, includeVendorMetadata = false })` | Curl plain text) to the unified `{ url, content, truncated, _vendor? |
+| `markdownFromHtml` | function | `function markdownFromHtml({ html })` | HTML as markdown: headings, code, lists, links and emphasis survive. |
 | `CurlEngine` | class | `class CurlEngine` | Curl engine — plain `fetch`, strips HTML to text. |
 | `TavilyExtractEngine` | class | `class TavilyExtractEngine` | Tavily extract engine — raw global `fetch` POST to https://api.tavily.com/extract. |
 
@@ -4408,18 +4497,43 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `JournalOutcome` | `{Object}` | `lib/agentic/journal.mjs` |
 | `JournalEntry` | `{Object}` | `lib/agentic/journal.mjs` |
 | `KnowledgeSource` | `{Object}` | `lib/agentic/knowledge/build.mjs` |
+| `HeadingStyle` | `{'atx'\|'setext'\|'asciidoc'\|'numbered'\|'caps'}` | `lib/agentic/knowledge/build.mjs` |
 | `KnowledgeBuilder` | `{(arg: {sources: Array<{id: string, path?: string\|null, name: string, text: string}>, profile: import('./model.mjs').KnowledgeProfile, title: string, hierarchy?: {levels?: string[], levelKinds?: Record<number, string>}\|null}) => import('./model.mjs').KnowledgeGraph\|Promise<import('./model.mjs').KnowledgeGraph>}` | `lib/agentic/knowledge/cache.mjs` |
-| `SyncCorpusBase` | `{{dir?: string, paths?: Array<string>, sources?: Array<{id: string, path?: string\|null, name: string, text: string}>\|null, profile?: string\|object\|null, now?: Date, hierarchy?: {levels?: string[], levelKinds?: Record<number, string>}\|null, scope?: string}}` | `lib/agentic/knowledge/cache.mjs` |
+| `SyncCorpusBase` | `{{dir?: string, paths?: Array<string>, sources?: Array<{id: string, path?: string\|null, name: string, text: string}>\|null, profile?: string\|object\|null, now?: Date, hierarchy?: {levels?: string[], levelKinds?: Record<number, string>}\|null, scope?: string, ontology?: 'auto'\|null, shape?: import('./shape.mjs').KnowledgeShape\|null, versions?: ReadonlyArray<ReadonlyArray<string>>\|null}}` | `lib/agentic/knowledge/cache.mjs` |
 | `SyncCorpusOptions` | `{(SyncCorpusBase & {build?: undefined, buildVersion?: number})\|(SyncCorpusBase & {build: KnowledgeBuilder, buildVersion: number})}` | `lib/agentic/knowledge/cache.mjs` |
 | `SourceFingerprint` | `{Object}` | `lib/agentic/knowledge/cache.mjs` |
 | `CorpusScopeRecord` | `{Object}` | `lib/agentic/knowledge/cache.mjs` |
 | `CorpusManifest` | `{Object}` | `lib/agentic/knowledge/cache.mjs` |
 | `KnowledgeGate` | `{Object}` | `lib/agentic/knowledge/component.mjs` |
 | `KnowledgeRowLike` | `{Object}` | `lib/agentic/knowledge/component.mjs` |
+| `KnowledgeNode` | `{import('./model.mjs').KnowledgeNode}` | `lib/agentic/knowledge/documents.mjs` |
+| `KnowledgeGraph` | `{import('./model.mjs').KnowledgeGraph}` | `lib/agentic/knowledge/documents.mjs` |
+| `DocumentSource` | `{{id: string, path: string, name: string, text: string, unread?: string, note?: string}}` | `lib/agentic/knowledge/documents.mjs` |
+| `Unit` | `{{line: number, text: string, name?: boolean}}` | `lib/agentic/knowledge/documents.mjs` |
 | `HierarchyDescription` | `{Object}` | `lib/agentic/knowledge/hierarchy.mjs` |
 | `HierarchyEntry` | `{Object}` | `lib/agentic/knowledge/hierarchy.mjs` |
 | `HierarchyTree` | `{Object}` | `lib/agentic/knowledge/hierarchy.mjs` |
 | `HierarchySortEntry` | `{Object}` | `lib/agentic/knowledge/hierarchy.mjs` |
+| `SourceFormat` | `{'json'\|'jsonl'\|'yaml'\|'delimited'\|'xml'\|'html'\|'lines'\|'text'}` | `lib/agentic/knowledge/inspect.mjs` |
+| `InspectableSource` | `{{id: string, name: string, text: string, path?: string\|null, unread?: string, note?: string}}` | `lib/agentic/knowledge/inspect.mjs` |
+| `PlainRecord` | `{Record<string, unknown>}` | `lib/agentic/knowledge/inspect.mjs` |
+| `ParsedSource` | `{Object}` | `lib/agentic/knowledge/inspect.mjs` |
+| `RecordRef` | `{Object}` | `lib/agentic/knowledge/inspect.mjs` |
+| `RecordCollection` | `{{id: string, segments: Array<string>, format: SourceFormat, embedded: boolean, records: Array<RecordRef>}}` | `lib/agentic/knowledge/inspect.mjs` |
+| `FieldReport` | `{Object}` | `lib/agentic/knowledge/inspect.mjs` |
+| `PartitionReport` | `{{field: string, values: Record<string, number>, explains: Array<string>}}` | `lib/agentic/knowledge/inspect.mjs` |
+| `CollectionReport` | `{{id: string, segments: Array<string>, sources: Array<string>, format: SourceFormat, embedded: boolean, parent: string\|null, entity: string\|null, keyed: boolean, count: number, fields: Record<string, FieldReport>, partition: PartitionReport\|null, returns: Array<ReturnReport>}}` | `lib/agentic/knowledge/inspect.mjs` |
+| `ReturnReport` | `{{key: string, same: boolean, forward: {field: string, sources: Array<string>}\|null}}` | `lib/agentic/knowledge/inspect.mjs` |
+| `LinkReport` | `{{from: string, field: string, to: string, key: string, inclusion: number, values: number, named: boolean, numeric: boolean, many: boolean}}` | `lib/agentic/knowledge/inspect.mjs` |
+| `SourceReport` | `{{id: string, name: string, format: SourceFormat, structured: boolean, why: string, chars: number, headingStyle?: string, warning?: string}}` | `lib/agentic/knowledge/inspect.mjs` |
+| `StructureReport` | `{Object}` | `lib/agentic/knowledge/inspect.mjs` |
+| `OutlineReport` | `{{families: Array<{level: number, word: string, support: number, via: 'prefix'\|'siblings', parent?: string}>, labels: Array<{label: string, support: number}>}}` | `lib/agentic/knowledge/inspect.mjs` |
+| `FormatInput` | `{{text: string, trimmed: string, extension: string}}` | `lib/agentic/knowledge/inspect.mjs` |
+| `Element` | `{{name: string, fields: Map<string, Array<unknown>>, text: string}}` | `lib/agentic/knowledge/inspect.mjs` |
+| `KnowledgeNode` | `{import('./model.mjs').KnowledgeNode}` | `lib/agentic/knowledge/link.mjs` |
+| `KnowledgeEdge` | `{import('./model.mjs').KnowledgeEdge}` | `lib/agentic/knowledge/link.mjs` |
+| `KnowledgeGraph` | `{import('./model.mjs').KnowledgeGraph}` | `lib/agentic/knowledge/link.mjs` |
+| `Section` | `{{node: KnowledgeNode, blocks: Array<string>, words: Map<string, number>}}` | `lib/agentic/knowledge/link.mjs` |
 | `KnowledgeLintCode` | `{'contradiction'\|'orphan'\|'stale_claim'\|'unverified_low_confidence'\|'dangling_supersession'}` | `lib/agentic/knowledge/lint.mjs` |
 | `KnowledgeLintSeverity` | `{'error'\|'warning'}` | `lib/agentic/knowledge/lint.mjs` |
 | `KnowledgeLintFinding` | `{Object}` | `lib/agentic/knowledge/lint.mjs` |
@@ -4449,12 +4563,30 @@ Everything importable from the package entry point (`lib/index.mjs`):
 | `KindProposal` | `{Object}` | `lib/agentic/knowledge/profile.mjs` |
 | `RelationProposal` | `{Object}` | `lib/agentic/knowledge/profile.mjs` |
 | `OntologyProposal` | `{Object}` | `lib/agentic/knowledge/profile.mjs` |
+| `ShapeVocabulary` | `{{kinds: Array<KindProposal>, relations: Array<RelationProposal>}}` | `lib/agentic/knowledge/profile.mjs` |
 | `RankedNode` | `{Object}` | `lib/agentic/knowledge/query.mjs` |
 | `KnowledgeScorer` | `{(arg: {graph: import('./model.mjs').KnowledgeGraph\|null\|undefined, nodes: import('./model.mjs').KnowledgeNode[], text: string, ids: string[], query: string[]}) => Map<string, number>}` | `lib/agentic/knowledge/query.mjs` |
 | `KnowledgeEdgeFilter` | `{(edge: import('./model.mjs').KnowledgeEdge) => boolean}` | `lib/agentic/knowledge/query.mjs` |
 | `Bm25Options` | `{Object}` | `lib/agentic/knowledge/query.mjs` |
 | `Bm25CorpusStats` | `{Object}` | `lib/agentic/knowledge/query.mjs` |
 | `GraphQueryIndex` | `{Object}` | `lib/agentic/knowledge/query.mjs` |
+| `PageIndex` | `{{byId: Map<string, import('./model.mjs').KnowledgeNode>, outgoing: Map<string, Array<import('./model.mjs').KnowledgeEdge>>, incoming: Map<string, Array<import('./model.mjs').KnowledgeEdge>>}}` | `lib/agentic/knowledge/render.mjs` |
+| `KnowledgeNode` | `{import('./model.mjs').KnowledgeNode}` | `lib/agentic/knowledge/shape.mjs` |
+| `KnowledgeEdge` | `{import('./model.mjs').KnowledgeEdge}` | `lib/agentic/knowledge/shape.mjs` |
+| `KnowledgeGraph` | `{import('./model.mjs').KnowledgeGraph}` | `lib/agentic/knowledge/shape.mjs` |
+| `StructureReport` | `{import('./inspect.mjs').StructureReport}` | `lib/agentic/knowledge/shape.mjs` |
+| `CollectionReport` | `{import('./inspect.mjs').CollectionReport}` | `lib/agentic/knowledge/shape.mjs` |
+| `InspectableSource` | `{import('./inspect.mjs').InspectableSource}` | `lib/agentic/knowledge/shape.mjs` |
+| `RecordRef` | `{import('./inspect.mjs').RecordRef}` | `lib/agentic/knowledge/shape.mjs` |
+| `CollectionShape` | `{Object}` | `lib/agentic/knowledge/shape.mjs` |
+| `RelationShape` | `{{field: string, rel: string, to: string, key: string, inclusion: number, values: number}}` | `lib/agentic/knowledge/shape.mjs` |
+| `OutlineShape` | `{{families: Array<{level: number, word: string, kind: string, support: number, via: 'prefix'\|'siblings', parent?: string}>, labels: Array<string>, blocks: Array<string>}}` | `lib/agentic/knowledge/shape.mjs` |
+| `PagesShape` | `{{kinds: Record<string, string>, by: string, support: Record<string, number>, fields: Array<string>, relations: Record<string, string>}}` | `lib/agentic/knowledge/shape.mjs` |
+| `ShapeDecision` | `{{collection: string, aspect: 'kind'\|'label'\|'relation', field?: string, relation?: RelationShape, question: string, options: Array<string>, chosen: string, settled?: boolean, skipped?: boolean}}` | `lib/agentic/knowledge/shape.mjs` |
+| `ShapeChange` | `{{collection: string, change: 'added'\|'refitted'\|'extended'\|'differs', detail: string}}` | `lib/agentic/knowledge/shape.mjs` |
+| `KnowledgeShape` | `{Object}` | `lib/agentic/knowledge/shape.mjs` |
+| `ShapeGate` | `{{choose: (arg0: {state: unknown, question: import('../../messaging/decision.mjs').ChoiceQuestion, escape?: string}) => Promise<{choice: string\|null, escaped?: boolean, escalated?: boolean}>}}` | `lib/agentic/knowledge/shape.mjs` |
+| `WikiPage` | `{{path: string, text: string}}` | `lib/agentic/knowledge/shape.mjs` |
 | `ProgressSnapshot` | `{Object}` | `lib/agentic/loops/policy.mjs` |
 | `MemoryEngine` | `{Object}` | `lib/agentic/memory/component.mjs` |
 | `MemoryManagerLike` | `{Object}` | `lib/agentic/memory/component.mjs` |
@@ -4815,11 +4947,11 @@ Counts of relative import/re-export specifiers between top-level areas. This is 
 
 | From → To | Imports |
 | --- | --- |
-| `agentic → core` | 322 |
-| `agentic → support` | 159 |
+| `agentic → core` | 329 |
+| `agentic → support` | 160 |
 | `tools → core` | 44 |
 | `root → agentic` | 42 |
-| `agentic → messaging` | 33 |
+| `agentic → messaging` | 34 |
 | `backends → core` | 32 |
 | `backends → support` | 32 |
 | `support → core` | 30 |

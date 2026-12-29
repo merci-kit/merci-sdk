@@ -6,17 +6,45 @@ queues the work, and who watches it. Each is its own subpath and usable alone;
 `createOrchestration` binds four of them.
 
 Runnable proofs: `examples/12_knowledge_graph.mjs`,
-`examples/13_knowledge_corpus.mjs`, `examples/28_workspace_isolation.mjs`,
+`examples/13_knowledge_corpus.mjs`, `examples/34_unknown_data.mjs`, `examples/28_workspace_isolation.mjs`,
 `examples/29_workflow_contract.mjs`, `examples/30_scheduler.mjs`,
 `examples/31_orchestration.mjs`, `examples/32_agent_files.mjs`.
 
 ## Knowledge graph (`merci-sdk/knowledge`)
 
-One typed graph (`merci.knowledge/v1`), one store, two projections.
+One typed graph (`merci.knowledge/v1`), one store, two projections. The guide is
+`docs/KNOWLEDGE.md` in the SDK repository.
 
 - Build and validate without a model: `buildGraph()` (sections, definitions,
   obligations, prohibitions become nodes with source pointers),
   `validateGraph()`, `loadGraph()` / `saveGraph()`, `graphSha()`.
+- Data of unknown shape: `inspectSources()` measures it, `inferShape()` derives
+  kinds, keys, labels and relations, `decomposeSources()` builds one node per
+  record with its data on `node.fields`. `shapeFor()` does the first two;
+  `withKnowledge()` and `syncCorpus()` do all three for structured files. Add
+  `ontology: 'auto'` for prose and wiki pages. Files that refer to each other
+  must be measured together once, so the shape knows the link; after adoption
+  they can be ingested one by one.
+- Nothing is dropped silently: what fits no record stays on its document node.
+  Check with `auditDocuments({ graph, sources })`. `ingest()` takes folders and
+  returns `unread`: files without text, such as PDFs. Pass
+  `extract: ({ path }) => ingestDocument({ client, model, path })` to read images,
+  and PDFs where the provider accepts them. `syncCorpus()` has no `extract`: pass
+  `sources` with the text instead.
+- A record is identified by its document and its id (`source.sourceId`,
+  `source.key`), so versions of a document never mix. The same id elsewhere is a
+  `counterpart` edge that says what differs. When documents replace one another,
+  say so, oldest first: `component.supersede({ versions: [[old, new]] })` or
+  `syncCorpus({ versions })`. Nothing is retired without it; retired nodes show
+  with `includeDeprecated: true`.
+- Review, then promise: `component.propose()` → `component.adopt()` stores the
+  shape; `ontology: 'adopted'` reuses it. Data it does not describe is still
+  read, marked `ontology.status: 'extended'`, and proposed.
+  Read `proposal.warnings` first: thin samples, dirty identifiers, questions
+  never asked, limits. Each collection carries `confidence` and `doubts`.
+- Later data: `component.evolve({ sources })` proposes an extension of the
+  adopted shape and lists its `changes`; `adopt({ expected })` accepts it. Pass
+  the files the new ones refer to as well. `differs` entries are not applied.
 - The model edits through a validated patch: `applyPatch()` refuses a patch the
   graph validator rejects; a decision gate can admit or reject one asserted
   edge (`createDecisionGate()`, `withDecisionGate()`).

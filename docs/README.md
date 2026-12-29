@@ -1,7 +1,7 @@
-# Merci SDK v0.31.0
+# Merci SDK v0.32.0
 
 [![View on GitHub](https://img.shields.io/badge/View%20on-GitHub-blue?logo=github)](https://github.com/merci-kit/merci-sdk/)
-[![Version](https://img.shields.io/badge/version-0.31.0-blue)](package.json)
+[![Version](https://img.shields.io/badge/version-0.32.0-blue)](package.json)
 
 **Unified, fluent, multi-provider and multi-standard agentic SDK for Node.js. Minimal dependencies. Streaming, function calling, persistent memory, DAG workflows, and multi-agent swarms.**
 
@@ -20,7 +20,8 @@ Merci SDK covers four API standards (`oai`, `aai`, `gai`, `jetbrains`) over eigh
 - **Agent Client Protocol (ACP)**: `createAcpAgent` from `merci-sdk/acp` exposes a session as an ACP v1 agent — the full session lifecycle (`initialize`, `session/new|load|list|delete|fork|prompt|cancel`) with message, thought, tool-call and plan session updates.
 - **3-Layer Shell Security Gate**: Strict isolation into Safe, Blocked, and Human-in-the-Loop (HITL) gated commands with secret redaction.
 - **Persistent Episodic Memory**: Composite & local file memory providers with non-blocking background distillation and untrusted-fact escaping.
-- **Knowledge Graph (ASG) + Wiki**: `withKnowledge()` attaches one typed graph — 25 core relations plus a namespaced `x-<label>` escape that must carry a note — with a validator, bounded traversal, a budgeted prompt block, and a generated wiki. Navigation is derived from structural edges: one-dimensional data stays flat, while nested corpora or explicit level descriptions produce arbitrary-depth breadcrumbs, parent/child links, hierarchy indexes and Mermaid maps. The wiki remains a projection, never a second store. `syncCorpus()` persists a source manifest, reuses unchanged builds, and re-anchors agent nodes by content key after edits. `renderOkfBundle()`/`readOkfBundle()` exchange the same graph as an Open Knowledge Format v0.3 bundle; internal `validFrom`/`validTo` windows travel as `x-merci-valid-*` extension keys. Precision retrieval supports folded n-grams, BM25 or custom scorers, edge filters, direction and hub-damping controls; `withBM25()` is the friendly name for the BM25 lexical channel (`lexical: 'bm25'`) over the same corpus — no second index, tool or store. Curated corpora can use `access: 'read-only'` with `persist: false`.
+- **Knowledge Graph (ASG) + Wiki**: `withKnowledge()` attaches one typed graph — 26 core relations plus a namespaced `x-<label>` escape that must carry a note — with a validator, bounded traversal, a budgeted prompt block, and a generated wiki. Navigation is derived from structural edges: one-dimensional data stays flat, while nested corpora or explicit level descriptions produce arbitrary-depth breadcrumbs, parent/child links, hierarchy indexes and Mermaid maps. The wiki remains a projection, never a second store. `syncCorpus()` persists a source manifest, reuses unchanged builds, and re-anchors agent nodes by content key after edits. `renderOkfBundle()`/`readOkfBundle()` exchange the same graph as an Open Knowledge Format v0.3 bundle; internal `validFrom`/`validTo` windows travel as `x-merci-valid-*` extension keys. Precision retrieval supports folded n-grams, BM25 or custom scorers, edge filters, direction and hub-damping controls; `withBM25()` is the friendly name for the BM25 lexical channel (`lexical: 'bm25'`) over the same corpus — no second index, tool or store. Curated corpora can use `access: 'read-only'` with `persist: false`.
+- **Graphs from data nobody described**: point `withKnowledge({ paths })` or `syncCorpus({ paths })` at files or folders. Formats are recognised by parsing, and kinds, identifiers and links are derived from the data in any language. Each document is then checked word for word: what fits no record stays on its document, and a file without text is named as unread instead of stopping the batch. Every record belongs to one document, references resolve there first, and `counterpart` edges connect the same record across documents. `propose()`/`adopt()`/`evolve()` turn a derived shape into a reviewed one. See [`docs/KNOWLEDGE.md`](KNOWLEDGE.md).
 - **Orchestration Suites**: DAG workflows with evaluator-driven replan, hierarchical sub-DAGs, StateMachines, and Multi-Agent Discussion swarms.
 - **REA Loop Contract**: One shared reliability kernel across chat, DAG, StateMachine, Discussion, CLI, and the scheduler: six phases, 12 canonical record types (emitting `rea:*` events), ordered stop precedence, verification/approval/budget signals, and trajectory persistence, plus `SessionService` (`merci-sdk/session-service`), `TeamService` (`merci-sdk/team`), and `WorkspaceRegistry` (`merci-sdk/workspace`) for durable identities. See [`docs/REA.md`](REA.md).
 - **Context Management**: Global objective threading, deterministic `foldContext`, and one opt-in `transfer` policy (text or real rows, windowed, compacted) shared by all four orchestration engines.
@@ -92,9 +93,9 @@ The resolved `provider` is on the client and the session, the wire standard is
 
 ---
 
-## 📚 Complete 32 Examples (+ 2 server children, + 29 lesson guides)
+## 📚 Complete 34 Examples (+ 2 server children, + 42 lesson guides)
 
-A **progressive set of 32 live showcases** that mirrors
+A **progressive set of 34 live showcases** that mirrors
 [`examples/README.md`](../examples/README.md): first contact → tools and control →
 context and knowledge → agent patterns → durability and operations → interop →
 the coordination layer. Every one runs a real model against the provider in
@@ -135,8 +136,10 @@ backend-free proofs are tests and live under `test/examples/`.
 | **30** | `examples/30_scheduler.mjs` | Work sources, claims, the single-flight tick, retry/park, the durable attempt store, four engines, runner REA options and opt-in discussion resume |
 | **31** | `examples/31_orchestration.mjs` | `createOrchestration`: policy, scheduler, workspace, services, operator, REA snapshot routes, and one attempt's spend ledger |
 | **32** | `examples/32_agent_files.mjs` | `*.agent.yaml`: load, freeze, resolve the toolset, run live, delegate live, persist agent metadata |
+| **33** | `examples/33_agent_swarm.mjs` | Agent swarm with live web investigation (`web_search`, `web_scrape`, `browser`) on Santa Claus vs Ded Moroz → assigned agents, nested subagents, shared scratchpad, review feedback, progress gate, replan, final synthesis, v0.32.0 REA trajectories/publication gate and `SessionService`/`TeamService`/`WorkspaceRegistry` |
+| **34** | `examples/34_unknown_data.mjs` | A real handover folder (exports, CRM dump, log, transcript, Czech contacts, contract annexes, a PDF) → a graph with every word accounted for → two live questions no single file answers → an adopted shape that grows one file at a time → two annexes that never mix |
 
-The **29 lesson guides** (`docs/lessons/lesson_1.html` .. `lesson_29.html`) go
+The **42 lesson guides** (`docs/lessons/lesson_1.html` .. `lesson_42.html`) go
 deeper on individual concepts; each references the closest runnable example above.
 
 ---
@@ -314,10 +317,11 @@ Visit the interactive web documentation in the `docs/` folder:
 - **`docs/demo.html`** — Full-screen interactive demonstration and live telemetry inspector.
 - **`docs/getting_started.html`** — Step-by-step setup and architectural fundamentals.
 - **`docs/tutorials.html`** — Searchable curriculum catalog of all 42 lessons.
-- **`docs/lessons/lesson_1.html` .. `lesson_29.html`** — In-depth architectural lesson guides.
+- **`docs/lessons/lesson_1.html` .. `lesson_42.html`** — In-depth architectural lesson guides.
 - **`docs/api_reference.html`** — Complete SDK export and method catalog (its export surface is generated from the built declarations).
 - **`docs/PROVIDERS.md`** — Which provider and which engine: the decision guide for the four standards and eight providers, the execution engines and the protocol layer.
 - **`docs/ORCHESTRATION.md`** — The coordination layer: the one composition root, the five seams it owns, the lifecycle, and what the operator can see. Start here, then read the four contracts below.
+- **`docs/KNOWLEDGE.md`** — The knowledge graph from documents of any shape: what is read, the completeness check, the derived shape and how far to trust it, document-scoped ids and links, adoption and growth, limits.
 - **`docs/REA.md`** — The shared REA loop contract: phases, record/event schema, stop precedence, Sessions/Teams/Workspaces, engine/surface mapping, migration notes, and carried residual caveats.
 - **`docs/LIMITS.md`** — Every bounded number: the registry, the four-level precedence, `merci-limits.json`, `MERCI_LIMIT_*`, the kill switch, safety guards, and the CI gate that stops a new unregistered limit declaration.
 - **`docs/WORKSPACES.md`** — Per-item workspace isolation: the two strategies, the lifecycle, the hook trust boundary, artifacts, and the worktree caveats.

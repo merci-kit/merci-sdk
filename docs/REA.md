@@ -313,7 +313,7 @@ Retention drops the oldest unprotected records until both caps hold while
 protecting the opening `run.started`, `intent.captured`, and the latest
 `run.ended` record (when present). The governing limits are
 `rea_trajectory_max_records` (default 500) and `rea_state_max_bytes` (default
-1,000,000; the registry has 319 bounded numbers in total). A truncation emits a
+1,000,000; the registry has 327 bounded numbers in total). A truncation emits a
 `CLIENT.WARNING` with code `REA_TRAJECTORY_TRUNCATED` and `{ dropped, kept }`; a
 trajectory save failure emits `CLIENT.WARNING` code `REA_TRAJECTORY_SAVE_FAILED`
 with `{ runId, error }` and never fails the run. The in-memory state remains
@@ -401,7 +401,7 @@ are written. `SessionService` validates that metadata is a plain object, deep
 copies it, shallow-merges updates, scrubs secret-shaped values with
 `scrubSecretsDeep` on every index write (and scrubs metadata/outcome on write),
 and caps the serialized index at `rea_state_max_bytes` (1,000,000 by default,
-the total bounded-number registry is 319). A corrupt index is quarantined and
+the total bounded-number registry is 327). A corrupt index is quarantined and
 treated as empty with a `SESSION_INDEX_CORRUPT` warning; aliases are rebuilt on
 load and a duplicate alias pointing at two records throws `ConfigurationError`
 option `alias`. There is no separate metadata length limit beyond the index
@@ -836,7 +836,7 @@ non-`plan:` records; that ring field is not an OTel attribute.
 
 ## 4. Migration and compatibility notes
 
-- **Additive APIs and options.** Every 0.31.0 addition is additive:
+- **Additive APIs and options.** Every 0.31 addition is additive:
   `rea` options on engines/runner/launcher/evals, `withRea`/`getLastReaRun`,
   `withSessionService`/`withTeam`/`withWorkspaceRegistry`, optional operator
   `getReaSnapshot`, optional protocol `sessionService`/`trajectoryStore`, ACP
@@ -867,13 +867,13 @@ non-`plan:` records; that ring field is not an OTel attribute.
   when all three prerequisites are present. MCP task metadata stays off the
   wire. A2A retention never deletes records. Skill context keys appear only
   when the corresponding option was supplied.
-- **Exports and versions.** 0.31.0 adds three public subpaths — `./rea`,
+- **Exports and versions.** 0.31 adds three public subpaths — `./rea`,
   `./session-service`, and `./team` — and adds the registry layer
   (`WorkspaceRegistry` and its stores) to `./workspace`. Stable REA,
   `SessionService`, and `TeamService` names are also re-exported from the root
-  entry. The event registry holds 314 events (29 added in 0.31.0: 12 `rea:*`,
+  entry. The event registry holds 314 events (29 added in 0.31: 12 `rea:*`,
   7 `team:*`, 6 `session:*` service/lease, and 4 `workspace:*` registry) and
-  319 bounded numbers (4 added in 0.31.0: `rea_trajectory_max_records`,
+  327 bounded numbers (4 added in 0.31: `rea_trajectory_max_records`,
   `rea_state_max_bytes`, `session_lease_stale_ms`, and
   `session_lease_renew_ms`). Workspace registry names remain subpath-only, and
   legacy backend subpaths remain importable. `require(esm)` works for the root
@@ -917,7 +917,7 @@ non-`plan:` records; that ring field is not an OTel attribute.
 
 ## 5. Carried residual caveats
 
-These are the compatibility boundaries carried by the 0.31.0 REA integration.
+These are the compatibility boundaries carried by the 0.31 REA integration.
 Each is safe by default and documented rather than hidden behind a new
 protocol; some were narrowed or closed as noted, and the remaining boundaries
 are explicit.
@@ -948,7 +948,7 @@ are explicit.
   settlement, is not intercepted automatically. Reconcile it by calling the
   existing exported `settleSpawnServices` (or `continueSpawn`), which replaces
   per-session usage idempotently and does not double count. No property
-  interception was added. 0.31.0 closed the transient un-bank window: after
+  interception was added. 0.31 closed the transient un-bank window: after
   `continueSpawn` un-banks a session, an unchanged old live `_lastRunUsage`
   baseline is not double-counted by getters/settlement and is not re-banked if
   an early failure occurs before the next turn produces new usage; in-place
@@ -957,7 +957,7 @@ are explicit.
   numeric values) counts as a new turn once. SpawnSession implementations must
   allocate a new usage object per new turn; in-place mutation of a previously
   banked object is treated as a reconciliation/replacement of that prior turn.
-  0.31.0 narrowed this boundary as described above; the manual reconciliation
+  0.31 narrowed this boundary as described above; the manual reconciliation
   path remains for third-party mutations after completion.
 - **R-6 — `drainInbox()` uses the inbox lease only.** Draining inbox rows does
   not acquire a session lease; changing that would alter existing
@@ -1057,6 +1057,15 @@ directly; no example adds an offline mode. The curriculum overview is in
   `flushLifecycle`/`close`), `26_a2a`/`26_a2a_server` (shared index and
   `a2a:<taskId>` settlement), `27_acp_agent` (`acp:` records, fork/delete/load/
   close, advertised opt-in `loadSession` and checkpoint delegation).
+- **Agent swarm (`33_agent_swarm`):** the web-investigation chat runs and the
+  `DiscussionSession` swarm operations persist trajectories in one
+  `LocalFileRunTrajectoryStore`; a direct `createReaRun` publication gate
+  records all six phases and all twelve canonical record types (including
+  verification before approval request/resolution, and a persisted
+  stop-precedence probe) and replays its persisted snapshot; `SessionService` supplies role lineage,
+  leases, checkpoint delegation, fork and cleanup; `TeamService` records roster,
+  assignments, decisions and reports; `WorkspaceRegistry` binds the brief
+  session to a project workspace and delivers the brief plus gate receipt.
 
 Examples keep the existing live-only bootstrap (`resolveExample()`, credentials
 from `secret.env`, `wireClient`, `reportUsage`, `runMain` and per-example run-log

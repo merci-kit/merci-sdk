@@ -1,7 +1,7 @@
 ---
 name: merci-sdk
-description: Build AI agents with the Merci SDK npm package — multi-provider chat sessions (OpenAI, Anthropic, Google, OpenRouter, OpenCode, local), streaming tool loop, DAG workflows, state machines, subagent delegation, MCP/A2A/ACP protocols, memory, and policy guardrails. Use when the user asks to use, integrate, install, or write code with merci-sdk.
-version: 0.31.0
+description: Build AI agents with the Merci SDK npm package — multi-provider chat sessions (OpenAI, Anthropic, Google, OpenRouter, OpenCode, local), streaming tool loop, DAG workflows, state machines, subagent delegation, MCP/A2A/ACP protocols, memory, knowledge graphs from documents of any shape, and policy guardrails. Use when the user asks to use, integrate, install, or write code with merci-sdk.
+version: 0.32.0
 ---
 
 # Merci SDK
@@ -89,12 +89,28 @@ the SDK's built-in `fetch` connector — no vendor SDK is required.
 | Repo-owned prompt + runtime contract | `WorkflowPolicy` (`merci-sdk/workflow-policy`) | `examples/29_workflow_contract.mjs` |
 | Policy + scheduler + workspace + operator in one call | `createOrchestration` (`merci-sdk/orchestration`) | `examples/31_orchestration.mjs` |
 | Typed knowledge, wiki, OKF exchange | `withKnowledge()` (`merci-sdk/knowledge`) | `examples/12_knowledge_graph.mjs`, `examples/13_knowledge_corpus.mjs` |
+| Files or folders of unknown content into a graph and wiki | `withKnowledge({ paths })` in a session, `syncCorpus({ dir, paths })` without one (`merci-sdk/knowledge`) | `examples/34_unknown_data.mjs` |
 | Agent defined in `*.agent.yaml` | `merci-sdk/agents` | `examples/32_agent_files.mjs` |
 
 Template refs (`{{step_id.output}}`) must name the step's own transitive
 dependencies — a sibling/descendant/self reference is a plan-time error.
 Cross-step context uses the opt-in `transfer` policy (`stringify` default,
 `ledger*` presets for real rows), never ad-hoc concatenation.
+
+## Documents into a knowledge graph (details: `references/platform.md`)
+
+```js
+import { syncCorpus } from 'merci-sdk/knowledge';
+
+const { graph, validation, proposal } = await syncCorpus({ dir: './store', paths: ['./inbox'] });
+```
+
+- Do not write a schema or a parser first: formats, record kinds, identifiers and
+  links are derived from the data. Read `proposal.warnings` to see how far.
+- Report `source-incomplete` findings to the user. Among them are files without
+  text (PDF, Word, binary), which were **not** read.
+- An id is unique inside its document. Never merge records of two documents
+  because their ids match; follow the `counterpart` edge instead.
 
 ## Safety baseline (details: `references/safety.md`)
 

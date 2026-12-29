@@ -408,6 +408,36 @@
       ]
     },
     {
+      "capability": "knowledge from undescribed data (inspect, infer, settle, decompose, render)",
+      "proof": [
+        "inspectSources",
+        "inferShape",
+        "refineShape",
+        "proposeShape",
+        "decomposeSources",
+        "recordKinds",
+        "renderWiki",
+        "validateGraph",
+        "withKnowledge"
+      ]
+    },
+    {
+      "capability": "an adopted shape, shaped corpus sync and in-memory data",
+      "proof": [
+        "KnowledgeComponent",
+        "adopt",
+        "auditDocuments",
+        "evolve",
+        "ingest",
+        "ingestDocument",
+        "readDocuments",
+        "ontology",
+        "supersede",
+        "surfaces",
+        "syncCorpus"
+      ]
+    },
+    {
       "capability": "knowledge edge shapes (negative, conditional, evidenced)",
       "proof": [
         "applyPatch",

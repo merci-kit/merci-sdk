@@ -12,6 +12,24 @@ is nothing to migrate — this is version one. For a consumer tracking the
 repository (or a fork of it), the "Before" column is the state you may be on,
 and the "What to do" column says what to change.
 
+## 0.32.0 — knowledge graphs from any documents
+
+The guide is [`docs/KNOWLEDGE.md`](KNOWLEDGE.md). Existing calls keep working;
+what they return changes in these places:
+
+| Before | Now | What to do |
+| --- | --- | --- |
+| Without a `profile`, a CSV or JSON file became one paragraph | It becomes one node per record, with the data on `node.fields` | Pass `profile: 'generic'` to keep the text reading |
+| A PDF or binary file in `paths` threw | The other files are read; it is listed in `ingest().unread` and in a `source-incomplete` finding. It still throws when no file can be read | Check `unread`, or pass `extract` |
+| `paths` took files | It also takes folders | — |
+| `wikiSurface()` nodes had an empty `text` and stopped at `knowledge_query_max_depth` folders | They carry the page text, at any depth | Expect a larger `graph.json` |
+| Two documents linked only through references | The same section or record in another document gets a `counterpart` edge, a new core relation | Handle the relation if you switch over `edge.rel` |
+| Adopting counted every kind against `knowledge_propose_max_kinds` | Only kinds beyond the generic ones count | — |
+
+A stored corpus rebuilds once on the next `syncCorpus()`, because the core
+vocabulary changed. An ontology adopted earlier stays valid; it has no
+`counterpart` relation, so such edges appear after the next adoption.
+
 ## 0.31.0 — REA loop kernel, services and workspace registry
 
 REA is additive: every new option and subpath is opt-in, and existing chat,

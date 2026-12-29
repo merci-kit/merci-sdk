@@ -8,6 +8,86 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-28
+
+### Added
+
+- **Knowledge graphs take their shape from the data.** `inspectSources()`
+  recognises a source by parsing it (JSON, JSONL, YAML, delimited text, XML,
+  HTML, repeated log or transcript lines, prose) and measures its collections,
+  fields, identifiers and cross-references. `inferShape()` turns that report into
+  kinds, keys, labels and relations named by the data; `decomposeSources()`
+  applies it. `refineShape()` lets a decision gate settle the open points, and
+  only among measured candidates.
+- `surface: 'data'` ingests values the session already holds (`{name, data}`).
+- Nodes carry an open `fields` object. The validator, search, prompt block, node
+  pages, new `wiki/kinds/<kind>.md` tables and OKF bundles all read it.
+- `ontology: 'auto'` also shapes prose (heading families, recurring labels,
+  tables, code, questions) and wiki pages (front matter, directories, page
+  links). `syncCorpus()` accepts `ontology` and `shape` and returns `proposal`.
+- Eight `knowledge_shape_*` limits, e.g. `knowledge_shape_max_records` (no
+  practical limit by default).
+- `docs/KNOWLEDGE.md`, a guide to building a graph from documents.
+- **An adopted shape can grow.** `KnowledgeComponent.evolve({ sources })`
+  measures newer data against the adopted shape and proposes the extension, with
+  every change listed: `added`, `extended`, `refitted` (a reading made from fewer
+  than `knowledge_propose_min_support` records) or `differs` (reported, not
+  applied). Nothing changes until `adopt({ expected })`.
+- Derived shapes say how far to trust them. Each collection has `confidence` and
+  `doubts`; `proposal.warnings` lists thin samples, identifiers that repeat or are
+  missing, questions never asked and limits that will be hit.
+- Shape inference holds up on large and dirty data: an identifier may be missing
+  or repeated on 1% of records, links are measured on all values, and samples
+  come from the whole field. `refineShape()` asks up to 24 questions per pass,
+  most consequential first, marks the rest `skipped`, and continues with them
+  when called again.
+- **A record belongs to one document, and its id is unique there.** Record nodes
+  carry `source.sourceId`, `source.collection` and `source.key`; two documents
+  that use the same id never share a node or a value. `linkDocuments()` connects
+  them with edges: references resolve inside their own document first, and
+  `counterpart` links one id, or one section of a text, across documents whose
+  content matches; its note says what differs. Documents ingested one by one are linked the same way.
+- **Versions are stated, never guessed.** `KnowledgeComponent.supersede({ versions })`
+  and `syncCorpus({ versions })` name documents that replace one another; the
+  older ones are retired as a whole and kept as history. Dates that move forward
+  in the data are reported as a hint.
+- Identifiers, links and file groups are recognised by the data. A field that is
+  built like an identifier, is referred to, or returns with the same records
+  counts as one in any language; names only rank the candidates.
+- **Nothing in a document is left out.** Every build counts the words of each
+  source against its nodes, with a scanner of its own, and keeps on the document
+  node whatever no record or paragraph holds: a preamble, a broken line, a
+  comment, a page title. `auditDocuments()` runs the same check on demand.
+- **A batch never fails over one file.** `readDocuments()` takes folders, reads
+  UTF-8, UTF-16 and older encodings, and names what has no text to read (a PDF, a
+  binary) in the graph, in `source-incomplete` and in `ingest().unread`. The
+  component option `extract` turns such files into text, e.g. with
+  `ingestDocument()`.
+- A line that does not parse costs a JSONL file that line, not its structure.
+
+### Changed
+
+- With no `profile` and no adopted ontology, structured files now become one node
+  per record instead of a single paragraph. Prose, and any explicit profile,
+  build the same graph as before.
+- An adopted ontology includes its shape. A collection the shape does not describe
+  is read as measured, marks the graph `ontology.status: 'extended'`, and is
+  proposed for review; the adopted shape itself does not change. Only
+  `decomposeSources()` called with an explicit `shape` still refuses it.
+- The wiki surface keeps the text of its pages and reads folders of any depth.
+- `counterpart` is a core relation. Stored corpora rebuild once.
+- `knowledge_propose_max_kinds` counts only kinds beyond the generic ones.
+- `renderWiki()` writes `index.md` last and no longer flushes every page to disk;
+  5,000 pages render in about 2 s instead of 37 s.
+
+### Fixed
+
+- An auto-derived profile no longer rejects nodes from the other seeded surfaces.
+- Two concurrent first reads of a seeded component both see the seeded graph.
+- A file that does not parse as its extension claims is reported by the validator
+  (`source-incomplete`) instead of being flattened silently.
+- An OKF round trip keeps derived kinds and relations.
+
 ## [0.31.0] - 2026-12-18
 
 ### Added
@@ -2834,7 +2914,8 @@ therefore starts here.
 - The tool output cap bounds a result of any shape, so a runaway tool cannot
   push an unbounded payload into the model's context.
 
-[Unreleased]: https://github.com/merci-kit/merci-sdk/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/merci-kit/merci-sdk/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.32.0
 [0.31.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.31.0
 [0.30.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.30.0
 [0.29.0]: https://github.com/merci-kit/merci-sdk/releases/tag/v0.29.0

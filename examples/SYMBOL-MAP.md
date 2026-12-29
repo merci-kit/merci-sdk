@@ -2,7 +2,7 @@
 
 # Merci SDK — Example → SDK symbol map
 
-> 34 demo modules (numbered examples + server children), 388 public symbols. Generated from the current `examples/*.mjs` by `scripts/build-example-map.mjs`.
+> 36 demo modules (numbered examples + server children), 409 public symbols. Generated from the current `examples/*.mjs` by `scripts/build-example-map.mjs`.
 > Every example here is **live** (it needs a backend); deterministic, backend-free proofs are tests under `test/examples/`. Every example imports only public entry points.
 > The map sees the **demonstrated** surface, not only the imports: the imported symbols plus the builder methods, the session methods, the parameter-builder methods and the methods of the SDK objects the example constructs.
 
@@ -44,6 +44,8 @@
 | 30 | `30_scheduler.mjs` | An unattended queue that retries, parks and resumes. | live | `CLAIM_STATES`, `EVENTS`, `LocalFileRunTrajectoryStore`, `LocalFileSessionStore`, `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`, `RunContext`, `SCHEDULER_DEFAULTS`, `WorkScheduler`, `WorkSourceError`, `catch`, `createEngineRunner`, `createFileAttemptStore`, `createFileClaimStore`, `createFunctionWorkSource`, `createJsonFileWorkSource`, `createMemoryClaimStore`, `createMemoryWorkSource`, `createSessionService`, `initializeClient`, `join`, `load`, `loadCredentials`, `log`, `normalizeWorkItem`, `resetItem`, `snapshot`, `sortForDispatch`, `start`, `stop`, `tick` |
 | 31 | `31_orchestration.mjs` | One call: policy + scheduler + workspace + operator. | live | `DEFAULT_PREFIXES`, `EVENTS`, `LocalFileRunTrajectoryStore`, `LocalFileSessionStore`, `LocalFileTeamStore`, `MerciEventEmitter`, `OPERATOR_API_VERSION`, `OPERATOR_DEFAULTS`, `createEventRing`, `createFileClaimStore`, `createMemoryWorkSource`, `createOperatorHttpHandler`, `createOrchestration`, `createSessionService`, `createTeamService`, `emit`, `formatStatus`, `initializeClient`, `load`, `loadCredentials`, `log`, `run` |
 | 32 | `32_agent_files.mjs` | Agent definition files: one YAML, a live tool-using agent, a live subagent. | live | `EVENTS`, `applyAgentSpec`, `createAgentToolbox`, `createSessionService`, `getLastReaRun`, `initializeClient`, `loadAgentFile`, `loadCredentials`, `log`, `resolveToolset`, `run`, `toTaskAgent`, `withApproval`, `withSessionService`, `withSystemMessage`, `withTaskAgents` |
+| 33 | `33_agent_swarm.mjs` | Agent swarm: web investigation, then festive execution (Santa Claus vs Ded Moroz). | live | `DiscussionSession`, `EVENTS`, `LocalFileMemoryProvider`, `LocalFileRunTrajectoryStore`, `LocalFileSessionStore`, `LocalFileTeamStore`, `LocalFileWorkspaceRegistryStore`, `REA_PHASE`, `REA_RECORD_TYPE`, `REA_RUN_STATUS`, `REA_STOP_REASON`, `TRAJECTORY_STORE_VERSION`, `WORKSPACE_STRATEGIES`, `WorkspaceManager`, `WorkspaceRegistry`, `addAgent`, `afterRun`, `aggregate`, `beforeRun`, `bindSession`, `createFileClaimStore`, `createLlmJudge`, `createReaRun`, `createSessionService`, `createTaskTool`, `createTeamService`, `defaultDisplay`, `discuss`, `ensure`, `evaluateStop`, `filter`, `findPendingApprovals`, `forSession`, `get`, `getAgents`, `getLastReaRun`, `getLedger`, `initializeClient`, `join`, `judge`, `listSpawns`, `load`, `loadCredentials`, `log`, `map`, `normalizeDelegationEnvelope`, `on`, `replan`, `resolveBrowserMode`, `resolveScrapeMode`, `resolveSearchMode`, `run`, `runTasks`, `saveCheckpoint`, `sessionFor`, `some`, `store`, `withAgentDelegation`, `withBrowser`, `withMemory`, `withRea`, `withSessionService`, `withSessionStore`, `withSystemMessage`, `withTodos`, `withWebScrape`, `withWebSearch` |
+| 34 | `34_unknown_data.mjs` | Unknown data: a folder nobody described becomes a graph. | live | `COUNTERPART`, `GENERIC_PROFILE`, `KnowledgeComponent`, `adopt`, `auditDocuments`, `createDecisionGate`, `decomposeSources`, `defaultDisplay`, `evolve`, `extractAndParseJson`, `getDecisionModel`, `graph`, `inferShape`, `ingest`, `ingestDocument`, `initializeClient`, `inspectSources`, `loadCredentials`, `log`, `proposeShape`, `providerDescriptorFor`, `readDocuments`, `recordKinds`, `refineShape`, `renderWiki`, `run`, `save`, `saveGraph`, `supersede`, `syncCorpus`, `validateGraph`, `withExecute`, `withKnowledge`, `withSystemMessage` |
 
 ## 2. Subpath entry points
 
@@ -92,6 +94,11 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `31_orchestration.mjs` | `merci-sdk/orchestration → createOrchestration` |
 | `31_orchestration.mjs` | `merci-sdk/scheduler → createFileClaimStore, createMemoryWorkSource` |
 | `32_agent_files.mjs` | `merci-sdk/agents → applyAgentSpec, createAgentToolbox, loadAgentFile, resolveToolset, toTaskAgent` |
+| `33_agent_swarm.mjs` | `merci-sdk/scheduler → createFileClaimStore` |
+| `33_agent_swarm.mjs` | `merci-sdk/sessions → LocalFileSessionStore` |
+| `33_agent_swarm.mjs` | `merci-sdk/workspace → LocalFileWorkspaceRegistryStore, WORKSPACE_STRATEGIES, WorkspaceManager, WorkspaceRegistry` |
+| `34_unknown_data.mjs` | `merci-sdk/knowledge → auditDocuments, COUNTERPART, decomposeSources, GENERIC_PROFILE, inferShape, inspectSources, KnowledgeComponent, proposeShape, readDocuments, recordKinds, refineShape, renderWiki, saveGraph, syncCorpus, validateGraph` |
+| `34_unknown_data.mjs` | `merci-sdk/json → extractAndParseJson` |
 
 ## 3. Symbol → examples
 
@@ -103,22 +110,26 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `ACP_STOP_REASONS` | `27_acp_agent.mjs` |
 | `AcpCapability` | `25_mcp_server_http.mjs` |
 | `acquire` | `07_agent_loop.mjs` |
-| `addAgent` | `19_discussion.mjs` |
+| `addAgent` | `19_discussion.mjs`, `33_agent_swarm.mjs` |
+| `adopt` | `34_unknown_data.mjs` |
 | `adoptedProfile` | `13_knowledge_corpus.mjs` |
 | `adoptOntology` | `13_knowledge_corpus.mjs` |
-| `afterRun` | `28_workspace_isolation.mjs` |
+| `afterRun` | `28_workspace_isolation.mjs`, `33_agent_swarm.mjs` |
 | `AGENT_EXECUTE` | `16_plan_and_execute.mjs` |
 | `AGENT_PLAN` | `16_plan_and_execute.mjs` |
 | `AgentContext` | `15_delegation.mjs` |
+| `aggregate` | `33_agent_swarm.mjs` |
 | `applyAgentSpec` | `32_agent_files.mjs` |
 | `applyPatch` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs` |
 | `approvePlanExit` | `16_plan_and_execute.mjs` |
 | `asJsonSchema` | `03_structured_output.mjs`, `10_multimodal.mjs` |
 | `assertStateSchema` | `17_dag_workflow.mjs` |
+| `auditDocuments` | `34_unknown_data.mjs` |
 | `BackendError` | `21_observability.mjs` |
-| `beforeRun` | `28_workspace_isolation.mjs` |
+| `beforeRun` | `28_workspace_isolation.mjs`, `33_agent_swarm.mjs` |
 | `begin` | `20_durability.mjs` |
 | `bind` | `27_acp_agent.mjs` |
+| `bindSession` | `33_agent_swarm.mjs` |
 | `bm25Scorer` | `12_knowledge_graph.mjs` |
 | `BREAKER_OPEN_CODE` | `08_resilience.mjs` |
 | `BudgetExceededError` | `06_approvals_and_safety.mjs`, `07_agent_loop.mjs` |
@@ -149,6 +160,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `continueSpawn` | `15_delegation.mjs` |
 | `corpusKey` | `13_knowledge_corpus.mjs` |
 | `countConversationTurns` | `02_conversation.mjs`, `07_agent_loop.mjs` |
+| `COUNTERPART` | `34_unknown_data.mjs` |
 | `createA2AHttpHandler` | `26_a2a_server.mjs` |
 | `createA2AServer` | `26_a2a_server.mjs` |
 | `createAcpAgent` | `27_acp_agent.mjs` |
@@ -157,20 +169,20 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `createAssistantMessage` | `05_tool_calling.mjs` |
 | `createCassette` | `23_evals.mjs` |
 | `createContextTools` | `14_coding_agent.mjs`, `16_plan_and_execute.mjs`, `27_acp_agent.mjs` |
-| `createDecisionGate` | `04_judgment.mjs`, `12_knowledge_graph.mjs` |
+| `createDecisionGate` | `04_judgment.mjs`, `12_knowledge_graph.mjs`, `34_unknown_data.mjs` |
 | `createDecisionReranker` | `04_judgment.mjs` |
 | `createDecisionsClient` | `04_judgment.mjs` |
 | `createDeliverableVerifier` | `03_structured_output.mjs` |
 | `createEngineRunner` | `30_scheduler.mjs` |
 | `createEventRing` | `31_orchestration.mjs` |
 | `createFileAttemptStore` | `30_scheduler.mjs` |
-| `createFileClaimStore` | `28_workspace_isolation.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs` |
+| `createFileClaimStore` | `28_workspace_isolation.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `33_agent_swarm.mjs` |
 | `createFunctionWorkSource` | `30_scheduler.mjs` |
 | `createGuardrails` | `06_approvals_and_safety.mjs` |
 | `createHooks` | `21_observability.mjs` |
 | `createJsonFileWorkSource` | `30_scheduler.mjs` |
 | `createLimiter` | `08_resilience.mjs` |
-| `createLlmJudge` | `23_evals.mjs` |
+| `createLlmJudge` | `23_evals.mjs`, `33_agent_swarm.mjs` |
 | `createMcpHttpHandler` | `25_mcp_server_http.mjs` |
 | `createMcpServer` | `24_mcp_server.mjs` |
 | `createMemoryClaimStore` | `28_workspace_isolation.mjs`, `30_scheduler.mjs` |
@@ -180,15 +192,15 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `createOtlpExporter` | `22_telemetry.mjs` |
 | `createPlanStageFollowUp` | `16_plan_and_execute.mjs` |
 | `createPolicyRenderer` | `29_workflow_contract.mjs` |
-| `createReaRun` | `21_observability.mjs` |
+| `createReaRun` | `21_observability.mjs`, `33_agent_swarm.mjs` |
 | `createRoleClients` | `04_judgment.mjs` |
 | `createSaveArtifactTool` | `25_mcp_server_http.mjs` |
 | `createScoredJudge` | `23_evals.mjs` |
-| `createSessionService` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `26_a2a_server.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs` |
+| `createSessionService` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `26_a2a_server.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs`, `33_agent_swarm.mjs` |
 | `createShellTool` | `07_agent_loop.mjs`, `14_coding_agent.mjs`, `27_acp_agent.mjs` |
 | `createSystemMessage` | `05_tool_calling.mjs` |
-| `createTaskTool` | `15_delegation.mjs` |
-| `createTeamService` | `15_delegation.mjs`, `31_orchestration.mjs` |
+| `createTaskTool` | `15_delegation.mjs`, `33_agent_swarm.mjs` |
+| `createTeamService` | `15_delegation.mjs`, `31_orchestration.mjs`, `33_agent_swarm.mjs` |
 | `createTodoWorkSource` | `28_workspace_isolation.mjs` |
 | `createToolCallMessages` | `05_tool_calling.mjs` |
 | `createToolResultMessage` | `05_tool_calling.mjs` |
@@ -196,51 +208,55 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `createUserMessage` | `01_quickstart.mjs`, `02_conversation.mjs`, `05_tool_calling.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs` |
 | `createWorkspaceTools` | `28_workspace_isolation.mjs` |
 | `decisionCalibration` | `04_judgment.mjs` |
+| `decomposeSources` | `34_unknown_data.mjs` |
 | `dedupeMessages` | `02_conversation.mjs` |
 | `DEFAULT_PREFIXES` | `31_orchestration.mjs` |
-| `defaultDisplay` | `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `27_acp_agent.mjs` |
+| `defaultDisplay` | `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `27_acp_agent.mjs`, `33_agent_swarm.mjs`, `34_unknown_data.mjs` |
 | `discoverInstructions` | `25_mcp_server_http.mjs` |
-| `discuss` | `19_discussion.mjs` |
-| `DiscussionSession` | `19_discussion.mjs` |
+| `discuss` | `19_discussion.mjs`, `33_agent_swarm.mjs` |
+| `DiscussionSession` | `19_discussion.mjs`, `33_agent_swarm.mjs` |
 | `drainInbox` | `07_agent_loop.mjs` |
 | `edgeText` | `12_knowledge_graph.mjs` |
 | `emit` | `21_observability.mjs`, `31_orchestration.mjs` |
 | `enqueueInput` | `07_agent_loop.mjs` |
-| `ensure` | `28_workspace_isolation.mjs` |
+| `ensure` | `28_workspace_isolation.mjs`, `33_agent_swarm.mjs` |
 | `enterPhase` | `21_observability.mjs` |
 | `entries` | `20_durability.mjs` |
 | `EVAL_SCORERS` | `23_evals.mjs` |
-| `evaluateStop` | `21_observability.mjs` |
+| `evaluateStop` | `21_observability.mjs`, `33_agent_swarm.mjs` |
 | `EventEmitterApiObserver` | `21_observability.mjs`, `22_telemetry.mjs` |
-| `EVENTS` | `02_conversation.mjs`, `04_judgment.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `11_web_tools.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs` |
+| `EVENTS` | `02_conversation.mjs`, `04_judgment.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `11_web_tools.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs`, `33_agent_swarm.mjs` |
+| `evolve` | `34_unknown_data.mjs` |
 | `execute` | `17_dag_workflow.mjs` |
 | `executeTool` | `24_mcp_client.mjs`, `25_mcp_server_http.mjs` |
 | `executeTools` | `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `20_durability.mjs` |
 | `ExecutionJournal` | `20_durability.mjs` |
 | `ExponentialBackoffPolicy` | `08_resilience.mjs` |
 | `ExternalToolCapability` | `25_mcp_server_http.mjs` |
-| `extractAndParseJson` | `10_multimodal.mjs`, `13_knowledge_corpus.mjs` |
+| `extractAndParseJson` | `10_multimodal.mjs`, `13_knowledge_corpus.mjs`, `34_unknown_data.mjs` |
 | `extractUserText` | `06_approvals_and_safety.mjs` |
 | `FailureClass` | `23_evals.mjs` |
 | `failureFingerprint` | `23_evals.mjs` |
-| `filter` | `07_agent_loop.mjs` |
+| `filter` | `07_agent_loop.mjs`, `33_agent_swarm.mjs` |
 | `find` | `20_durability.mjs` |
+| `findPendingApprovals` | `33_agent_swarm.mjs` |
 | `fingerprintSources` | `13_knowledge_corpus.mjs` |
 | `foldContext` | `15_delegation.mjs` |
 | `forkSpawn` | `15_delegation.mjs` |
 | `formatStatus` | `31_orchestration.mjs` |
-| `forSession` | `28_workspace_isolation.mjs` |
-| `get` | `17_dag_workflow.mjs`, `23_evals.mjs`, `28_workspace_isolation.mjs` |
+| `forSession` | `28_workspace_isolation.mjs`, `33_agent_swarm.mjs` |
+| `GENERIC_PROFILE` | `34_unknown_data.mjs` |
+| `get` | `17_dag_workflow.mjs`, `23_evals.mjs`, `28_workspace_isolation.mjs`, `33_agent_swarm.mjs` |
 | `getA2ATask` | `26_a2a.mjs` |
-| `getAgents` | `19_discussion.mjs` |
+| `getAgents` | `19_discussion.mjs`, `33_agent_swarm.mjs` |
 | `getAvailableModels` | `01_quickstart.mjs` |
 | `getBudgetPool` | `15_delegation.mjs` |
 | `getConfig` | `29_workflow_contract.mjs` |
-| `getDecisionModel` | `04_judgment.mjs`, `12_knowledge_graph.mjs` |
+| `getDecisionModel` | `04_judgment.mjs`, `12_knowledge_graph.mjs`, `34_unknown_data.mjs` |
 | `getEmbeddingDimensions` | `09_memory_and_todos.mjs` |
 | `getEmbeddingModel` | `09_memory_and_todos.mjs` |
-| `getLastReaRun` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `21_observability.mjs`, `32_agent_files.mjs` |
-| `getLedger` | `19_discussion.mjs` |
+| `getLastReaRun` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `21_observability.mjs`, `32_agent_files.mjs`, `33_agent_swarm.mjs` |
+| `getLedger` | `19_discussion.mjs`, `33_agent_swarm.mjs` |
 | `getLimits` | `07_agent_loop.mjs` |
 | `getPendingInputs` | `07_agent_loop.mjs` |
 | `getPrompt` | `24_mcp_client.mjs` |
@@ -248,7 +264,7 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `getToolCallArguments` | `05_tool_calling.mjs` |
 | `getToolCallName` | `02_conversation.mjs`, `05_tool_calling.mjs` |
 | `goalBlockForHandoff` | `15_delegation.mjs` |
-| `graph` | `12_knowledge_graph.mjs` |
+| `graph` | `12_knowledge_graph.mjs`, `34_unknown_data.mjs` |
 | `graphSha` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs` |
 | `guardedParse` | `02_conversation.mjs`, `03_structured_output.mjs`, `09_memory_and_todos.mjs`, `24_mcp_client.mjs` |
 | `GuardrailViolationError` | `06_approvals_and_safety.mjs` |
@@ -257,46 +273,49 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `hasLiveBackgroundWork` | `07_agent_loop.mjs` |
 | `InactivityTimeoutPolicy` | `08_resilience.mjs` |
 | `includes` | `28_workspace_isolation.mjs` |
-| `ingestDocument` | `10_multimodal.mjs` |
-| `initializeClient` | `01_quickstart.mjs`, `02_conversation.mjs`, `03_structured_output.mjs`, `04_judgment.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs` |
+| `inferShape` | `34_unknown_data.mjs` |
+| `ingest` | `34_unknown_data.mjs` |
+| `ingestDocument` | `10_multimodal.mjs`, `34_unknown_data.mjs` |
+| `initializeClient` | `01_quickstart.mjs`, `02_conversation.mjs`, `03_structured_output.mjs`, `04_judgment.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs`, `33_agent_swarm.mjs`, `34_unknown_data.mjs` |
 | `InMemoryRunTrajectoryStore` | `21_observability.mjs` |
 | `InMemorySessionStore` | `06_approvals_and_safety.mjs`, `15_delegation.mjs` |
 | `InMemoryTeamStore` | `15_delegation.mjs` |
+| `inspectSources` | `34_unknown_data.mjs` |
 | `isAbortError` | `07_agent_loop.mjs`, `21_observability.mjs` |
 | `isInsideRoot` | `28_workspace_isolation.mjs` |
 | `isRunning` | `07_agent_loop.mjs` |
 | `isToolPermitted` | `06_approvals_and_safety.mjs` |
-| `join` | `30_scheduler.mjs` |
+| `join` | `30_scheduler.mjs`, `33_agent_swarm.mjs` |
 | `JOURNAL_STATUS` | `20_durability.mjs` |
-| `judge` | `19_discussion.mjs` |
-| `KnowledgeComponent` | `12_knowledge_graph.mjs` |
+| `judge` | `19_discussion.mjs`, `33_agent_swarm.mjs` |
+| `KnowledgeComponent` | `12_knowledge_graph.mjs`, `34_unknown_data.mjs` |
 | `LIMIT_DEFAULTS` | `07_agent_loop.mjs` |
 | `list` | `28_workspace_isolation.mjs` |
 | `listPrompts` | `24_mcp_client.mjs` |
 | `listResources` | `24_mcp_client.mjs` |
-| `listSpawns` | `15_delegation.mjs` |
-| `load` | `03_structured_output.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `21_observability.mjs`, `23_evals.mjs`, `27_acp_agent.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs` |
+| `listSpawns` | `15_delegation.mjs`, `33_agent_swarm.mjs` |
+| `load` | `03_structured_output.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `21_observability.mjs`, `23_evals.mjs`, `27_acp_agent.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `33_agent_swarm.mjs` |
 | `loadA2ATool` | `26_a2a.mjs` |
 | `LoadableComponent` | `25_mcp_server_http.mjs` |
 | `loadAgentFile` | `32_agent_files.mjs` |
 | `loadCheckpoint` | `16_plan_and_execute.mjs`, `20_durability.mjs` |
 | `loadCorpus` | `13_knowledge_corpus.mjs` |
-| `loadCredentials` | `01_quickstart.mjs`, `02_conversation.mjs`, `03_structured_output.mjs`, `04_judgment.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs` |
+| `loadCredentials` | `01_quickstart.mjs`, `02_conversation.mjs`, `03_structured_output.mjs`, `04_judgment.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs`, `33_agent_swarm.mjs`, `34_unknown_data.mjs` |
 | `loadGraph` | `12_knowledge_graph.mjs` |
 | `loadInbox` | `07_agent_loop.mjs` |
 | `loadMcpTools` | `24_mcp_client.mjs`, `25_mcp_server_http.mjs` |
 | `loadSkillsFromDirectory` | `14_coding_agent.mjs` |
 | `loadWorkflowFile` | `29_workflow_contract.mjs` |
 | `LocalFileInboxStore` | `07_agent_loop.mjs` |
-| `LocalFileMemoryProvider` | `09_memory_and_todos.mjs` |
-| `LocalFileRunTrajectoryStore` | `03_structured_output.mjs`, `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `23_evals.mjs`, `27_acp_agent.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs` |
-| `LocalFileSessionStore` | `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs` |
-| `LocalFileTeamStore` | `31_orchestration.mjs` |
-| `LocalFileWorkspaceRegistryStore` | `28_workspace_isolation.mjs` |
-| `log` | `01_quickstart.mjs`, `02_conversation.mjs`, `03_structured_output.mjs`, `04_judgment.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `24_mcp_server.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs` |
+| `LocalFileMemoryProvider` | `09_memory_and_todos.mjs`, `33_agent_swarm.mjs` |
+| `LocalFileRunTrajectoryStore` | `03_structured_output.mjs`, `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `23_evals.mjs`, `27_acp_agent.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `33_agent_swarm.mjs` |
+| `LocalFileSessionStore` | `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `33_agent_swarm.mjs` |
+| `LocalFileTeamStore` | `31_orchestration.mjs`, `33_agent_swarm.mjs` |
+| `LocalFileWorkspaceRegistryStore` | `28_workspace_isolation.mjs`, `33_agent_swarm.mjs` |
+| `log` | `01_quickstart.mjs`, `02_conversation.mjs`, `03_structured_output.mjs`, `04_judgment.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `24_mcp_server.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs`, `33_agent_swarm.mjs`, `34_unknown_data.mjs` |
 | `logprobs` | `02_conversation.mjs` |
 | `logprobsTopK` | `02_conversation.mjs` |
-| `map` | `19_discussion.mjs`, `25_mcp_server_http.mjs` |
+| `map` | `19_discussion.mjs`, `25_mcp_server_http.mjs`, `33_agent_swarm.mjs` |
 | `maxTokens` | `02_conversation.mjs` |
 | `McpClient` | `24_mcp_client.mjs`, `25_mcp_server_http.mjs` |
 | `memorySurface` | `13_knowledge_corpus.mjs` |
@@ -304,12 +323,12 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `MerciEventEmitter` | `21_observability.mjs`, `29_workflow_contract.mjs`, `31_orchestration.mjs` |
 | `mergeFragment` | `13_knowledge_corpus.mjs` |
 | `next` | `10_multimodal.mjs` |
-| `normalizeDelegationEnvelope` | `15_delegation.mjs` |
+| `normalizeDelegationEnvelope` | `15_delegation.mjs`, `33_agent_swarm.mjs` |
 | `normalizeHandoff` | `15_delegation.mjs` |
 | `normalizeHistory` | `05_tool_calling.mjs` |
 | `normalizeWorkItem` | `30_scheduler.mjs` |
 | `noulQuestion` | `04_judgment.mjs` |
-| `on` | `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs` |
+| `on` | `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs`, `33_agent_swarm.mjs` |
 | `onAny` | `29_workflow_contract.mjs` |
 | `onError` | `21_observability.mjs` |
 | `onRequest` | `21_observability.mjs` |
@@ -336,20 +355,25 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `profileSources` | `13_knowledge_corpus.mjs` |
 | `promptCacheKey` | `02_conversation.mjs` |
 | `proposeOntology` | `13_knowledge_corpus.mjs` |
-| `providerDescriptorFor` | `12_knowledge_graph.mjs` |
+| `proposeShape` | `34_unknown_data.mjs` |
+| `providerDescriptorFor` | `12_knowledge_graph.mjs`, `34_unknown_data.mjs` |
 | `ProviderType` | `09_memory_and_todos.mjs`, `10_multimodal.mjs` |
 | `queryGraph` | `12_knowledge_graph.mjs` |
 | `rankNodes` | `12_knowledge_graph.mjs` |
-| `REA_RECORD_TYPE` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `09_memory_and_todos.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs`, `23_evals.mjs`, `30_scheduler.mjs` |
-| `REA_RUN_STATUS` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `09_memory_and_todos.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs`, `30_scheduler.mjs` |
-| `REA_STOP_REASON` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `09_memory_and_todos.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs`, `30_scheduler.mjs` |
+| `REA_PHASE` | `33_agent_swarm.mjs` |
+| `REA_RECORD_TYPE` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `09_memory_and_todos.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs`, `23_evals.mjs`, `30_scheduler.mjs`, `33_agent_swarm.mjs` |
+| `REA_RUN_STATUS` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `09_memory_and_todos.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs`, `30_scheduler.mjs`, `33_agent_swarm.mjs` |
+| `REA_STOP_REASON` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `09_memory_and_todos.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `21_observability.mjs`, `30_scheduler.mjs`, `33_agent_swarm.mjs` |
 | `readDecisionAnswer` | `04_judgment.mjs` |
+| `readDocuments` | `34_unknown_data.mjs` |
 | `readOkfBundle` | `13_knowledge_corpus.mjs` |
 | `readResource` | `24_mcp_client.mjs` |
 | `readSources` | `13_knowledge_corpus.mjs` |
 | `readWikiSha` | `13_knowledge_corpus.mjs` |
 | `record` | `23_evals.mjs` |
+| `recordKinds` | `34_unknown_data.mjs` |
 | `recover` | `28_workspace_isolation.mjs` |
+| `refineShape` | `34_unknown_data.mjs` |
 | `refresh` | `28_workspace_isolation.mjs` |
 | `release` | `07_agent_loop.mjs` |
 | `reload` | `29_workflow_contract.mjs` |
@@ -358,39 +382,41 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `renderOkfBundle` | `13_knowledge_corpus.mjs` |
 | `renderPrompt` | `29_workflow_contract.mjs` |
 | `renderPromptTemplate` | `29_workflow_contract.mjs` |
-| `renderWiki` | `13_knowledge_corpus.mjs` |
+| `renderWiki` | `13_knowledge_corpus.mjs`, `34_unknown_data.mjs` |
+| `replan` | `33_agent_swarm.mjs` |
 | `resetItem` | `30_scheduler.mjs` |
 | `resetLimits` | `07_agent_loop.mjs` |
 | `resolveAgentClient` | `15_delegation.mjs` |
-| `resolveBrowserMode` | `11_web_tools.mjs` |
+| `resolveBrowserMode` | `11_web_tools.mjs`, `33_agent_swarm.mjs` |
 | `resolveRole` | `04_judgment.mjs` |
-| `resolveScrapeMode` | `11_web_tools.mjs` |
-| `resolveSearchMode` | `11_web_tools.mjs` |
+| `resolveScrapeMode` | `11_web_tools.mjs`, `33_agent_swarm.mjs` |
+| `resolveSearchMode` | `11_web_tools.mjs`, `33_agent_swarm.mjs` |
 | `resolveToolset` | `32_agent_files.mjs` |
 | `resolveWorkspacePath` | `28_workspace_isolation.mjs` |
 | `restoreCheckpoint` | `20_durability.mjs` |
 | `retrieveSubgraph` | `12_knowledge_graph.mjs` |
 | `RetryLedger` | `23_evals.mjs` |
-| `run` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `18_state_machine.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs` |
+| `run` | `03_structured_output.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `18_state_machine.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `31_orchestration.mjs`, `32_agent_files.mjs`, `33_agent_swarm.mjs`, `34_unknown_data.mjs` |
 | `runBatch` | `08_resilience.mjs` |
 | `RunContext` | `21_observability.mjs`, `30_scheduler.mjs` |
 | `runEvals` | `23_evals.mjs` |
 | `runGuardedStep` | `08_resilience.mjs` |
-| `runTasks` | `19_discussion.mjs` |
-| `save` | `12_knowledge_graph.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `28_workspace_isolation.mjs` |
-| `saveCheckpoint` | `16_plan_and_execute.mjs`, `20_durability.mjs` |
-| `saveGraph` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs` |
+| `runTasks` | `19_discussion.mjs`, `33_agent_swarm.mjs` |
+| `save` | `12_knowledge_graph.mjs`, `17_dag_workflow.mjs`, `18_state_machine.mjs`, `19_discussion.mjs`, `28_workspace_isolation.mjs`, `34_unknown_data.mjs` |
+| `saveCheckpoint` | `16_plan_and_execute.mjs`, `20_durability.mjs`, `33_agent_swarm.mjs` |
+| `saveGraph` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `34_unknown_data.mjs` |
 | `SCHEDULER_DEFAULTS` | `30_scheduler.mjs` |
 | `scoreQuestion` | `04_judgment.mjs` |
 | `seed` | `02_conversation.mjs` |
 | `sendToSpawn` | `15_delegation.mjs` |
 | `serviceTier` | `02_conversation.mjs` |
-| `sessionFor` | `28_workspace_isolation.mjs` |
+| `sessionFor` | `28_workspace_isolation.mjs`, `33_agent_swarm.mjs` |
 | `setInputDelivery` | `07_agent_loop.mjs` |
 | `setLimits` | `07_agent_loop.mjs` |
 | `setRunContext` | `21_observability.mjs` |
 | `setSteps` | `17_dag_workflow.mjs` |
 | `snapshot` | `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs` |
+| `some` | `33_agent_swarm.mjs` |
 | `sortForDispatch` | `30_scheduler.mjs` |
 | `sourceDelta` | `13_knowledge_corpus.mjs` |
 | `spawnThreadId` | `15_delegation.mjs` |
@@ -403,13 +429,14 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `stillRequiresApproval` | `06_approvals_and_safety.mjs` |
 | `stop` | `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `28_workspace_isolation.mjs`, `29_workflow_contract.mjs`, `30_scheduler.mjs` |
 | `STOP` | `21_observability.mjs` |
-| `store` | `02_conversation.mjs`, `09_memory_and_todos.mjs` |
+| `store` | `02_conversation.mjs`, `09_memory_and_todos.mjs`, `33_agent_swarm.mjs` |
 | `stream` | `02_conversation.mjs`, `08_resilience.mjs` |
 | `stripInjectionMeta` | `02_conversation.mjs` |
 | `structuredLlmCall` | `03_structured_output.mjs` |
 | `sumSpawnUsage` | `15_delegation.mjs` |
+| `supersede` | `34_unknown_data.mjs` |
 | `surfaceFragment` | `13_knowledge_corpus.mjs` |
-| `syncCorpus` | `13_knowledge_corpus.mjs` |
+| `syncCorpus` | `13_knowledge_corpus.mjs`, `34_unknown_data.mjs` |
 | `TASK_TOOL_NAME` | `15_delegation.mjs` |
 | `TaskState` | `17_dag_workflow.mjs` |
 | `temperature` | `02_conversation.mjs`, `08_resilience.mjs` |
@@ -424,49 +451,50 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `topP` | `02_conversation.mjs` |
 | `toSaveTool` | `12_knowledge_graph.mjs` |
 | `toTaskAgent` | `32_agent_files.mjs` |
+| `TRAJECTORY_STORE_VERSION` | `33_agent_swarm.mjs` |
 | `trustTier` | `13_knowledge_corpus.mjs` |
 | `unbindSession` | `28_workspace_isolation.mjs` |
-| `validateGraph` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs` |
+| `validateGraph` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `34_unknown_data.mjs` |
 | `validateTemplateRefs` | `17_dag_workflow.mjs` |
 | `values` | `17_dag_workflow.mjs` |
 | `waitForBackgroundWork` | `07_agent_loop.mjs` |
 | `wikiSurface` | `13_knowledge_corpus.mjs` |
-| `withAgentDelegation` | `15_delegation.mjs` |
+| `withAgentDelegation` | `15_delegation.mjs`, `33_agent_swarm.mjs` |
 | `withApiObserver` | `21_observability.mjs`, `22_telemetry.mjs` |
 | `withApproval` | `06_approvals_and_safety.mjs`, `14_coding_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs` |
 | `withAutoContext` | `14_coding_agent.mjs`, `16_plan_and_execute.mjs`, `27_acp_agent.mjs` |
 | `withBM25` | `12_knowledge_graph.mjs` |
-| `withBrowser` | `11_web_tools.mjs` |
+| `withBrowser` | `11_web_tools.mjs`, `33_agent_swarm.mjs` |
 | `withBudget` | `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `15_delegation.mjs` |
 | `withCapability` | `25_mcp_server_http.mjs` |
 | `withCassette` | `23_evals.mjs` |
 | `withDecisionGate` | `04_judgment.mjs`, `12_knowledge_graph.mjs` |
-| `withExecute` | `09_memory_and_todos.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `16_plan_and_execute.mjs` |
+| `withExecute` | `09_memory_and_todos.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `16_plan_and_execute.mjs`, `34_unknown_data.mjs` |
 | `withExecutionJournal` | `20_durability.mjs` |
 | `withGuardrails` | `06_approvals_and_safety.mjs` |
 | `withInboxStore` | `07_agent_loop.mjs` |
-| `withKnowledge` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs` |
-| `withMemory` | `09_memory_and_todos.mjs` |
+| `withKnowledge` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `34_unknown_data.mjs` |
+| `withMemory` | `09_memory_and_todos.mjs`, `33_agent_swarm.mjs` |
 | `withObjective` | `15_delegation.mjs`, `16_plan_and_execute.mjs` |
 | `withParameters` | `02_conversation.mjs`, `03_structured_output.mjs`, `05_tool_calling.mjs`, `08_resilience.mjs`, `10_multimodal.mjs` |
 | `withPermissions` | `06_approvals_and_safety.mjs` |
 | `withPlan` | `16_plan_and_execute.mjs` |
 | `withPlanTools` | `16_plan_and_execute.mjs` |
-| `withRea` | `03_structured_output.mjs`, `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `23_evals.mjs`, `27_acp_agent.mjs` |
+| `withRea` | `03_structured_output.mjs`, `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `23_evals.mjs`, `27_acp_agent.mjs`, `33_agent_swarm.mjs` |
 | `withRetryPolicy` | `08_resilience.mjs` |
-| `withSessionService` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs` |
-| `withSessionStore` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs` |
+| `withSessionService` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs`, `33_agent_swarm.mjs` |
+| `withSessionStore` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs`, `33_agent_swarm.mjs` |
 | `withSkills` | `14_coding_agent.mjs` |
 | `withStreamTimeout` | `08_resilience.mjs` |
-| `withSystemMessage` | `01_quickstart.mjs`, `02_conversation.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs` |
+| `withSystemMessage` | `01_quickstart.mjs`, `02_conversation.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs`, `33_agent_swarm.mjs`, `34_unknown_data.mjs` |
 | `withTaskAgents` | `15_delegation.mjs`, `32_agent_files.mjs` |
 | `withTeam` | `15_delegation.mjs` |
 | `withTelemetry` | `22_telemetry.mjs` |
-| `withTodos` | `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs` |
+| `withTodos` | `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `33_agent_swarm.mjs` |
 | `withTools` | `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `14_coding_agent.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs` |
 | `withToolTimeout` | `06_approvals_and_safety.mjs` |
-| `withWebScrape` | `11_web_tools.mjs` |
-| `withWebSearch` | `11_web_tools.mjs` |
+| `withWebScrape` | `11_web_tools.mjs`, `33_agent_swarm.mjs` |
+| `withWebSearch` | `11_web_tools.mjs`, `33_agent_swarm.mjs` |
 | `withWorkspace` | `28_workspace_isolation.mjs` |
 | `withWorkspaceRegistry` | `28_workspace_isolation.mjs` |
 | `WORKFLOW_POLICY_REASONS` | `29_workflow_contract.mjs` |
@@ -477,11 +505,11 @@ Symbols not on the `merci-sdk` barrel, imported from a published subpath:
 | `WorkScheduler` | `28_workspace_isolation.mjs`, `30_scheduler.mjs` |
 | `WorkSourceError` | `30_scheduler.mjs` |
 | `WORKSPACE_HOOKS` | `28_workspace_isolation.mjs` |
-| `WORKSPACE_STRATEGIES` | `28_workspace_isolation.mjs` |
+| `WORKSPACE_STRATEGIES` | `28_workspace_isolation.mjs`, `33_agent_swarm.mjs` |
 | `WorkspaceError` | `28_workspace_isolation.mjs` |
 | `workspaceKeyFor` | `28_workspace_isolation.mjs` |
-| `WorkspaceManager` | `28_workspace_isolation.mjs` |
-| `WorkspaceRegistry` | `28_workspace_isolation.mjs` |
+| `WorkspaceManager` | `28_workspace_isolation.mjs`, `33_agent_swarm.mjs` |
+| `WorkspaceRegistry` | `28_workspace_isolation.mjs`, `33_agent_swarm.mjs` |
 | `wrap` | `21_observability.mjs` |
 | `wrapError` | `21_observability.mjs` |
 | `zodSchemaToJsonSchema` | `03_structured_output.mjs` |
@@ -496,37 +524,37 @@ The `with*` builder methods the examples call — the fluent surface of a sessio
 | `withApproval` | `06_approvals_and_safety.mjs`, `14_coding_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs` |
 | `withAutoContext` | `14_coding_agent.mjs`, `16_plan_and_execute.mjs`, `27_acp_agent.mjs` |
 | `withBM25` | `12_knowledge_graph.mjs` |
-| `withBrowser` | `11_web_tools.mjs` |
+| `withBrowser` | `11_web_tools.mjs`, `33_agent_swarm.mjs` |
 | `withBudget` | `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `15_delegation.mjs` |
 | `withCapability` | `25_mcp_server_http.mjs` |
 | `withCassette` | `23_evals.mjs` |
 | `withDecisionGate` | `04_judgment.mjs`, `12_knowledge_graph.mjs` |
-| `withExecute` | `09_memory_and_todos.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `16_plan_and_execute.mjs` |
+| `withExecute` | `09_memory_and_todos.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `16_plan_and_execute.mjs`, `34_unknown_data.mjs` |
 | `withExecutionJournal` | `20_durability.mjs` |
 | `withGuardrails` | `06_approvals_and_safety.mjs` |
 | `withInboxStore` | `07_agent_loop.mjs` |
-| `withKnowledge` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs` |
-| `withMemory` | `09_memory_and_todos.mjs` |
+| `withKnowledge` | `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `34_unknown_data.mjs` |
+| `withMemory` | `09_memory_and_todos.mjs`, `33_agent_swarm.mjs` |
 | `withObjective` | `15_delegation.mjs`, `16_plan_and_execute.mjs` |
 | `withParameters` | `02_conversation.mjs`, `03_structured_output.mjs`, `05_tool_calling.mjs`, `08_resilience.mjs`, `10_multimodal.mjs` |
 | `withPermissions` | `06_approvals_and_safety.mjs` |
 | `withPlan` | `16_plan_and_execute.mjs` |
 | `withPlanTools` | `16_plan_and_execute.mjs` |
-| `withRea` | `03_structured_output.mjs`, `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `23_evals.mjs`, `27_acp_agent.mjs` |
+| `withRea` | `03_structured_output.mjs`, `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `23_evals.mjs`, `27_acp_agent.mjs`, `33_agent_swarm.mjs` |
 | `withRetryPolicy` | `08_resilience.mjs` |
-| `withSessionService` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs` |
-| `withSessionStore` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs` |
+| `withSessionService` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs`, `33_agent_swarm.mjs` |
+| `withSessionStore` | `06_approvals_and_safety.mjs`, `15_delegation.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `27_acp_agent.mjs`, `33_agent_swarm.mjs` |
 | `withSkills` | `14_coding_agent.mjs` |
 | `withStreamTimeout` | `08_resilience.mjs` |
-| `withSystemMessage` | `01_quickstart.mjs`, `02_conversation.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs` |
+| `withSystemMessage` | `01_quickstart.mjs`, `02_conversation.mjs`, `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `08_resilience.mjs`, `09_memory_and_todos.mjs`, `10_multimodal.mjs`, `11_web_tools.mjs`, `12_knowledge_graph.mjs`, `13_knowledge_corpus.mjs`, `14_coding_agent.mjs`, `15_delegation.mjs`, `20_durability.mjs`, `21_observability.mjs`, `22_telemetry.mjs`, `23_evals.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs`, `32_agent_files.mjs`, `33_agent_swarm.mjs`, `34_unknown_data.mjs` |
 | `withTaskAgents` | `32_agent_files.mjs` |
 | `withTeam` | `15_delegation.mjs` |
 | `withTelemetry` | `22_telemetry.mjs` |
-| `withTodos` | `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs` |
+| `withTodos` | `09_memory_and_todos.mjs`, `16_plan_and_execute.mjs`, `33_agent_swarm.mjs` |
 | `withTools` | `05_tool_calling.mjs`, `06_approvals_and_safety.mjs`, `07_agent_loop.mjs`, `14_coding_agent.mjs`, `16_plan_and_execute.mjs`, `20_durability.mjs`, `24_mcp_client.mjs`, `25_mcp_server_http.mjs`, `26_a2a.mjs`, `27_acp_agent.mjs`, `28_workspace_isolation.mjs` |
 | `withToolTimeout` | `06_approvals_and_safety.mjs` |
-| `withWebScrape` | `11_web_tools.mjs` |
-| `withWebSearch` | `11_web_tools.mjs` |
+| `withWebScrape` | `11_web_tools.mjs`, `33_agent_swarm.mjs` |
+| `withWebSearch` | `11_web_tools.mjs`, `33_agent_swarm.mjs` |
 | `withWorkspace` | `28_workspace_isolation.mjs` |
 | `withWorkspaceRegistry` | `28_workspace_isolation.mjs` |
 

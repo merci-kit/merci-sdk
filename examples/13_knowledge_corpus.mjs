@@ -36,10 +36,13 @@
  *   - a delta rebuild that treats the agent's work as data;
  *   - an exchange format that does not fork the store.
  *
+ * Phase E measures prose and picks a vocabulary for it. Example 34 goes further:
+ * it derives the kinds, fields and links of structured data nobody described.
+ *
  * Run: `node examples/13_knowledge_corpus.mjs`
  * Needs: `PROVIDER` plus its credentials in `secret.env`.
  *
- * @version 0.31.0
+ * @version 0.32.0
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

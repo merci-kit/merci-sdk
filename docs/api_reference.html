@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>API Reference — Merci SDK v0.31.0</title>
+    <title>API Reference — Merci SDK v0.32.0</title>
 
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -27,7 +27,7 @@
                     <img src="merci-sdk-logo.png" alt="Merci SDK Logo" class="h-8 w-12 object-contain">
                     <div class="flex items-center gap-2">
                         <h1 class="text-xl font-bold text-[var(--text-primary)] tracking-tight">Merci SDK</h1>
-                        <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">v0.31.0</span>
+                        <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">v0.32.0</span>
                     </div>
                 </a>
             </div>
@@ -61,9 +61,9 @@
                 <div>
                     <h1 class="text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">Merci SDK API Reference</h1>
                     <p class="mt-4 text-lg text-[var(--text-secondary)]">
-                        The TypeScript surface of Merci SDK v0.31.0, grouped by task. Signatures below use the SDK's single-object argument convention. The full generated export table (§8) is authoritative; §§1–7 explain the calls you actually make.
+                        The TypeScript surface of Merci SDK v0.32.0, grouped by task. Signatures below use the SDK's single-object argument convention. The full generated export table (§8) is authoritative; §§1–7 explain the calls you actually make.
                     </p>
-                    <p class="mt-2 text-sm text-[var(--text-secondary)]">Start: <a href="getting_started.html">Getting Started</a> · runnable calls in <a href="https://github.com/merci-kit/merci-sdk/tree/main/examples">examples/ (01–32)</a> · concepts in <a href="tutorials.html">Tutorials (01–42)</a> · provider/engine picks in <a href="PROVIDERS.md">PROVIDERS.md</a>.</p>
+                    <p class="mt-2 text-sm text-[var(--text-secondary)]">Start: <a href="getting_started.html">Getting Started</a> · runnable calls in <a href="https://github.com/merci-kit/merci-sdk/tree/main/examples">examples/ (01–34)</a> · concepts in <a href="tutorials.html">Tutorials (01–42)</a> · provider/engine picks in <a href="PROVIDERS.md">PROVIDERS.md</a>.</p>
                 </div>
 
                 <!-- 1. Client Lifecycle and Bootstrap -->
@@ -2372,7 +2372,7 @@ client.session(model)
                     <div class="api-card">
                         <h3 class="font-bold text-[var(--text-primary)] !mt-0">Named exports of <code class="inline">merci-sdk/knowledge</code></h3>
                         <div class="space-y-4 mt-4 text-sm text-[var(--text-secondary)]">
-                            <div class="export-chips"><code class="inline">adoptedProfile</code><code class="inline">adoptOntology</code><code class="inline">AGENT_KINDS</code><code class="inline">appendKnowledgeLog</code><code class="inline">applyPatch</code><code class="inline">bm25GraphScores</code><code class="inline">bm25Scorer</code><code class="inline">bm25Scores</code><code class="inline">buildGraph</code><code class="inline">CONFIDENCE</code><code class="inline">confidenceWeight</code><code class="inline">CORE_RELATIONS</code><code class="inline">corpusKey</code><code class="inline">createKnowledgePort</code><code class="inline">DEFAULT_KNOWLEDGE_DIR</code><code class="inline">documentSurface</code><code class="inline">EDGE_ORIGINS</code><code class="inline">EDGE_POLARITIES</code><code class="inline">EDGE_SHAPES</code><code class="inline">edgeText</code><code class="inline">emptyGraph</code><code class="inline">expandSubgraph</code><code class="inline">extractDefinitions</code><code class="inline">extractRefs</code><code class="inline">fingerprintSources</code><code class="inline">GENERIC_PROFILE</code><code class="inline">graphSha</code><code class="inline">graphTextSize</code><code class="inline">HAYSTACK_FIELDS</code><code class="inline">headingList</code><code class="inline">HIERARCHY_RELATIONS</code><code class="inline">hierarchyOf</code><code class="inline">hierarchyPath</code><code class="inline">hubDivisor</code><code class="inline">isKnownKind</code><code class="inline">isKnownRel</code><code class="inline">isSemanticRel</code><code class="inline">isStale</code><code class="inline">isValidAt</code><code class="inline">keyOf</code><code class="inline">KNOWLEDGE_BUILD_VERSION</code><code class="inline">KNOWLEDGE_SCHEMA</code><code class="inline">KNOWLEDGE_VERSION</code><code class="inline">KnowledgeComponent</code><code class="inline">knowledgePaths</code><code class="inline">LEGAL_GRAPH_SCHEMA</code><code class="inline">LEGAL_PROFILE</code><code class="inline">levelKindsFor</code><code class="inline">lexicalScore</code><code class="inline">LINT_CODES</code><code class="inline">lintGraph</code><code class="inline">loadCorpus</code><code class="inline">loadGraph</code><code class="inline">loadManifest</code><code class="inline">loadOntology</code><code class="inline">LOG_FILE</code><code class="inline">MANIFEST_FILE</code><code class="inline">manifestPath</code><code class="inline">memorySurface</code><code class="inline">mergeEntities</code><code class="inline">mergeFragment</code><code class="inline">modalityOf</code><code class="inline">nodeKey</code><code class="inline">normalizeConstraints</code><code class="inline">normalizeText</code><code class="inline">OKF_STATUSES</code><code class="inline">OKF_VERSION</code><code class="inline">ontologySha</code><code class="inline">paragraphList</code><code class="inline">parseFrontmatter</code><code class="inline">planSurface</code><code class="inline">PROFILES</code><code class="inline">profileSources</code><code class="inline">promotableRelations</code><code class="inline">proposeOntology</code><code class="inline">queryGraph</code><code class="inline">rankNodes</code><code class="inline">readOkfBundle</code><code class="inline">readSources</code><code class="inline">readTextFile</code><code class="inline">readWikiSha</code><code class="inline">reanchorDerived</code><code class="inline">renderFrontmatter</code><code class="inline">renderKnowledgeBlock</code><code class="inline">renderLintReport</code><code class="inline">renderNodePage</code><code class="inline">renderOkfBundle</code><code class="inline">renderSectionMap</code><code class="inline">renderWiki</code><code class="inline">resolveBundleTarget</code><code class="inline">resolveProfile</code><code class="inline">retrieveSubgraph</code><code class="inline">SALIENCE</code><code class="inline">salienceWeight</code><code class="inline">saveGraph</code><code class="inline">saveOntology</code><code class="inline">seedNodes</code><code class="inline">SEMANTIC_RELATIONS</code><code class="inline">sentenceList</code><code class="inline">slug</code><code class="inline">sourceDelta</code><code class="inline">sourceSha</code><code class="inline">sourceSlice</code><code class="inline">statsOf</code><code class="inline">STRUCTURAL_RELATIONS</code><code class="inline">surfaceFragment</code><code class="inline">syncCorpus</code><code class="inline">temporalView</code><code class="inline">TIERS</code><code class="inline">tierWeight</code><code class="inline">todosSurface</code><code class="inline">tokensOf</code><code class="inline">trustTier</code><code class="inline">validateGraph</code><code class="inline">wikiSurface</code></div>
+                            <div class="export-chips"><code class="inline">adoptedProfile</code><code class="inline">adoptOntology</code><code class="inline">AGENT_KINDS</code><code class="inline">appendKnowledgeLog</code><code class="inline">applyPatch</code><code class="inline">auditDocuments</code><code class="inline">bm25GraphScores</code><code class="inline">bm25Scorer</code><code class="inline">bm25Scores</code><code class="inline">buildGraph</code><code class="inline">CONFIDENCE</code><code class="inline">confidenceWeight</code><code class="inline">CORE_RELATIONS</code><code class="inline">corpusKey</code><code class="inline">COUNTERPART</code><code class="inline">createKnowledgePort</code><code class="inline">decomposeSources</code><code class="inline">DEFAULT_KNOWLEDGE_DIR</code><code class="inline">documentSurface</code><code class="inline">EDGE_ORIGINS</code><code class="inline">EDGE_POLARITIES</code><code class="inline">EDGE_SHAPES</code><code class="inline">edgeText</code><code class="inline">emptyGraph</code><code class="inline">expandSubgraph</code><code class="inline">extendVocabulary</code><code class="inline">extractDefinitions</code><code class="inline">extractRefs</code><code class="inline">fingerprintSources</code><code class="inline">GENERIC_PROFILE</code><code class="inline">graphSha</code><code class="inline">graphTextSize</code><code class="inline">HAYSTACK_FIELDS</code><code class="inline">headingList</code><code class="inline">HIERARCHY_RELATIONS</code><code class="inline">hierarchyOf</code><code class="inline">hierarchyPath</code><code class="inline">hubDivisor</code><code class="inline">inferPages</code><code class="inline">inferShape</code><code class="inline">inspectSources</code><code class="inline">isKnownKind</code><code class="inline">isKnownRel</code><code class="inline">isSemanticRel</code><code class="inline">isStale</code><code class="inline">isValidAt</code><code class="inline">keyOf</code><code class="inline">KNOWLEDGE_BUILD_VERSION</code><code class="inline">KNOWLEDGE_SCHEMA</code><code class="inline">KNOWLEDGE_VERSION</code><code class="inline">KnowledgeComponent</code><code class="inline">knowledgePaths</code><code class="inline">LEGAL_GRAPH_SCHEMA</code><code class="inline">LEGAL_PROFILE</code><code class="inline">levelKindsFor</code><code class="inline">lexicalScore</code><code class="inline">linkDocuments</code><code class="inline">LINT_CODES</code><code class="inline">lintGraph</code><code class="inline">loadCorpus</code><code class="inline">loadGraph</code><code class="inline">loadManifest</code><code class="inline">loadOntology</code><code class="inline">LOG_FILE</code><code class="inline">MANIFEST_FILE</code><code class="inline">manifestPath</code><code class="inline">MAPPING_KEY</code><code class="inline">memorySurface</code><code class="inline">mergeEntities</code><code class="inline">mergeFragment</code><code class="inline">modalityOf</code><code class="inline">nodeKey</code><code class="inline">normalizeConstraints</code><code class="inline">normalizeText</code><code class="inline">OKF_STATUSES</code><code class="inline">OKF_VERSION</code><code class="inline">ontologySha</code><code class="inline">paragraphList</code><code class="inline">parseFrontmatter</code><code class="inline">parseSource</code><code class="inline">planSurface</code><code class="inline">PROFILES</code><code class="inline">profileSources</code><code class="inline">promotableRelations</code><code class="inline">proposeOntology</code><code class="inline">proposeShape</code><code class="inline">queryGraph</code><code class="inline">rankNodes</code><code class="inline">readDocuments</code><code class="inline">readOkfBundle</code><code class="inline">readSources</code><code class="inline">readTextFile</code><code class="inline">readWikiSha</code><code class="inline">reanchorDerived</code><code class="inline">recordKinds</code><code class="inline">refineShape</code><code class="inline">renderFrontmatter</code><code class="inline">renderKnowledgeBlock</code><code class="inline">renderLintReport</code><code class="inline">renderNodePage</code><code class="inline">renderOkfBundle</code><code class="inline">renderSectionMap</code><code class="inline">renderWiki</code><code class="inline">resolveBundleTarget</code><code class="inline">resolveProfile</code><code class="inline">retrieveSubgraph</code><code class="inline">SALIENCE</code><code class="inline">salienceWeight</code><code class="inline">saveGraph</code><code class="inline">saveOntology</code><code class="inline">seedNodes</code><code class="inline">SEMANTIC_RELATIONS</code><code class="inline">sentenceList</code><code class="inline">SHAPE_TEMPLATES</code><code class="inline">shapeFor</code><code class="inline">shapeVocabulary</code><code class="inline">slug</code><code class="inline">sourceDelta</code><code class="inline">sourceSha</code><code class="inline">sourceSlice</code><code class="inline">statsOf</code><code class="inline">STRUCTURAL_RELATIONS</code><code class="inline">surfaceFragment</code><code class="inline">surfaceShape</code><code class="inline">syncCorpus</code><code class="inline">temporalView</code><code class="inline">TIERS</code><code class="inline">tierWeight</code><code class="inline">todosSurface</code><code class="inline">tokensOf</code><code class="inline">trustTier</code><code class="inline">validateGraph</code><code class="inline">wikiSurface</code></div>
                         </div>
                         <div class="space-y-4 mt-4 text-sm text-[var(--text-secondary)]">
                             <div class="overflow-x-auto">
@@ -2389,7 +2389,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">adoptedProfile</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/store.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">adoptedProfile({ dir }): Promise&lt;{ name: string; kinds: Array&lt;string&gt;; relations: Array&lt;string&gt;; levels?: Array&lt;string&gt;; constraints?: import('./model.mjs').ProfileConstraints; version: number; proposalSha: string | null…</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">adoptedProfile({ dir }): Promise&lt;{ name: string; kinds: Array&lt;string&gt;; relations: Array&lt;string&gt;; levels?: Array&lt;string&gt;; constraints?: import('./model.mjs').ProfileConstraints; shape?: import('./shape.mjs').KnowledgeShap…</td>
                                             <td class="py-1 text-sm">The adopted vocabulary as a profile a graph can be validated against, or null when nothing was adopted.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
@@ -2415,6 +2415,12 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/model.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">applyPatch({ graph, patch, profile, now, sources, restoreTombstoned }): KnowledgeGraph</td>
                                             <td class="py-1 text-sm">Applies a patch: add nodes/edges, update node fields, remove by id. Refusals are deliberate and typed by message, because an agent writes these: a dangling endpoint, an unknown kind or relation, a custom relation with no note, or a patch la…</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">auditDocuments</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/documents.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">auditDocuments({ graph, sources }): { complete: boolean; documents: Array&lt;{ id: string; name: string; status: 'complete' | 'partial' | 'unread'; words: number; missing: Array&lt;{ line: number; text: string; }&gt;; reason?: st…</td>
+                                            <td class="py-1 text-sm">Checks a graph against the sources it was built from, word for word.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">bm25GraphScores</td>
@@ -2461,14 +2467,26 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">corpusKey</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/cache.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">corpusKey({ sources, profile, buildVersion, hierarchy }): string</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">corpusKey({ sources, profile, buildVersion, hierarchy, shape, versions }): string</td>
                                             <td class="py-1 text-sm">The build identity: sources by identity and content, plus the vocabulary that shaped them and the extractor version.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">COUNTERPART</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/link.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">COUNTERPART = "counterpart"</td>
+                                            <td class="py-1 text-sm">The relation between records that carry one id in two documents.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">createKnowledgePort</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/port.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">createKnowledgePort({ component, dir, profile, ontology, sources, embedder, writeBack }): KnowledgePort</td>
                                             <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">decomposeSources</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/shape.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">decomposeSources({ sources, shape, profile, title, now, hierarchy, versions }): KnowledgeGraph</td>
+                                            <td class="py-1 text-sm">Applies a shape to its sources and returns an ordinary knowledge graph.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">DEFAULT_KNOWLEDGE_DIR</td>
@@ -2479,7 +2497,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">documentSurface</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/adapters.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">documentSurface({ paths, profile, title }): import('./model.mjs').KnowledgeGraph</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">documentSurface({ paths, sources: read, encoding, profile, title, shape }): import('./model.mjs').KnowledgeGraph</td>
                                             <td class="py-1 text-sm">The `document` surface: one graph from one or more text files.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
@@ -2517,6 +2535,12 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/query.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">expandSubgraph({ graph, seeds, depth, maxNodes, depths, edgeFilter, direction, includeDeprecated }): Array&lt;string&gt;</td>
                                             <td class="py-1 text-sm">Bounded BFS.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">extendVocabulary</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/model.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">extendVocabulary({ graph, nodes, edges }): KnowledgeGraph</td>
+                                            <td class="py-1 text-sm">Adds the kinds and relations a builder emitted to the graph's own vocabulary.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">extractDefinitions</td>
@@ -2563,7 +2587,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">headingList</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/build.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">headingList({ text }): Array&lt;{ level: number; title: string; start: number; end: number; line: number; anchor: string; }&gt;</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">headingList({ text, style }): Array&lt;{ level: number; title: string; start: number; end: number; line: number; anchor: string; }&gt;</td>
                                             <td class="py-1 text-sm">—</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
@@ -2581,7 +2605,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">hierarchyPath</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/hierarchy.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">hierarchyPath({ graph, id, tree }): import('./model.mjs').KnowledgeNode[]</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">hierarchyPath({ graph, id, tree, nodeById }): import('./model.mjs').KnowledgeNode[]</td>
                                             <td class="py-1 text-sm">The root-to-node path, using the deterministic primary parent.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
@@ -2589,6 +2613,24 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/query.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">hubDivisor({ indegree }): number</td>
                                             <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">inferPages</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/shape.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">inferPages({ pages, minSupport }): KnowledgeShape</td>
+                                            <td class="py-1 text-sm">Derives page kinds from what the pages themselves declare — a front-matter `type`/`kind` most pages carry — or from the directories they were sorted into, plus the fields they share and the fields that name other pages.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">inferShape</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/shape.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">inferShape({ report, outline, minSupport }): KnowledgeShape</td>
+                                            <td class="py-1 text-sm">Derives a shape from a measured report.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">inspectSources</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/inspect.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">inspectSources({ sources }): StructureReport</td>
+                                            <td class="py-1 text-sm">Measures the structure of any set of sources.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">isKnownKind</td>
@@ -2681,6 +2723,12 @@ client.session(model)
                                             <td class="py-1 text-sm">Overlap score in [0, 1]: how much of the query the node covers.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">linkDocuments</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/link.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">linkDocuments({ graph, shape, versions }): KnowledgeGraph</td>
+                                            <td class="py-1 text-sm">Connects the documents of a graph.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">LINT_CODES</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/lint.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">LINT_CODES: ReadonlyArray&lt;KnowledgeLintCode&gt;</td>
@@ -2733,6 +2781,12 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/cache.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">manifestPath({ dir }): string</td>
                                             <td class="py-1 text-sm">—</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">MAPPING_KEY</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/inspect.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">MAPPING_KEY = "@key"</td>
+                                            <td class="py-1 text-sm">The dictionary key of a record, addressed like a field.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">memorySurface</td>
@@ -2807,6 +2861,12 @@ client.session(model)
                                             <td class="py-1 text-sm">Splits a concept document into frontmatter and body.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">parseSource</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/inspect.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">parseSource({ source }): ParsedSource</td>
+                                            <td class="py-1 text-sm">Recognises one source's format by parsing it. A binary file is refused: a bad extraction is worse than no graph.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">planSurface</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/adapters.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">planSurface({ plan }): { nodes: import('./model.mjs').KnowledgeNode[]; edges: import('./model.mjs').KnowledgeEdge[]; }</td>
@@ -2833,8 +2893,14 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">proposeOntology</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/profile.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">proposeOntology({ profile, minSupport, name, constraints }): OntologyProposal</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">proposeOntology({ profile, minSupport, name, constraints, vocabulary, shape }): OntologyProposal</td>
                                             <td class="py-1 text-sm">Turns a measurement into a candidate vocabulary.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">proposeShape</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/shape.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">proposeShape({ shape, report, base }): import('./profile.mjs').OntologyProposal</td>
+                                            <td class="py-1 text-sm">The reviewable proposal for a shape: its vocabulary with the evidence for each entry, and the shape itself, so adopting one adopts both.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">queryGraph</td>
@@ -2847,6 +2913,12 @@ client.session(model)
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/query.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">rankNodes({ graph, candidates, similarity, limit, hubDamping, tiePriority }): Array&lt;RankedNode&gt;</td>
                                             <td class="py-1 text-sm">Ranks candidates by similarity, salience, confidence and tier, damped by inbound degree unless the caller supplies an already-calibrated ranking.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">readDocuments</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/documents.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">readDocuments({ paths, encoding, tolerant }): Array&lt;DocumentSource&gt;</td>
+                                            <td class="py-1 text-sm">Reads files and folders.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">readOkfBundle</td>
@@ -2879,6 +2951,18 @@ client.session(model)
                                             <td class="py-1 text-sm">Moves the agent's nodes from an old graph onto a freshly built one.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">recordKinds</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/render.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">recordKinds({ graph }): Array&lt;{ kind: string; nodes: Array&lt;import('./model.mjs').KnowledgeNode&gt;; fields: Array&lt;string&gt;; relations: Array&lt;{ rel: string; to: string; }&gt;; }&gt;</td>
+                                            <td class="py-1 text-sm">What the records of a graph look like, read off the graph itself: per kind, how many there are, the fields they carry (most common first) and the relations that leave them.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">refineShape</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/shape.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">refineShape({ shape, report, gate, maxDecisions }): Promise&lt;KnowledgeShape&gt;</td>
+                                            <td class="py-1 text-sm">Lets a model settle what the measurement left open.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">renderFrontmatter</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/okf.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">renderFrontmatter({ data }): string</td>
@@ -2899,7 +2983,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">renderNodePage</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/render.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">renderNodePage({ graph, node, tree }): string</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">renderNodePage({ graph, node, tree, index }): string</td>
                                             <td class="py-1 text-sm">One node's wiki page.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
@@ -2981,6 +3065,24 @@ client.session(model)
                                             <td class="py-1 text-sm">Sentences inside a block, by terminal punctuation.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">SHAPE_TEMPLATES</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/shape.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">SHAPE_TEMPLATES: readonly string[]</td>
+                                            <td class="py-1 text-sm">The ways of reading a shape can choose from.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">shapeFor</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/shape.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">shapeFor({ sources, outline }): { shape: KnowledgeShape; report: StructureReport; } | null</td>
+                                            <td class="py-1 text-sm">Inspect, then decide: the shape for a set of sources, or null when they are all prose and the caller did not ask for prose to be shaped.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">shapeVocabulary</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/shape.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">shapeVocabulary({ shape }): { kinds: Array&lt;{ kind: string; support: number; why: string; }&gt;; relations: Array&lt;{ rel: string; support: number; why: string; }&gt;; }</td>
+                                            <td class="py-1 text-sm">Kinds and relations a shape introduces, each with its evidence.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">slug</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/build.mjs</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">slug({ value }): string</td>
@@ -3019,8 +3121,14 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">surfaceFragment</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/adapters.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">surfaceFragment({ surface, input, profile }): { nodes: Array&lt;import('./model.mjs').KnowledgeNode&gt;; edges: Array&lt;import('./model.mjs').KnowledgeEdge&gt;; sources: Array&lt;import('./model.mjs').KnowledgeSourceRecord&gt;; surface?:…</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">surfaceFragment({ surface, input, profile, shape }): { nodes: Array&lt;import('./model.mjs').KnowledgeNode&gt;; edges: Array&lt;import('./model.mjs').KnowledgeEdge&gt;; sources: Array&lt;import('./model.mjs').KnowledgeSourceRecord&gt;; su…</td>
                                             <td class="py-1 text-sm">Runs one surface's adapter.</td>
+                                        </tr>
+                                        <tr class="border-b border-[var(--border-color)]/60 align-top">
+                                            <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">surfaceShape</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/adapters.mjs</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">surfaceShape({ surface, input, prose }): { shape: import('./shape.mjs').KnowledgeShape; report: import('./inspect.mjs').StructureReport; } | null</td>
+                                            <td class="py-1 text-sm">Looks at one surface's input and decides its shape, or null when the input already has one: a session-owned store, a caller's own profile, or — unless `prose` asks for more — plain text, which the generic reading covers.</td>
                                         </tr>
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">syncCorpus</td>
@@ -3073,7 +3181,7 @@ client.session(model)
                                         <tr class="border-b border-[var(--border-color)]/60 align-top">
                                             <td class="py-1 pr-4 font-mono font-bold text-[var(--primary-color)] break-words">wikiSurface</td>
                                             <td class="py-1 pr-4 font-mono text-xs text-[var(--text-secondary)] break-words">lib/agentic/knowledge/adapters.mjs</td>
-                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">wikiSurface({ dir, profile, title, hierarchy, nested }): import('./model.mjs').KnowledgeGraph</td>
+                                            <td class="py-1 pr-4 font-mono text-xs text-[var(--text-primary)] break-words">wikiSurface({ dir, profile, title, hierarchy, nested, shape }): import('./model.mjs').KnowledgeGraph</td>
                                             <td class="py-1 text-sm">The `wiki` surface: an existing markdown corpus becomes a reference graph.</td>
                                         </tr>
                                     </tbody>
@@ -4434,7 +4542,7 @@ client.session(model)
                 <div class="flex items-center gap-2">
                     <img src="merci-sdk-logo.png" alt="Merci SDK Logo" class="h-6 w-9 object-contain">
                     <span class="font-bold text-sm text-[var(--text-primary)]">Merci SDK</span>
-                    <span class="text-xs font-mono text-[var(--text-secondary)]">v0.31.0</span>
+                    <span class="text-xs font-mono text-[var(--text-secondary)]">v0.32.0</span>
                 </div>
                 <p class="text-xs text-[var(--text-secondary)]">© 2026 Lukáš Michna (Mobeetle) · Apache-2.0</p>
                 <nav class="flex items-center gap-4 text-xs font-semibold text-[var(--text-secondary)]">
